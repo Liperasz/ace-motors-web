@@ -1,11 +1,15 @@
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
-import { LOCALE_ID } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { LOCALE_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ProductReviews, PublicReview } from '../catalog/catalog.models';
 import { ProductService } from '../catalog/product.service';
+import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { ReviewableItem } from '../orders/orders.models';
+import { ReviewService } from '../orders/review.service';
 import { ReviewsComponent } from './reviews.component';
 
 registerLocaleData(localePt);
@@ -35,18 +39,27 @@ function reviewsPage(content: PublicReview[], number: number, totalPages: number
 describe('ReviewsComponent', () => {
   let reviews: ReturnType<typeof vi.fn>;
   let handle: ReturnType<typeof vi.fn>;
+  let reviewable: ReturnType<typeof vi.fn>;
+  let open: ReturnType<typeof vi.fn>;
+  let profile: ReturnType<typeof signal<{ userType: string } | null>>;
   let fixture: ComponentFixture<ReviewsComponent>;
   let element: HTMLElement;
 
   beforeEach(() => {
     reviews = vi.fn();
     handle = vi.fn();
+    reviewable = vi.fn().mockReturnValue(of([]));
+    open = vi.fn().mockReturnValue({ closed: of(undefined) });
+    profile = signal<{ userType: string } | null>(null);
 
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         { provide: ProductService, useValue: { reviews } },
         { provide: ErrorHandlerService, useValue: { handle } },
+        { provide: AuthService, useValue: { profile } },
+        { provide: ReviewService, useValue: { reviewable } },
+        { provide: Dialog, useValue: { open } },
       ],
     });
   });
@@ -127,5 +140,90 @@ describe('ReviewsComponent', () => {
 
     expect(handle).toHaveBeenCalledWith(failure);
     expect(more.disabled).toBe(false);
+  });
+
+  describe('rating from the vehicle page', () => {
+    const item: ReviewableItem = {
+      orderItemId: 21,
+      orderId: 8,
+      orderCreatedAt: '2026-01-01T00:00:00',
+      productId: 4,
+      productName: 'Ace Altitude 600',
+      quantity: 1,
+    };
+
+    function rateButtons(): HTMLButtonElement[] {
+      return Array.from(element.querySelectorAll('.reviews__rate'));
+    }
+
+    it('makes no reviewable request for a visitor or an administrator', async () => {
+      reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+
+      await render();
+
+      profile.set({ userType: 'ADMINISTRATOR' });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(reviewable).not.toHaveBeenCalled();
+      expect(rateButtons()).toHaveLength(0);
+    });
+
+    it('shows the rate button for a client with a reviewable item', async () => {
+      reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+      reviewable.mockReturnValue(of([item]));
+      profile.set({ userType: 'CLIENT' });
+
+      await render();
+
+      expect(reviewable).toHaveBeenCalledWith(4);
+      expect(rateButtons()).toHaveLength(1);
+      expect(rateButtons()[0].textContent).toContain('Avaliar meu Ace Altitude 600');
+      expect(rateButtons()[0].textContent).not.toContain('pedido');
+    });
+
+    it('shows nothing for a client with no reviewable item', async () => {
+      reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+      profile.set({ userType: 'CLIENT' });
+
+      await render();
+
+      expect(rateButtons()).toHaveLength(0);
+    });
+
+    it('adds the order number when several items are reviewable', async () => {
+      reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+      reviewable.mockReturnValue(of([item, { ...item, orderItemId: 5, orderId: 3 }]));
+      profile.set({ userType: 'CLIENT' });
+
+      await render();
+
+      expect(rateButtons().map((button) => button.textContent)).toEqual([
+        expect.stringContaining('· pedido nº 8'),
+        expect.stringContaining('· pedido nº 3'),
+      ]);
+    });
+
+    it('opens the dialog and reloads reviews and reviewable items after publishing', async () => {
+      reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+      reviewable.mockReturnValueOnce(of([item])).mockReturnValue(of([]));
+      open.mockReturnValue({ closed: of({ id: 1 }) });
+      profile.set({ userType: 'CLIENT' });
+
+      await render();
+      rateButtons()[0].click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          data: { orderItemId: 21, productName: 'Ace Altitude 600', review: null },
+        }),
+      );
+      expect(reviewable).toHaveBeenCalledTimes(2);
+      expect(reviews).toHaveBeenCalledTimes(2);
+      expect(rateButtons()).toHaveLength(0);
+    });
   });
 });

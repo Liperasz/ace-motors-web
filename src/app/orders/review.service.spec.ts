@@ -41,6 +41,16 @@ describe('ReviewService', () => {
 
   afterEach(() => httpMock.verify());
 
+  it('reads a public review with GET /reviews/{id}', async () => {
+    const result = firstValueFrom(service.get(6));
+
+    const request = httpMock.expectOne(apiUrl('/reviews/6'));
+    expect(request.request.method).toBe('GET');
+    request.flush(review);
+
+    expect((await result).id).toBe(6);
+  });
+
   it('creates a review with POST /me/order-items/{orderItemId}/review', async () => {
     const result = firstValueFrom(service.create(11, { rating: 5, comment: 'Ótimo' }));
 

@@ -1,4 +1,10 @@
 <section class="reviews">
+  @for (item of reviewable(); track item.orderItemId) {
+    <button class="button reviews__rate" type="button" (click)="openReview(item)">
+      {{ label(item) }}
+    </button>
+  }
+
   @if (total() === 0) {
     <p class="reviews__empty">
       Ainda sem avaliações. Quem compra este veículo pode avaliá-lo depois da entrega.

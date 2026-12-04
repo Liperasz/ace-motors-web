@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { registerLocaleData } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
@@ -11,6 +12,7 @@ import { PaymentMethodService } from '../account/payment-method.service';
 import { OrderDetailPage } from './order-detail.page';
 import { OrderService } from './order.service';
 import { Order, OrderStatus, OrderStatusChange } from './orders.models';
+import { ReviewService } from './review.service';
 import { PaymentService } from './payment.service';
 
 registerLocaleData(localePt);
@@ -51,6 +53,8 @@ function change(newStatus: OrderStatus, time: number): OrderStatusChange {
 
 describe('OrderDetailPage', () => {
   const ask = vi.fn();
+  const open = vi.fn();
+  const getReview = vi.fn();
   let service: Record<string, ReturnType<typeof vi.fn>>;
 
   function setup(current: Order, history: OrderStatusChange[]): ComponentFixture<OrderDetailPage> {
@@ -68,6 +72,8 @@ describe('OrderDetailPage', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map([['id', '7']]) } } },
         { provide: OrderService, useValue: service },
         { provide: ConfirmService, useValue: { ask } },
+        { provide: Dialog, useValue: { open } },
+        { provide: ReviewService, useValue: { get: getReview } },
         { provide: PaymentService, useValue: { list: () => of([]) } },
         { provide: PaymentMethodService, useValue: { list: () => of([]) } },
         { provide: ErrorHandlerService, useValue: { handle: vi.fn(), messages: () => ['erro'] } },
@@ -90,7 +96,11 @@ describe('OrderDetailPage', () => {
     ).find((entry) => entry.textContent?.includes(text));
   }
 
-  beforeEach(() => ask.mockReset());
+  beforeEach(() => {
+    ask.mockReset();
+    open.mockReset();
+    getReview.mockReset();
+  });
 
   it('shows payment step and cancel for a recent AWAITING_PAYMENT order', async () => {
     const created = new Date(Date.now() - 10 * MINUTE).toISOString();
@@ -161,6 +171,44 @@ describe('OrderDetailPage', () => {
     ]);
 
     expect(button(fixture, 'Editar avaliação')).toBeDefined();
+  });
+
+  it('opens an empty review dialog for an unreviewed item and reloads after publishing', async () => {
+    const fixture = setup(order('DELIVERED', new Date(Date.now() - DAY).toISOString()), [
+      change('DELIVERED', Date.now() - DAY),
+    ]);
+
+    open.mockReturnValue({ closed: of({ id: 9 }) });
+    button(fixture, 'Avaliar')!.click();
+    await fixture.whenStable();
+
+    expect(open).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        data: { orderItemId: 1, productName: 'Ace Altitude 600', review: null },
+      }),
+    );
+    expect(getReview).not.toHaveBeenCalled();
+    expect(service['get']).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the current review to edit and does not reload when dismissed', async () => {
+    const fixture = setup(order('DELIVERED', new Date(Date.now() - DAY).toISOString(), 5), [
+      change('DELIVERED', Date.now() - DAY),
+    ]);
+    const current = { id: 5, rating: 4, comment: 'Bom' };
+
+    getReview.mockReturnValue(of(current));
+    open.mockReturnValue({ closed: of(undefined) });
+    button(fixture, 'Editar avaliação')!.click();
+    await fixture.whenStable();
+
+    expect(getReview).toHaveBeenCalledWith(5);
+    expect(open).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ data: expect.objectContaining({ review: current }) }),
+    );
+    expect(service['get']).toHaveBeenCalledTimes(1);
   });
 
   it('navigates to not found on 404', () => {

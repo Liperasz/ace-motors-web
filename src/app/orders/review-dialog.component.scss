@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  width: min(30rem, 100vw - 3rem);
+  padding: 2rem;
+  border: 1px solid var(--gold-line);
+  background: #161616;
+  color: var(--paper);
+}
+
+.review-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.review-dialog__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+}
+
+.review-dialog__stars {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.review-dialog__star {
+  padding: 0 0.125rem;
+  border: 0;
+  background: none;
+  font-size: 2.25rem;
+  line-height: 1;
+  opacity: 0.3;
+  cursor: pointer;
+
+  &--on {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--gold-line);
+    outline-offset: 2px;
+  }
+}
+
+.review-dialog__counter {
+  align-self: flex-end;
+  opacity: 0.6;
+}
+
+.review-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.review-dialog__delete {
+  margin-right: auto;
+  color: #e08a82;
+}

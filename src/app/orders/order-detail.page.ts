@@ -1,9 +1,10 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { remainingMs } from '../shared/deadline';
@@ -12,6 +13,12 @@ import { OrderTimelineComponent } from './order-timeline.component';
 import { OrderService } from './order.service';
 import { ORDER_STATUS_LABELS, Order, OrderItem, OrderStatusChange } from './orders.models';
 import { PaymentStepComponent } from './payment-step.component';
+import {
+  ReviewDialogComponent,
+  ReviewDialogData,
+  ReviewDialogResult,
+} from './review-dialog.component';
+import { ReviewService } from './review.service';
 
 const RETURN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const REASON_MAX_LENGTH = 200;
@@ -36,6 +43,8 @@ export class OrderDetailPage implements OnInit {
   private readonly orderService = inject(OrderService);
   private readonly confirmService = inject(ConfirmService);
   private readonly errorHandler = inject(ErrorHandlerService);
+  private readonly reviewService = inject(ReviewService);
+  private readonly dialog = inject(Dialog);
 
   protected readonly labels = ORDER_STATUS_LABELS;
   protected readonly reasonMaxLength = REASON_MAX_LENGTH;
@@ -122,9 +131,37 @@ export class OrderDetailPage implements OnInit {
     this.runAction(this.orderService.requestReturn(this.orderId, this.reasonControl.value.trim()));
   }
 
-  // ponto de ligação da avaliação (o diálogo entra na próxima etapa)
-  protected openReview(item: OrderItem): void {
-    void item;
+  protected async openReview(item: OrderItem): Promise<void> {
+    const review = await this.currentReview(item);
+
+    if (review === undefined) {
+      return;
+    }
+
+    const ref = this.dialog.open<ReviewDialogResult, ReviewDialogData>(ReviewDialogComponent, {
+      data: { orderItemId: item.id, productName: item.productName, review },
+      backdropClass: 'confirm-backdrop',
+      ariaLabel: `Avaliar ${item.productName}`,
+    });
+
+    if (await firstValueFrom(ref.closed)) {
+      this.reload();
+    }
+  }
+
+  // busca a avaliação atual para edição; `undefined` quando a busca falha
+  private async currentReview(item: OrderItem): Promise<ReviewDialogData['review'] | undefined> {
+    if (item.reviewId === null) {
+      return null;
+    }
+
+    try {
+      return await firstValueFrom(this.reviewService.get(item.reviewId));
+    } catch (error) {
+      this.errorHandler.handle(error);
+
+      return undefined;
+    }
   }
 
   private runAction(action: ReturnType<OrderService['cancel']>): void {
