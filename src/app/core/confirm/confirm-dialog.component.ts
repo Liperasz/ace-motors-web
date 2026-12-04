@@ -16,7 +16,12 @@ export interface ConfirmOptions {
     <p class="confirm__message">{{ options.message }}</p>
 
     <div class="confirm__actions">
-      <button class="button button--ghost" type="button" data-cancel (click)="dialogRef.close(false)">
+      <button
+        class="button button--ghost"
+        type="button"
+        data-cancel
+        (click)="dialogRef.close(false)"
+      >
         {{ options.cancelLabel ?? 'Voltar' }}
       </button>
       <button

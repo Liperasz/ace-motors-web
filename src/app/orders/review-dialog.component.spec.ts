@@ -24,7 +24,9 @@ describe('ReviewDialogComponent', () => {
   const ask = vi.fn();
   let service: Record<string, ReturnType<typeof vi.fn>>;
 
-  function setup(review: ReviewDialogData['review'] = null): ComponentFixture<ReviewDialogComponent> {
+  function setup(
+    review: ReviewDialogData['review'] = null,
+  ): ComponentFixture<ReviewDialogComponent> {
     service = {
       create: vi.fn().mockReturnValue(of(saved)),
       update: vi.fn().mockReturnValue(of(saved)),
@@ -33,7 +35,10 @@ describe('ReviewDialogComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: DIALOG_DATA, useValue: { orderItemId: 7, productName: 'Ace Altitude 600', review } },
+        {
+          provide: DIALOG_DATA,
+          useValue: { orderItemId: 7, productName: 'Ace Altitude 600', review },
+        },
         { provide: DialogRef, useValue: { close } },
         { provide: ReviewService, useValue: service },
         { provide: ConfirmService, useValue: { ask } },
@@ -101,7 +106,9 @@ describe('ReviewDialogComponent', () => {
 
     stars(fixture)[2].click();
     fixture.detectChanges();
-    stars(fixture)[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    stars(fixture)[2].dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
     fixture.detectChanges();
 
     expect(stars(fixture)[3].getAttribute('aria-checked')).toBe('true');
@@ -150,7 +157,11 @@ describe('ReviewDialogComponent', () => {
 
     service['create'].mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({ status: 409, error: [{ userMessage: 'Este item já foi avaliado.' }] }),
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: [{ userMessage: 'Este item já foi avaliado.' }],
+          }),
       ),
     );
     stars(fixture)[0].click();

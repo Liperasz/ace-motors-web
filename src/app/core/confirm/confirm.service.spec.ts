@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { ConfirmService } from './confirm.service';
 
 describe('ConfirmService', () => {
-  const options = { title: 'Cancelar pedido', message: 'Tem certeza?', confirmLabel: 'Cancelar pedido' };
+  const options = {
+    title: 'Cancelar pedido',
+    message: 'Tem certeza?',
+    confirmLabel: 'Cancelar pedido',
+  };
 
   let service: ConfirmService;
 
@@ -11,7 +15,9 @@ describe('ConfirmService', () => {
   });
 
   afterEach(() => {
-    document.querySelectorAll('.cdk-overlay-container').forEach((container) => (container.innerHTML = ''));
+    document
+      .querySelectorAll('.cdk-overlay-container')
+      .forEach((container) => (container.innerHTML = ''));
   });
 
   it('resolves true on the confirm button', async () => {
@@ -38,10 +44,14 @@ describe('ConfirmService', () => {
   it('resolves false on Escape', async () => {
     const result = service.ask(options);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-    document.querySelector('.cdk-dialog-container')?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }),
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
     );
+    document
+      .querySelector('.cdk-dialog-container')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }),
+      );
 
     expect(await result).toBe(false);
   });

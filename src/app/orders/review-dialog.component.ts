@@ -69,11 +69,15 @@ export class ReviewDialogComponent {
     }
 
     const comment = this.comment.value.trim();
-    const body: ReviewRequest = comment ? { rating: this.rating(), comment } : { rating: this.rating() };
+    const body: ReviewRequest = comment
+      ? { rating: this.rating(), comment }
+      : { rating: this.rating() };
     const review = this.data.review;
 
     this.run(
-      review ? this.reviewService.update(review.id, body) : this.reviewService.create(this.data.orderItemId, body),
+      review
+        ? this.reviewService.update(review.id, body)
+        : this.reviewService.create(this.data.orderItemId, body),
       (saved) => this.dialogRef.close(saved),
     );
   }
