@@ -25,6 +25,29 @@ npx ng serve
 
 A aplicação fica disponível em `http://localhost:4200/`. A API precisa estar rodando em `http://localhost:8080` para que o catálogo e o login funcionem.
 
+## Telas
+
+Estas são as rotas da aplicação. As rotas de compra (`/carrinho`, `/finalizar-compra`, `/pedidos`) e as de conta do cliente só abrem para cliente logado. Um administrador não vê esses links.
+
+- `/`: vitrine inicial, com os trilhos de categorias e os veículos em destaque.
+- `/colecao`: catálogo de veículos, com filtros e busca.
+- `/colecao/:id`: página de um veículo, com fotos, descrição e avaliações.
+- `/entrar`: login com e-mail e senha.
+- `/cadastro`: criação de conta de cliente.
+- `/esqueci-a-senha`: pedido de e-mail para recuperar a senha.
+- `/reset-password`: definição de nova senha, a partir do link recebido por e-mail (`?token=`).
+- `/carrinho`: carrinho do cliente, com quantidade e subtotal.
+- `/finalizar-compra`: compra em etapas: endereço de entrega, cupom, revisão do pedido e pagamento.
+- `/pedidos`: lista dos pedidos do cliente.
+- `/pedidos/:id`: detalhe de um pedido, com os itens, o acompanhamento e o pagamento.
+- `/conta`: dados pessoais, e-mail, senha e desativação da conta.
+- `/conta/enderecos`: endereços de entrega.
+- `/conta/telefones`: telefones de contato.
+- `/conta/pagamentos`: formas de pagamento salvas.
+- `/conta/favoritos`: veículos marcados como favoritos.
+- `/nao-autorizado`: aviso de área reservada.
+- `/pagina-nao-encontrada`: página de caminho inexistente. Qualquer endereço desconhecido cai aqui.
+
 ## Testes
 
 Para rodar os testes uma vez, sem ficar observando as mudanças:
@@ -57,5 +80,4 @@ Depois disso, a aplicação fica disponível em `http://localhost:8081/`.
 
 - Especificação do projeto: [docs/superpowers/specs/2026-12-04-ace-motors-web-design.md](docs/superpowers/specs/2026-12-04-ace-motors-web-design.md)
 - Planos de implementação: [docs/superpowers/plans/](docs/superpowers/plans/)
-- Mudanças pedidas no backend: [docs/backend-changes/](docs/backend-changes/)
 - Guia de prompts para as imagens dos veículos: [docs/image-prompt-guide.md](docs/image-prompt-guide.md)
