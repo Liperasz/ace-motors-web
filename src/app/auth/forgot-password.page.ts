@@ -5,11 +5,19 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../core/api/api-url';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 
 @Component({
   selector: 'am-forgot-password-page',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FieldErrorComponent,
+    AuthLayoutComponent,
+    PageHeadingComponent,
+  ],
   templateUrl: './forgot-password.page.html',
 })
 export class ForgotPasswordPage {

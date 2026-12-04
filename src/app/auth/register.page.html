@@ -1,5 +1,8 @@
-<section class="quiet-page">
-  <h1>Criar conta</h1>
+<am-auth-layout line="A coleção, guardada para você.">
+  <am-page-heading
+    text="Criar conta"
+    lead="Com uma conta você reserva veículos, acompanha pedidos e guarda favoritos."
+  />
 
   <form class="quiet-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">
@@ -89,10 +92,12 @@
       <p class="form-error" role="alert">{{ message }}</p>
     }
 
-    <button class="button" type="submit" [disabled]="submitting()">Criar conta</button>
+    <button class="button button--block" type="submit" [disabled]="submitting()">
+      Criar conta
+    </button>
   </form>
 
-  <nav aria-label="Outras opções">
-    <a routerLink="/entrar" queryParamsHandling="preserve">Já tenho conta</a>
+  <nav class="auth-links" aria-label="Outras opções">
+    <a class="link-underline" routerLink="/entrar" queryParamsHandling="preserve">Já tenho conta</a>
   </nav>
-</section>
+</am-auth-layout>

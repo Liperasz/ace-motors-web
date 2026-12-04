@@ -1,7 +1,7 @@
-<section class="quiet-page">
-  <h1>Entrar</h1>
+<am-auth-layout line="Bem-vindo de volta.">
+  <am-page-heading text="Entrar" lead="Acompanhe seus pedidos e retome de onde parou." />
 
-  <form class="login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <form class="quiet-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">
       <label for="login-email">E-mail</label>
       <input
@@ -36,16 +36,18 @@
     </div>
 
     @if (locked()) {
-      <p class="login__error" role="alert">{{ lockMessage() }}</p>
+      <p class="form-error" role="alert">{{ lockMessage() }}</p>
     } @else if (errorMessage(); as message) {
-      <p class="login__error" role="alert">{{ message }}</p>
+      <p class="form-error" role="alert">{{ message }}</p>
     }
 
-    <button class="button" type="submit" [disabled]="submitting() || locked()">Entrar</button>
+    <button class="button button--block" type="submit" [disabled]="submitting() || locked()">
+      Entrar
+    </button>
   </form>
 
-  <nav class="login__links" aria-label="Outras opções">
-    <a routerLink="/cadastro" queryParamsHandling="preserve">Criar conta</a>
-    <a routerLink="/esqueci-a-senha">Esqueci minha senha</a>
+  <nav class="auth-links" aria-label="Outras opções">
+    <a class="link-underline" routerLink="/cadastro" queryParamsHandling="preserve">Criar conta</a>
+    <a class="link-underline" routerLink="/esqueci-a-senha">Esqueci minha senha</a>
   </nav>
-</section>
+</am-auth-layout>

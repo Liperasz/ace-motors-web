@@ -7,12 +7,20 @@ import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../core/api/api-url';
 import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 import { matchField, PASSWORD_MESSAGES, PASSWORD_VALIDATORS } from '../shared/validators';
 
 @Component({
   selector: 'am-register-page',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FieldErrorComponent,
+    AuthLayoutComponent,
+    PageHeadingComponent,
+  ],
   templateUrl: './register.page.html',
 })
 export class RegisterPage {

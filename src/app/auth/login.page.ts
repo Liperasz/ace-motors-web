@@ -4,6 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
+import { AuthLayoutComponent } from './auth-layout.component';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha incorretos.';
@@ -12,9 +14,14 @@ const DEFAULT_LOCKOUT_SECONDS = 60;
 
 @Component({
   selector: 'am-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FieldErrorComponent,
+    AuthLayoutComponent,
+    PageHeadingComponent,
+  ],
   templateUrl: './login.page.html',
-  styleUrl: './login.page.scss',
 })
 export class LoginPage {
   private readonly destroyRef = inject(DestroyRef);
