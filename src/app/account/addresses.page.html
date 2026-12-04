@@ -1,6 +1,6 @@
-<div class="addresses">
-  <header class="addresses__header">
-    <h1>Endereços</h1>
+<div class="account-page addresses">
+  <header class="account-header">
+    <am-page-heading text="Endereços" />
 
     <button
       class="button"
@@ -19,49 +19,46 @@
     </section>
   }
 
-  @for (address of addresses(); track address.id) {
-    <section class="panel" data-address>
-      @if (editing() === address.id) {
-        <am-address-form
-          [address]="address"
-          (saved)="onSaved($event)"
-          (cancelled)="editing.set(null)"
-        />
-      } @else {
-        <address class="addresses__text">
-          <span>{{ address.street }}, {{ address.number }}</span>
-          @if (address.complement) {
-            <span>{{ address.complement }}</span>
-          }
-          <span>{{ address.neighborhood }}</span>
-          <span>{{ address.city }} - {{ address.state }}</span>
-          <span class="muted">CEP {{ address.zipCode }}</span>
-        </address>
+  <div class="card-grid">
+    @for (address of addresses(); track address.id) {
+      <section class="panel" data-address>
+        @if (editing() === address.id) {
+          <am-address-form
+            [address]="address"
+            (saved)="onSaved($event)"
+            (cancelled)="editing.set(null)"
+          />
+        } @else {
+          <address class="addresses__text">
+            <span>{{ address.street }}, {{ address.number }}</span>
+            @if (address.complement) {
+              <span>{{ address.complement }}</span>
+            }
+            <span>{{ address.neighborhood }}</span>
+            <span>{{ address.city }} - {{ address.state }}</span>
+            <span class="muted">CEP {{ address.zipCode }}</span>
+          </address>
 
-        <div class="addresses__actions">
-          <button
-            class="button button--ghost"
-            type="button"
-            data-edit
-            (click)="editing.set(address.id)"
-          >
-            Editar
-          </button>
-          <button
-            class="button button--ghost"
-            type="button"
-            data-remove
-            [disabled]="removing()"
-            (click)="remove(address)"
-          >
-            Excluir
-          </button>
-        </div>
+          <div class="card-actions">
+            <button class="link-button" type="button" data-edit (click)="editing.set(address.id)">
+              Editar
+            </button>
+            <button
+              class="link-button"
+              type="button"
+              data-remove
+              [disabled]="removing()"
+              (click)="remove(address)"
+            >
+              Excluir
+            </button>
+          </div>
+        }
+      </section>
+    } @empty {
+      @if (loaded() && editing() !== 'new') {
+        <p class="muted">Nenhum endereço salvo ainda.</p>
       }
-    </section>
-  } @empty {
-    @if (loaded() && editing() !== 'new') {
-      <p class="muted">Nenhum endereço salvo ainda.</p>
     }
-  }
+  </div>
 </div>

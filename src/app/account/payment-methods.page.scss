@@ -1,31 +1,5 @@
-.methods {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  max-width: 560px;
-}
-
-.methods__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-
-  h1 {
-    margin: 0;
-  }
-}
-
-.methods__actions {
-  display: flex;
-  gap: 1rem;
-}
-
 p {
   margin: 0;
-}
-
-p + .methods__actions {
-  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
 }

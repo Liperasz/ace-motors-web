@@ -1,24 +1,25 @@
-<div class="favorites">
-  <h1>Favoritos</h1>
+<div class="account-page favorites">
+  <am-page-heading text="Favoritos" />
 
   @if (favorites().length > 0) {
-    <ul class="favorites__grid">
+    <ul class="favorites__grid" amReveal="lines">
       @for (favorite of favorites(); track favorite.id) {
         <li class="favorites__tile" data-favorite>
           <a class="favorites__link" [routerLink]="['/colecao', favorite.product.id]">
             <am-stage
-              size="thumb"
+              class="favorites__stage"
+              size="tile"
               [src]="favorite.product.coverImageUrl"
               [alt]="favorite.product.name"
             />
             <span class="favorites__name">{{ favorite.product.name }}</span>
-            <span class="gold-text">
+            <span class="favorites__price price gold-text">
               {{ favorite.product.price | currency: 'BRL' : 'symbol' : '1.0-0' }}
             </span>
           </a>
 
           <button
-            class="link-button"
+            class="link-button favorites__remove"
             type="button"
             data-remove
             [disabled]="removing()"
@@ -30,6 +31,10 @@
       }
     </ul>
   } @else if (loaded()) {
-    <p class="muted">Você ainda não guardou nenhum veículo.</p>
+    <div class="empty-state">
+      <p>Você ainda não guardou nenhum veículo.</p>
+
+      <a class="button button--ghost" routerLink="/colecao">Ver a coleção</a>
+    </div>
   }
 </div>

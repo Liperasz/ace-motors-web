@@ -1,5 +1,5 @@
-<div class="profile">
-  <h1>Minha conta</h1>
+<div class="account-page profile">
+  <am-page-heading text="Minha conta" />
 
   <section class="panel" aria-labelledby="profile-data-title">
     <h2 id="profile-data-title">Dados</h2>
@@ -166,7 +166,7 @@
   </section>
 
   @if (isClient()) {
-    <section class="panel" aria-labelledby="profile-deactivate-title">
+    <section class="panel profile__danger" aria-labelledby="profile-deactivate-title">
       <h2 id="profile-deactivate-title">Desativar conta</h2>
 
       <p>Você terá 30 dias para mudar de ideia. Depois disso, seus dados pessoais são apagados.</p>

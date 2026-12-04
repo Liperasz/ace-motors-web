@@ -5,10 +5,11 @@ import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { AddressFormComponent } from '../shared/address-form/address-form.component';
 import { Address } from './account.models';
 import { AddressService } from './address.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
 @Component({
   selector: 'am-addresses-page',
-  imports: [AddressFormComponent],
+  imports: [AddressFormComponent, PageHeadingComponent],
   templateUrl: './addresses.page.html',
   styleUrl: './addresses.page.scss',
 })

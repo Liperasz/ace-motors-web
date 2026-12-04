@@ -1,6 +1,6 @@
-<div class="phones">
-  <header class="phones__header">
-    <h1>Telefones</h1>
+<div class="account-page phones">
+  <header class="account-header">
+    <am-page-heading text="Telefones" />
 
     <button
       class="button"
@@ -43,7 +43,7 @@
         <p class="form-error" role="alert">{{ message }}</p>
       }
 
-      <div class="phones__actions">
+      <div class="form-actions">
         <button class="button" type="submit" [disabled]="saving()">Salvar telefone</button>
         <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
       </div>
@@ -56,32 +56,34 @@
     </section>
   }
 
-  @for (phone of phones(); track phone.id) {
-    <section class="panel" data-phone>
-      @if (editing() === phone.id) {
-        <ng-container [ngTemplateOutlet]="phoneForm" />
-      } @else {
-        <p class="phones__number">{{ format(phone.number) }}</p>
+  <div class="card-grid">
+    @for (phone of phones(); track phone.id) {
+      <section class="panel" data-phone>
+        @if (editing() === phone.id) {
+          <ng-container [ngTemplateOutlet]="phoneForm" />
+        } @else {
+          <p class="phones__number">{{ format(phone.number) }}</p>
 
-        <div class="phones__actions">
-          <button class="button button--ghost" type="button" data-edit (click)="startEdit(phone)">
-            Editar
-          </button>
-          <button
-            class="button button--ghost"
-            type="button"
-            data-remove
-            [disabled]="removing()"
-            (click)="remove(phone)"
-          >
-            Excluir
-          </button>
-        </div>
+          <div class="card-actions">
+            <button class="link-button" type="button" data-edit (click)="startEdit(phone)">
+              Editar
+            </button>
+            <button
+              class="link-button"
+              type="button"
+              data-remove
+              [disabled]="removing()"
+              (click)="remove(phone)"
+            >
+              Excluir
+            </button>
+          </div>
+        }
+      </section>
+    } @empty {
+      @if (loaded() && editing() !== 'new') {
+        <p class="muted">Nenhum telefone salvo ainda.</p>
       }
-    </section>
-  } @empty {
-    @if (loaded() && editing() !== 'new') {
-      <p class="muted">Nenhum telefone salvo ainda.</p>
     }
-  }
+  </div>
 </div>

@@ -1,6 +1,6 @@
-<div class="methods">
-  <header class="methods__header">
-    <h1>Formas de pagamento</h1>
+<div class="account-page methods">
+  <header class="account-header">
+    <am-page-heading text="Formas de pagamento" />
 
     <button class="button" type="button" data-add [disabled]="adding()" (click)="startAdd()">
       Adicionar forma de pagamento
@@ -63,7 +63,7 @@
           <p class="form-error" role="alert">{{ message }}</p>
         }
 
-        <div class="methods__actions">
+        <div class="form-actions">
           <button class="button" type="submit" [disabled]="saving()">Salvar</button>
           <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
         </div>
@@ -71,64 +71,67 @@
     </section>
   }
 
-  @for (method of methods(); track method.id) {
-    <section class="panel" data-method>
-      @if (renamingId() === method.id) {
-        <form
-          class="quiet-form"
-          data-rename-form
-          [formGroup]="renameForm"
-          novalidate
-          (ngSubmit)="rename(method)"
-        >
-          <div class="field">
-            <label for="method-rename">Novo apelido</label>
-            <input
-              id="method-rename"
-              class="input"
-              type="text"
-              maxlength="50"
-              [formControl]="renameControl"
-            />
-            <am-field-error [control]="renameControl" error="required" text="Informe o apelido." />
-          </div>
-
-          @for (message of messages(); track message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-          }
-
-          <div class="methods__actions">
-            <button class="button" type="submit" [disabled]="saving()">Salvar</button>
-            <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
-          </div>
-        </form>
-      } @else {
-        <p>{{ label(method) }}</p>
-
-        <div class="methods__actions">
-          <button
-            class="button button--ghost"
-            type="button"
-            data-rename
-            (click)="startRename(method)"
+  <div class="card-grid">
+    @for (method of methods(); track method.id) {
+      <section class="panel" data-method>
+        @if (renamingId() === method.id) {
+          <form
+            class="quiet-form"
+            data-rename-form
+            [formGroup]="renameForm"
+            novalidate
+            (ngSubmit)="rename(method)"
           >
-            Renomear
-          </button>
-          <button
-            class="button button--ghost"
-            type="button"
-            data-remove
-            [disabled]="removing()"
-            (click)="remove(method)"
-          >
-            Excluir
-          </button>
-        </div>
+            <div class="field">
+              <label for="method-rename">Novo apelido</label>
+              <input
+                id="method-rename"
+                class="input"
+                type="text"
+                maxlength="50"
+                [formControl]="renameControl"
+              />
+              <am-field-error
+                [control]="renameControl"
+                error="required"
+                text="Informe o apelido."
+              />
+            </div>
+
+            @for (message of messages(); track message) {
+              <p class="form-error" role="alert">{{ message }}</p>
+            }
+
+            <div class="form-actions">
+              <button class="button" type="submit" [disabled]="saving()">Salvar</button>
+              <button class="button button--ghost" type="button" (click)="cancel()">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p>{{ label(method) }}</p>
+
+          <div class="card-actions">
+            <button class="link-button" type="button" data-rename (click)="startRename(method)">
+              Renomear
+            </button>
+            <button
+              class="link-button"
+              type="button"
+              data-remove
+              [disabled]="removing()"
+              (click)="remove(method)"
+            >
+              Excluir
+            </button>
+          </div>
+        }
+      </section>
+    } @empty {
+      @if (loaded() && !adding()) {
+        <p class="muted">Nenhuma forma de pagamento salva ainda.</p>
       }
-    </section>
-  } @empty {
-    @if (loaded() && !adding()) {
-      <p class="muted">Nenhuma forma de pagamento salva ainda.</p>
     }
-  }
+  </div>
 </div>

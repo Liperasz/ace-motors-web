@@ -32,4 +32,7 @@ export class AccountPage {
 
     return LINKS.filter((link) => isClient || !link.clientOnly);
   });
+  protected readonly firstName = computed(
+    () => this.authService.profile()?.name.split(' ')[0] ?? '',
+  );
 }

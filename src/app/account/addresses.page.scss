@@ -1,33 +1,13 @@
-.addresses {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  max-width: 560px;
-}
-
-.addresses__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-
-  h1 {
-    margin: 0;
-  }
-}
-
 .addresses__text {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.125rem;
   font-style: normal;
-}
 
-.addresses__actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.25rem;
+  span:first-child {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
 }
 
 p {

@@ -1,19 +1,30 @@
 .profile {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  max-width: 560px;
+  max-width: var(--measure-page);
+}
 
-  h1,
-  h2 {
-    margin: 0;
+// em telas largas dados e senha ficam lado a lado
+@media (min-width: 1280px) {
+  .profile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-width: none;
+
+    > am-page-heading,
+    > .profile__danger {
+      grid-column: 1 / -1;
+    }
   }
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-m);
+
+  h2 {
+    font-size: var(--step-2);
+  }
 
   p {
     margin: 0;
@@ -22,4 +33,10 @@
   button {
     align-self: flex-start;
   }
+}
+
+// a zona de desativar fica mais discreta, com a borda em tom de alerta
+.profile__danger {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: transparent;
 }

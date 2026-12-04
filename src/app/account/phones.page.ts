@@ -8,6 +8,7 @@ import { FieldErrorComponent } from '../shared/field-error/field-error.component
 import { phoneNumber } from '../shared/validators';
 import { Phone } from './account.models';
 import { PhoneService } from './phone.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
 /** Mostra só os dígitos como `(11) 98765-4321`; devolve o texto original se o tamanho for estranho. */
 export function formatPhone(number: string): string {
@@ -26,7 +27,7 @@ export function formatPhone(number: string): string {
 
 @Component({
   selector: 'am-phones-page',
-  imports: [NgTemplateOutlet, ReactiveFormsModule, FieldErrorComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, FieldErrorComponent, PageHeadingComponent],
   templateUrl: './phones.page.html',
   styleUrl: './phones.page.scss',
 })

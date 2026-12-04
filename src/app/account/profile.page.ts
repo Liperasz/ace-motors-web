@@ -10,10 +10,11 @@ import { ToastService } from '../core/toast/toast.service';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 import { matchField, PASSWORD_MESSAGES, PASSWORD_VALIDATORS } from '../shared/validators';
 import { ProfileService } from './profile.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
 @Component({
   selector: 'am-profile-page',
-  imports: [ReactiveFormsModule, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FieldErrorComponent, PageHeadingComponent],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.scss',
 })

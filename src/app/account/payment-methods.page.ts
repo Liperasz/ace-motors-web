@@ -14,6 +14,7 @@ import { FieldErrorComponent } from '../shared/field-error/field-error.component
 import { cardNumber } from '../shared/validators';
 import { PaymentMethod, SavedPaymentMethod } from './account.models';
 import { PaymentMethodService } from './payment-method.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
 const TYPE_LABELS: Record<PaymentMethod, string> = {
   CREDIT_CARD: 'Cartão de crédito',
@@ -23,7 +24,7 @@ const TYPE_LABELS: Record<PaymentMethod, string> = {
 
 @Component({
   selector: 'am-payment-methods-page',
-  imports: [ReactiveFormsModule, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FieldErrorComponent, PageHeadingComponent],
   templateUrl: './payment-methods.page.html',
   styleUrl: './payment-methods.page.scss',
 })

@@ -6,10 +6,12 @@ import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { StageComponent } from '../shared/stage/stage.component';
 import { Favorite } from './account.models';
 import { FavoriteService } from './favorite.service';
+import { RevealDirective } from '../shared/motion/reveal.directive';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
 @Component({
   selector: 'am-favorites-page',
-  imports: [CurrencyPipe, RouterLink, StageComponent],
+  imports: [CurrencyPipe, RouterLink, StageComponent, PageHeadingComponent, RevealDirective],
   templateUrl: './favorites.page.html',
   styleUrl: './favorites.page.scss',
 })
