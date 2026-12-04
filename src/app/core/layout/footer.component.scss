@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  view-transition-name: site-footer;
+}
+
+.footer {
+  position: relative;
+  padding: var(--space-2xl) var(--gutter) var(--space-m);
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  // o chão do rodapé é mais escuro que a página, como uma sala de exposição
+  background: linear-gradient(to bottom, var(--ink), var(--ink-sunken) 40%);
+}
+
+.footer__top {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-l) var(--space-xl);
+  align-items: start;
+}
+
+.footer__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  align-items: flex-start;
+}
+
+.footer__line {
+  max-width: 16ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.footer__mail {
+  font-size: var(--step-1);
+}
+
+.footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  align-items: flex-start;
+}
+
+.footer__label {
+  margin: 0 0 var(--space-2xs);
+  color: var(--paper-faint);
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+}
+
+.footer__link {
+  padding: 0.125rem 0;
+  font-weight: 400;
+  text-decoration: none;
+  background: linear-gradient(var(--gold-line), var(--gold-line)) left bottom / 0% 1px no-repeat;
+  transition: background-size var(--dur-3) var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+.footer__text {
+  margin: 0;
+  color: var(--paper-muted);
+}
+
+// a marca de ponta a ponta, sob um feixe, sobre a poça de luz dourada
+.footer__stage {
+  position: relative;
+  margin-top: var(--space-xl);
+  padding-bottom: var(--space-2xs);
+  isolation: isolate;
+}
+
+.footer__beam {
+  position: absolute;
+  inset: -60% 0 0;
+  z-index: -1;
+  clip-path: polygon(45% 0, 55% 0, 85% 100%, 15% 100%);
+  background: linear-gradient(to bottom, rgb(250 250 250 / 0), rgb(250 250 250 / 0.05));
+}
+
+.footer__pool {
+  position: absolute;
+  inset: auto 5% -30% 5%;
+  z-index: -1;
+  height: 70%;
+  background: radial-gradient(50% 50% at 50% 50%, var(--pool), transparent);
+}
+
+.footer__mark {
+  margin: 0;
+  font-family: var(--font-display);
+  // o nome ocupa a largura toda: o tamanho acompanha a largura útil da página
+  font-size: calc((100vw - 2 * var(--gutter)) * 0.2);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+
+  // iluminado de cima, apagando ao chegar no chão
+  .mask-line > span {
+    background: linear-gradient(
+      to bottom,
+      rgb(250 250 250 / 0.92) 20%,
+      rgb(250 250 250 / 0.12) 96%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--hairline);
+  color: var(--paper-muted);
+  font-size: var(--step--1);
+}
+
+.footer__legal {
+  margin: 0;
+}
+
+@media (max-width: 1023px) {
+  .footer__top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footer__intro {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 599px) {
+  .footer__top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__column:last-child {
+    grid-column: 1 / -1;
+  }
+}

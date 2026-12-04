@@ -1,0 +1,51 @@
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__intro">
+      <p class="footer__line">Para ver de perto, fale com o nosso concierge.</p>
+      <a class="footer__mail link-underline" [href]="'mailto:' + conciergeEmail">{{
+        conciergeEmail
+      }}</a>
+    </div>
+
+    <nav class="footer__column" aria-label="Coleção">
+      <p class="footer__label">Coleção</p>
+      <a class="footer__link" routerLink="/colecao">Ver a coleção</a>
+      <a class="footer__link" routerLink="/">Galeria</a>
+    </nav>
+
+    <nav class="footer__column" aria-label="Sua conta">
+      <p class="footer__label">Sua conta</p>
+      @if (authService.isLoggedIn()) {
+        <a class="footer__link" routerLink="/conta">Minha conta</a>
+        @if (authService.profile()?.userType === 'CLIENT') {
+          <a class="footer__link" routerLink="/pedidos">Pedidos</a>
+        }
+      } @else {
+        <a class="footer__link" routerLink="/entrar">Entrar</a>
+        <a class="footer__link" routerLink="/cadastro">Criar conta</a>
+      }
+      <a class="footer__link" routerLink="/carrinho">Carrinho</a>
+    </nav>
+
+    <div class="footer__column">
+      <p class="footer__label">Atendimento</p>
+      <p class="footer__text">Segunda a sábado, das 9h às 19h.</p>
+      <p class="footer__text">Visitas ao showroom com hora marcada.</p>
+    </div>
+  </div>
+
+  <div class="footer__stage" aria-hidden="true">
+    <div class="footer__beam"></div>
+    <div class="footer__pool"></div>
+    <p class="footer__mark" amReveal="title">
+      <span class="mask-line"><span>Ace Motors</span></span>
+    </p>
+  </div>
+
+  <div class="footer__base">
+    <p class="footer__legal">© {{ year }} Ace Motors</p>
+    <button class="footer__top-link link-button" type="button" (click)="backToTop()">
+      Voltar ao topo
+    </button>
+  </div>
+</footer>
