@@ -5,6 +5,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { CartService } from '../../cart/cart.service';
 import { AuthService } from '../auth/auth.service';
 
 const COMPACT_QUERY = '(max-width: 767px)';
@@ -19,6 +20,12 @@ const COMPACT_QUERY = '(max-width: 767px)';
 export class HeaderComponent {
   protected readonly authService = inject(AuthService);
 
+  protected readonly cartCount = inject(CartService).count;
+  protected readonly cartLabel = computed(() => {
+    const count = this.cartCount();
+
+    return count > 0 ? `Carrinho (${count})` : 'Carrinho';
+  });
   protected readonly menuOpen = signal(false);
 
   // abaixo do breakpoint os links saem da barra e vão para o menu em tela cheia

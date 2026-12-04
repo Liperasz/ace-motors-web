@@ -1,0 +1,112 @@
+<main class="quiet-page quiet-page--wide cart">
+  <h1 class="cart__title">Carrinho</h1>
+
+  @let current = cart();
+
+  @if (current && current.items.length > 0) {
+    <div class="cart__layout">
+      <ul class="cart__items">
+        @for (item of current.items; track item.id) {
+          <li class="cart__item" [class.cart__item--unavailable]="item.productStatus !== 'ACTIVE'">
+            <am-stage
+              class="cart__cover"
+              [src]="item.coverImageUrl"
+              [alt]="item.productName"
+              size="thumb"
+            />
+
+            <div class="cart__info">
+              <a class="cart__name" [routerLink]="['/colecao', item.productId]">{{
+                item.productName
+              }}</a>
+
+              <span class="cart__unit gold-text">
+                {{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.0-0' }}
+              </span>
+
+              @if (item.productStatus !== 'ACTIVE') {
+                <span class="cart__unavailable">Esgotado — não entra no pedido</span>
+              }
+            </div>
+
+            <div
+              class="cart__quantity"
+              role="group"
+              [attr.aria-label]="'Quantidade de ' + item.productName"
+            >
+              <button
+                class="cart__step"
+                type="button"
+                aria-label="Diminuir quantidade"
+                [disabled]="busy() || item.quantity <= minQuantity"
+                (click)="changeQuantity(item, item.quantity - 1)"
+              >
+                −
+              </button>
+
+              <input
+                class="cart__number"
+                type="number"
+                inputmode="numeric"
+                [min]="minQuantity"
+                [max]="maxQuantity"
+                [value]="item.quantity"
+                [disabled]="busy()"
+                aria-label="Quantidade"
+                (change)="onQuantityTyped(item, $event)"
+              />
+
+              <button
+                class="cart__step"
+                type="button"
+                aria-label="Aumentar quantidade"
+                [disabled]="busy() || item.quantity >= maxQuantity"
+                (click)="changeQuantity(item, item.quantity + 1)"
+              >
+                +
+              </button>
+            </div>
+
+            <div class="cart__line">
+              <span class="cart__subtotal">
+                {{ item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}
+              </span>
+
+              <button
+                class="link-button muted"
+                type="button"
+                [disabled]="busy()"
+                (click)="remove(item)"
+              >
+                Remover
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <aside class="cart__summary panel" aria-label="Resumo">
+        <div class="cart__summary-row">
+          <span>Subtotal</span>
+          <span class="gold-text">{{ subtotal() | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+        </div>
+
+        @if (hasAvailable()) {
+          <a class="button cart__checkout" routerLink="/finalizar-compra">Finalizar compra</a>
+        } @else {
+          <button class="button cart__checkout" type="button" disabled>Finalizar compra</button>
+        }
+
+        <button class="link-button muted" type="button" [disabled]="busy()" (click)="clear()">
+          Esvaziar carrinho
+        </button>
+      </aside>
+    </div>
+  } @else if (current) {
+    <div class="cart__empty">
+      <p>Seu carrinho está vazio.</p>
+
+      <a class="button button--ghost" routerLink="/colecao">Ver a coleção</a>
+    </div>
+  }
+</main>

@@ -4,12 +4,12 @@ import { LOCALE_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { CartService } from '../cart/cart.service';
 import { Product } from '../catalog/catalog.models';
 import { AuthService } from '../core/auth/auth.service';
 import { Profile } from '../core/auth/auth.models';
 import { ToastService } from '../core/toast/toast.service';
 import { BuyBarComponent } from './buy-bar.component';
-import { CartApiService } from './cart-api.service';
 
 registerLocaleData(localePt);
 
@@ -32,7 +32,7 @@ describe('BuyBarComponent', () => {
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         provideRouter([{ path: 'entrar', component: BuyBarComponent }]),
         { provide: AuthService, useValue: { isLoggedIn: loggedIn, profile } },
-        { provide: CartApiService, useValue: { addItem } },
+        { provide: CartService, useValue: { add: addItem } },
         { provide: ToastService, useValue: { show } },
       ],
     });

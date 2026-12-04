@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { CartService } from '../../cart/cart.service';
 import { AuthService } from '../auth/auth.service';
 import { HeaderComponent } from './header.component';
 
@@ -11,16 +12,19 @@ class StubPage {}
 
 describe('HeaderComponent', () => {
   const compact = new BehaviorSubject({ matches: true, breakpoints: {} });
+  const cartCount = signal(0);
   const profile = signal<{ name: string } | null>(null);
   let fixture: ComponentFixture<HeaderComponent>;
   let element: HTMLElement;
 
   beforeEach(async () => {
     profile.set(null);
+    cartCount.set(0);
 
     await TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'colecao', component: StubPage }]),
+        { provide: CartService, useValue: { count: cartCount } },
         { provide: BreakpointObserver, useValue: { observe: () => compact } },
         {
           provide: AuthService,
@@ -87,5 +91,26 @@ describe('HeaderComponent', () => {
 
     expect(menuButton()).toBeNull();
     expect(element.querySelector('.header__nav')?.textContent).toContain('Coleção');
+  });
+
+  it('shows the cart count in the inline navigation only when there are items', async () => {
+    await render(false);
+
+    expect(element.querySelector('.header__nav')?.textContent).not.toContain('Carrinho (');
+
+    cartCount.set(3);
+    await fixture.whenStable();
+
+    expect(element.querySelector('.header__nav')?.textContent).toContain('Carrinho (3)');
+  });
+
+  it('shows the cart count in the compact overlay', async () => {
+    cartCount.set(2);
+    await render(true);
+
+    menuButton()!.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.header__overlay')?.textContent).toContain('Carrinho (2)');
   });
 });

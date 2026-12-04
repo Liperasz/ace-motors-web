@@ -1,0 +1,137 @@
+.cart__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+}
+
+.cart__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.cart__items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart__item {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 35%, transparent);
+
+  &--unavailable .cart__cover,
+  &--unavailable .cart__name {
+    opacity: 0.55;
+  }
+}
+
+.cart__info,
+.cart__line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cart__line {
+  align-items: flex-end;
+  min-width: 6rem;
+}
+
+.cart__name {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  text-decoration: none;
+}
+
+.cart__unavailable {
+  color: #e08a82;
+  font-size: var(--step--1);
+}
+
+.cart__quantity {
+  display: flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--gold-line) 50%, transparent);
+}
+
+.cart__step,
+.cart__number {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.cart__step {
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.cart__number {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+  }
+}
+
+.cart__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cart__summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--step-1);
+}
+
+.cart__checkout {
+  text-align: center;
+  text-decoration: none;
+}
+
+.cart__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+@media (max-width: 767px) {
+  .cart__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart__item {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .cart__quantity {
+    justify-self: start;
+  }
+
+  .cart__line {
+    align-items: flex-end;
+    justify-self: end;
+  }
+}

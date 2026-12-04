@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { clientGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -37,6 +38,12 @@ export const routes: Routes = [
     title: 'Nova senha',
     loadComponent: () =>
       import('./auth/reset-password.page').then((module) => module.ResetPasswordPage),
+  },
+  {
+    path: 'carrinho',
+    title: 'Carrinho',
+    canActivate: [clientGuard],
+    loadChildren: () => import('./cart/cart.routes').then((module) => module.CART_ROUTES),
   },
   {
     path: 'nao-autorizado',

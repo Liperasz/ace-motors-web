@@ -1,11 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { CartService } from '../cart/cart.service';
 import { Product } from '../catalog/catalog.models';
 import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ToastService } from '../core/toast/toast.service';
-import { CartApiService } from './cart-api.service';
 
 /** Barra de compra fixa no rodapé da página do veículo. */
 @Component({
@@ -18,7 +18,7 @@ export class BuyBarComponent {
   readonly product = input.required<Product>();
 
   private readonly auth = inject(AuthService);
-  private readonly cart = inject(CartApiService);
+  private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly errorHandler = inject(ErrorHandlerService);
@@ -38,7 +38,7 @@ export class BuyBarComponent {
 
     this.adding.set(true);
 
-    this.cart.addItem(id).subscribe({
+    this.cart.add(id).subscribe({
       next: () => {
         this.adding.set(false);
         this.toast.show('Adicionado ao carrinho.');

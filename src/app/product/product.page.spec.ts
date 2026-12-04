@@ -8,10 +8,10 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { Product } from '../catalog/catalog.models';
+import { CartService } from '../cart/cart.service';
 import { ProductService } from '../catalog/product.service';
 import { MotionService } from '../core/motion/motion.service';
 import { NotFoundPage } from '../core/pages/not-found.page';
-import { CartApiService } from './cart-api.service';
 import { ProductPage } from './product.page';
 
 registerLocaleData(localePt);
@@ -75,7 +75,7 @@ describe('ProductPage', () => {
           provide: MotionService,
           useValue: { reduced: () => true, smoothScroll: () => stopScroll },
         },
-        { provide: CartApiService, useValue: { addItem: () => of({}) } },
+        { provide: CartService, useValue: { add: () => of({}) } },
       ],
     });
   });
