@@ -1,0 +1,21 @@
+<div class="stage__beam" aria-hidden="true"></div>
+<div class="stage__pool" aria-hidden="true"></div>
+
+<div class="stage__vehicle">
+  @if (vehicleUrl(); as url) {
+    <img
+      class="stage__image"
+      [src]="url"
+      [alt]="alt()"
+      [attr.loading]="loading()"
+      decoding="async"
+      (error)="onImageError()"
+    />
+  } @else {
+    <img class="stage__symbol" src="/brand/11-symbol-only-dark.svg" alt="" decoding="async" />
+  }
+</div>
+
+<div class="stage__title">
+  <ng-content select="[stageTitle]" />
+</div>

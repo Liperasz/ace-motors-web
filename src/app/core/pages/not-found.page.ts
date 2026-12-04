@@ -1,15 +1,17 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { StageComponent } from '../../shared/stage/stage.component';
 
 @Component({
   selector: 'am-not-found-page',
-  imports: [RouterLink],
+  imports: [RouterLink, StageComponent],
   template: `
-    <section class="not-found">
-      <img class="not-found__symbol" src="/brand/11-symbol-only-dark.svg" alt="" width="120" />
-      <h1>Este veículo saiu da nossa coleção, ou nunca esteve nela.</h1>
-      <a class="not-found__link" routerLink="/colecao">Ver a coleção</a>
-    </section>
+    <am-stage [src]="null" size="hero">
+      <div stageTitle class="not-found">
+        <h1>Este veículo saiu da nossa coleção, ou nunca esteve nela.</h1>
+        <a class="not-found__link" routerLink="/colecao">Ver a coleção</a>
+      </div>
+    </am-stage>
   `,
   styles: `
     .not-found {
@@ -18,13 +20,8 @@ import { RouterLink } from '@angular/router';
       align-items: center;
       justify-content: center;
       gap: 2rem;
-      min-height: 70vh;
-      padding: 4rem 1.5rem;
+      padding: 2rem 1.5rem;
       text-align: center;
-    }
-
-    .not-found__symbol {
-      opacity: 0.3;
     }
 
     h1 {

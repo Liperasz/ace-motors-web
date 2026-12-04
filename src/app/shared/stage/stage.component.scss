@@ -1,0 +1,86 @@
+:host {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+:host(.stage--hero) {
+  min-height: max(70vh, calc(100vh - var(--header-height, 72px)));
+}
+
+:host(.stage--tile) {
+  min-height: 190px;
+  height: clamp(190px, 24vw, 300px);
+}
+
+:host(.stage--thumb) {
+  width: 54px;
+  height: 54px;
+}
+
+// feixe: trapézio branco a partir do topo, que some ao chegar no chão
+.stage__beam {
+  position: absolute;
+  inset: 0 0 8%;
+  z-index: -1;
+  clip-path: polygon(44% 0, 56% 0, 76% 100%, 24% 100%);
+  background: linear-gradient(to bottom, rgba(250, 250, 250, 0.1), rgba(243, 225, 166, 0));
+  pointer-events: none;
+}
+
+// poça de luz quente no chão
+.stage__pool {
+  position: absolute;
+  inset: auto 10% 2% 10%;
+  z-index: -1;
+  height: 12%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(243, 225, 166, 0.22),
+    rgba(243, 225, 166, 0)
+  );
+  pointer-events: none;
+}
+
+.stage__vehicle {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  padding: 0 4%;
+}
+
+.stage__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.stage__symbol {
+  align-self: center;
+  width: clamp(40px, 12%, 120px);
+  opacity: 0.3;
+}
+
+.stage__title {
+  position: relative;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+:host(.stage--thumb) .stage__title {
+  display: none;
+}
+
+// estado inicial da cena de acender a luz (o GSAP assume depois)
+:host(.stage--pending) {
+  .stage__beam,
+  .stage__pool,
+  .stage__title {
+    opacity: 0;
+  }
+}
