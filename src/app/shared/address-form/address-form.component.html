@@ -1,5 +1,5 @@
-<form class="quiet-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <div class="field">
+<form class="quiet-form address-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field address-form__span-9">
     <label for="address-street">Rua</label>
     <input
       id="address-street"
@@ -12,13 +12,13 @@
     <am-field-error [control]="form.controls.street" error="required" text="Informe a rua." />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-3">
     <label for="address-number">Número</label>
     <input id="address-number" class="input" type="text" formControlName="number" maxlength="10" />
     <am-field-error [control]="form.controls.number" error="required" text="Informe o número." />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-6">
     <label for="address-complement">Complemento (opcional)</label>
     <input
       id="address-complement"
@@ -30,7 +30,7 @@
     />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-6">
     <label for="address-neighborhood">Bairro</label>
     <input
       id="address-neighborhood"
@@ -46,7 +46,7 @@
     />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-6">
     <label for="address-city">Cidade</label>
     <input
       id="address-city"
@@ -59,7 +59,7 @@
     <am-field-error [control]="form.controls.city" error="required" text="Informe a cidade." />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-2">
     <label for="address-state">Estado</label>
     <select id="address-state" class="input" formControlName="state" autocomplete="address-level1">
       <option value="">Selecione</option>
@@ -70,7 +70,7 @@
     <am-field-error [control]="form.controls.state" error="required" text="Escolha o estado." />
   </div>
 
-  <div class="field">
+  <div class="field address-form__span-4">
     <label for="address-zipCode">CEP</label>
     <input
       id="address-zipCode"
@@ -93,7 +93,7 @@
     <p class="form-error" role="alert">{{ message }}</p>
   }
 
-  <div class="address-form__actions">
+  <div class="form-actions address-form__actions">
     <button class="button" type="submit" [disabled]="submitting()">Salvar endereço</button>
 
     <button class="button button--ghost" type="button" (click)="cancelled.emit()">Cancelar</button>

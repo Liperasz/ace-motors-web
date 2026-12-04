@@ -1,171 +1,216 @@
-<main class="quiet-page checkout">
+<section class="quiet-page quiet-page--wide checkout">
   @if (inactive()) {
-    <p class="checkout__inactive">Reative sua conta no aviso acima para finalizar a compra.</p>
+    <p class="checkout__inactive empty-state">
+      Reative sua conta no aviso acima para finalizar a compra.
+    </p>
   } @else {
-    <h1 class="checkout__title">Finalizar compra</h1>
+    <am-page-heading text="Finalizar compra" />
 
-    <am-stepper [steps]="stepLabels" [current]="step()" />
+    <div class="checkout__layout">
+      <div class="checkout__flow">
+        <am-stepper [steps]="stepLabels" [current]="step()" />
 
-    @switch (step()) {
-      @case (addressStep) {
-        <section class="checkout__section" aria-labelledby="checkout-address">
-          <h2 id="checkout-address">Endereço de entrega</h2>
+        @switch (step()) {
+          @case (addressStep) {
+            <section class="checkout__section" aria-labelledby="checkout-address" amReveal="rise">
+              <h2 id="checkout-address" class="checkout__heading">Para onde levamos?</h2>
 
-          @if (addresses().length > 0) {
-            <ul class="checkout__addresses">
-              @for (address of addresses(); track address.id) {
-                <li>
-                  <label class="checkout__address panel">
-                    <input
-                      type="radio"
-                      name="address"
-                      [value]="address.id"
-                      [checked]="address.id === selectedAddressId()"
-                      (change)="selectedAddressId.set(address.id)"
-                    />
-                    <span>{{ formatAddress(address) }}</span>
-                  </label>
-                </li>
+              @if (addresses().length > 0) {
+                <ul class="checkout__addresses">
+                  @for (address of addresses(); track address.id) {
+                    <li>
+                      <label class="choice">
+                        <input
+                          type="radio"
+                          name="address"
+                          [value]="address.id"
+                          [checked]="address.id === selectedAddressId()"
+                          (change)="selectedAddressId.set(address.id)"
+                        />
+                        <span class="checkout__address-text">{{ formatAddress(address) }}</span>
+                      </label>
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
+
+              @if (addingAddress()) {
+                <div class="panel checkout__new-address" amReveal="rise">
+                  <am-address-form
+                    (saved)="onAddressSaved($event)"
+                    (cancelled)="addingAddress.set(false)"
+                  />
+                </div>
+              } @else {
+                <button class="link-button" type="button" (click)="addingAddress.set(true)">
+                  Novo endereço
+                </button>
+              }
+
+              <div class="form-actions checkout__actions">
+                <button
+                  class="button"
+                  type="button"
+                  [disabled]="selectedAddressId() === null"
+                  (click)="goTo(couponStep)"
+                >
+                  Continuar
+                </button>
+              </div>
+            </section>
           }
 
-          @if (addingAddress()) {
-            <am-address-form
-              (saved)="onAddressSaved($event)"
-              (cancelled)="addingAddress.set(false)"
-            />
-          } @else {
-            <button class="link-button" type="button" (click)="addingAddress.set(true)">
-              Novo endereço
-            </button>
+          @case (couponStep) {
+            <section class="checkout__section" aria-labelledby="checkout-coupon" amReveal="rise">
+              <h2 id="checkout-coupon" class="checkout__heading">Tem um cupom?</h2>
+
+              <div class="checkout__coupon">
+                <div class="field">
+                  <label for="checkout-coupon-code">Código do cupom (opcional)</label>
+                  <input
+                    id="checkout-coupon-code"
+                    class="input"
+                    type="text"
+                    autocomplete="off"
+                    [formControl]="couponControl"
+                  />
+                </div>
+
+                <button
+                  class="button button--ghost"
+                  type="button"
+                  [disabled]="applying()"
+                  (click)="applyCoupon()"
+                >
+                  Aplicar
+                </button>
+              </div>
+
+              @if (couponError(); as error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+
+              @if (coupon(); as applied) {
+                <p class="checkout__coupon-result" role="status">
+                  Desconto de
+                  <span class="price gold-text">{{
+                    applied.discount | currency: 'BRL' : 'symbol' : '1.0-0'
+                  }}</span>. Novo total:
+                  <span class="price gold-text">{{
+                    applied.total | currency: 'BRL' : 'symbol' : '1.0-0'
+                  }}</span>
+                </p>
+              }
+
+              <div class="form-actions checkout__actions">
+                @if (coupon()) {
+                  <button class="button" type="button" (click)="goTo(reviewStep)">Continuar</button>
+                } @else {
+                  <button class="button" type="button" (click)="skipCoupon()">
+                    Continuar sem cupom
+                  </button>
+                }
+
+                <button class="link-button muted" type="button" (click)="goTo(addressStep)">
+                  Voltar
+                </button>
+              </div>
+            </section>
           }
 
-          <button
-            class="button"
-            type="button"
-            [disabled]="selectedAddressId() === null"
-            (click)="goTo(couponStep)"
-          >
-            Continuar
-          </button>
-        </section>
-      }
+          @case (reviewStep) {
+            <section class="checkout__section" aria-labelledby="checkout-review" amReveal="rise">
+              <h2 id="checkout-review" class="checkout__heading">Confira antes de confirmar</h2>
 
-      @case (couponStep) {
-        <section class="checkout__section" aria-labelledby="checkout-coupon">
-          <h2 id="checkout-coupon">Cupom (opcional)</h2>
+              <ul class="checkout__items">
+                @for (item of items(); track item.id) {
+                  <li class="summary-row checkout__item">
+                    <span>{{ item.productName }} × {{ item.quantity }}</span>
+                    <span class="price">{{
+                      item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0'
+                    }}</span>
+                  </li>
+                }
+              </ul>
 
-          <div class="field">
-            <label for="checkout-coupon-code">Código do cupom</label>
-            <input
-              id="checkout-coupon-code"
-              class="input"
-              type="text"
-              autocomplete="off"
-              [formControl]="couponControl"
-            />
-          </div>
+              <dl class="checkout__totals">
+                <div class="summary-row">
+                  <dt>Subtotal</dt>
+                  <dd class="price">{{ subtotal() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+                </div>
 
-          <button
-            class="button button--ghost"
-            type="button"
-            [disabled]="applying()"
-            (click)="applyCoupon()"
-          >
-            Aplicar
-          </button>
+                @if (discount() > 0) {
+                  <div class="summary-row">
+                    <dt>Desconto</dt>
+                    <dd class="price">− {{ discount() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+                  </div>
+                }
 
-          @if (couponError(); as error) {
-            <p class="form-error" role="alert">{{ error }}</p>
+                <div class="summary-row checkout__total">
+                  <dt>Total</dt>
+                  <dd class="price gold-text">
+                    {{ total() | currency: 'BRL' : 'symbol' : '1.0-0' }}
+                  </dd>
+                </div>
+              </dl>
+
+              @if (selectedAddress(); as address) {
+                <p class="checkout__delivery">Entrega em {{ formatAddress(address) }}</p>
+              }
+
+              @for (message of messages(); track message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              }
+
+              <div class="form-actions checkout__actions">
+                <button class="button" type="button" [disabled]="submitting()" (click)="confirm()">
+                  Confirmar pedido
+                </button>
+
+                <button class="link-button muted" type="button" (click)="goTo(couponStep)">
+                  Voltar
+                </button>
+              </div>
+            </section>
           }
 
-          @if (coupon(); as applied) {
-            <p class="form-notice">
-              Desconto de
-              <span class="gold-text">{{
-                applied.discount | currency: 'BRL' : 'symbol' : '1.0-0'
-              }}</span>
-              . Novo total:
-              <span class="gold-text">{{
-                applied.total | currency: 'BRL' : 'symbol' : '1.0-0'
-              }}</span>
-            </p>
+          @case (paymentStep) {
+            @if (order(); as created) {
+              <section class="checkout__section" aria-labelledby="checkout-payment" amReveal="rise">
+                <h2 id="checkout-payment" class="checkout__heading">Pagamento</h2>
 
-            <button class="button" type="button" (click)="goTo(reviewStep)">Continuar</button>
-          } @else {
-            <button class="link-button" type="button" (click)="skipCoupon()">
-              Continuar sem cupom
-            </button>
+                <am-payment-step [order]="created" (paid)="onPaid()" (pending)="onPending()" />
+
+                @if (pixPending()) {
+                  <a class="link-button" [routerLink]="['/pedidos', created.id]">Ver meu pedido</a>
+                }
+              </section>
+            }
           }
+        }
+      </div>
 
-          <button class="link-button muted" type="button" (click)="goTo(addressStep)">
-            Voltar
-          </button>
-        </section>
-      }
+      @if (step() !== paymentStep) {
+        <aside class="checkout__summary panel panel--lit" aria-label="Seu pedido">
+          <p class="checkout__summary-title">Seu pedido</p>
 
-      @case (reviewStep) {
-        <section class="checkout__section" aria-labelledby="checkout-review">
-          <h2 id="checkout-review">Revisão do pedido</h2>
-
-          <ul class="checkout__items">
+          <ul class="checkout__summary-items">
             @for (item of items(); track item.id) {
-              <li class="checkout__item">
-                <span>{{ item.productName }} × {{ item.quantity }}</span>
-                <span>{{ item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+              <li class="summary-row">
+                <span>{{ item.productName }}</span>
+                <span class="muted">{{ item.quantity }}</span>
               </li>
             }
           </ul>
 
-          <dl class="checkout__totals">
-            <div class="checkout__row">
-              <dt>Subtotal</dt>
-              <dd>{{ subtotal() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-            </div>
-
-            @if (discount() > 0) {
-              <div class="checkout__row">
-                <dt>Desconto</dt>
-                <dd>− {{ discount() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-              </div>
-            }
-
-            <div class="checkout__row checkout__row--total">
-              <dt>Total</dt>
-              <dd class="gold-text">{{ total() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-            </div>
-          </dl>
-
-          @if (selectedAddress(); as address) {
-            <p class="checkout__delivery">Entrega em {{ formatAddress(address) }}</p>
-          }
-
-          @for (message of messages(); track message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-          }
-
-          <button class="button" type="button" [disabled]="submitting()" (click)="confirm()">
-            Confirmar pedido
-          </button>
-
-          <button class="link-button muted" type="button" (click)="goTo(couponStep)">Voltar</button>
-        </section>
+          <div class="summary-row checkout__total">
+            <span>Total</span>
+            <span class="price gold-text">{{
+              total() | currency: 'BRL' : 'symbol' : '1.0-0'
+            }}</span>
+          </div>
+        </aside>
       }
-
-      @case (paymentStep) {
-        @if (order(); as created) {
-          <section class="checkout__section" aria-labelledby="checkout-payment">
-            <h2 id="checkout-payment">Pagamento</h2>
-
-            <am-payment-step [order]="created" (paid)="onPaid()" (pending)="onPending()" />
-
-            @if (pixPending()) {
-              <a class="link-button" [routerLink]="['/pedidos', created.id]">Ver meu pedido</a>
-            }
-          </section>
-        }
-      }
-    }
+    </div>
   }
-</main>
+</section>

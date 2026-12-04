@@ -1,14 +1,7 @@
-.cart__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-3);
-}
-
 .cart__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: var(--space-xl);
   align-items: start;
 }
 
@@ -17,21 +10,31 @@
   flex-direction: column;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--hairline);
   list-style: none;
 }
 
 .cart__item {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) auto auto;
-  gap: 1.25rem;
+  grid-template-columns: 8rem minmax(0, 1fr) auto minmax(9rem, auto);
+  gap: var(--space-m);
   align-items: center;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 35%, transparent);
+  padding: var(--space-m) 0;
+  border-bottom: 1px solid var(--hairline);
 
   &--unavailable .cart__cover,
-  &--unavailable .cart__name {
-    opacity: 0.55;
+  &--unavailable .cart__name,
+  &--unavailable .cart__line {
+    opacity: 0.5;
   }
+}
+
+// a miniatura do palco ganha proporção de vitrine
+.cart__item .cart__cover {
+  width: 8rem;
+  height: 5.5rem;
+  border: 1px solid var(--hairline-paper);
+  background: radial-gradient(80% 100% at 50% 0%, var(--deep-glow), transparent);
 }
 
 .cart__info,
@@ -43,30 +46,49 @@
 
 .cart__line {
   align-items: flex-end;
-  min-width: 6rem;
 }
 
 .cart__name {
   font-family: var(--font-display);
-  font-size: var(--step-1);
+  font-size: var(--step-2);
+  line-height: 1.15;
   text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out);
+
+  &:hover {
+    color: var(--gold-line);
+  }
+}
+
+.cart__unit {
+  color: var(--paper-muted);
+  font-size: var(--step--1);
 }
 
 .cart__unavailable {
-  color: #e08a82;
+  color: var(--danger-text);
+  font-size: var(--step--1);
+}
+
+.cart__subtotal {
+  font-size: var(--step-1);
+}
+
+.cart__remove {
+  color: var(--paper-muted);
   font-size: var(--step--1);
 }
 
 .cart__quantity {
   display: flex;
   align-items: center;
-  border: 1px solid color-mix(in srgb, var(--gold-line) 50%, transparent);
+  border: 1px solid var(--hairline-strong);
 }
 
 .cart__step,
 .cart__number {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -75,15 +97,22 @@
 }
 
 .cart__step {
+  font-size: var(--step-1);
   cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    background: var(--deep);
+  }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: default;
   }
 }
 
 .cart__number {
+  font-family: var(--font-display);
   appearance: textfield;
   -moz-appearance: textfield;
 
@@ -94,36 +123,53 @@
 }
 
 .cart__summary {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-m));
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-m);
 }
 
-.cart__summary-row {
-  display: flex;
-  justify-content: space-between;
+.cart__total {
   font-size: var(--step-1);
+
+  .price {
+    font-size: var(--step-3);
+  }
 }
 
-.cart__checkout {
-  text-align: center;
-  text-decoration: none;
+.cart__note {
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: var(--step--1);
 }
 
-.cart__empty {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  align-items: flex-start;
+.cart__clear {
+  align-self: center;
+  color: var(--paper-muted);
+  font-size: var(--step--1);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .cart__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .cart__summary {
+    position: static;
+  }
+}
+
+// no celular a quantidade e o valor descem para uma segunda linha
+@media (max-width: 639px) {
   .cart__item {
-    grid-template-columns: 5rem minmax(0, 1fr);
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  .cart__item .cart__cover {
+    width: 6rem;
+    height: 4.25rem;
   }
 
   .cart__quantity {
@@ -131,7 +177,6 @@
   }
 
   .cart__line {
-    align-items: flex-end;
     justify-self: end;
   }
 }

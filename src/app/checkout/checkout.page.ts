@@ -14,6 +14,8 @@ import { CouponValidation, Order } from '../orders/orders.models';
 import { OrderService } from '../orders/order.service';
 import { PaymentStepComponent } from '../orders/payment-step.component';
 import { AddressFormComponent } from '../shared/address-form/address-form.component';
+import { RevealDirective } from '../shared/motion/reveal.directive';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { CouponService } from './coupon.service';
 import { StepperComponent } from './stepper.component';
 
@@ -35,6 +37,8 @@ const PAID_MESSAGE = 'Pagamento aprovado. Seu pedido já está sendo preparado.'
     AddressFormComponent,
     PaymentStepComponent,
     StepperComponent,
+    PageHeadingComponent,
+    RevealDirective,
   ],
   templateUrl: './checkout.page.html',
   styleUrl: './checkout.page.scss',

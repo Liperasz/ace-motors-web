@@ -17,9 +17,23 @@ const STATES = [
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './address-form.component.html',
   styles: `
-    .address-form__actions {
-      display: flex;
-      gap: 1rem;
+    // grade de 12 colunas: rua e número na mesma linha, cidade, estado e CEP juntos
+    .address-form {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-m) var(--space-m);
+
+      > * {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 600px) {
+      @each $span in (2, 3, 4, 6, 9) {
+        .address-form__span-#{$span} {
+          grid-column: span $span;
+        }
+      }
     }
   `,
 })

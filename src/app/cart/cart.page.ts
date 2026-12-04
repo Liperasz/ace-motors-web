@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { RevealDirective } from '../shared/motion/reveal.directive';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { StageComponent } from '../shared/stage/stage.component';
 import { availableItems, availableTotal, Cart, CartItem } from './cart.models';
 import { CartService } from './cart.service';
@@ -13,7 +15,7 @@ const MAX_QUANTITY = 99;
 
 @Component({
   selector: 'am-cart-page',
-  imports: [CurrencyPipe, RouterLink, StageComponent],
+  imports: [CurrencyPipe, RouterLink, StageComponent, PageHeadingComponent, RevealDirective],
   templateUrl: './cart.page.html',
   styleUrl: './cart.page.scss',
 })
