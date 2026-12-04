@@ -1,18 +1,15 @@
-# 04 — Sales report as PDF
+# 04 - Relatório de vendas em PDF
 
-**Status:** Proposed
+**Situação:** Proposta
 
-## Today
-`/reports/sales/by-day`, `/by-product` and `/by-category` return JSON only.
+## Como está hoje
+Os relatórios `/reports/sales/by-day`, `/by-product` e `/by-category` devolvem apenas JSON.
 
-## Why the frontend needs it
-The professor's reference project (giuvane/tds-ui) downloads a PDF report as a blob; that is part of
-the minimum expected. The admin should be able to download a formatted sales report for a period.
+## Por que o frontend precisa
+O projeto de referência do professor (giuvane/tds-ui) baixa um relatório em PDF como blob, e isso faz parte do mínimo esperado. O administrador precisa conseguir baixar um relatório de vendas formatado de um período.
 
-## Suggested API shape
-- `GET /reports/sales/pdf?start=yyyy-MM-dd&end=yyyy-MM-dd` → `200`, `Content-Type: application/pdf`,
-  `Content-Disposition: attachment; filename="sales-<start>-<end>.pdf"`. Permission `ROLE_VIEW_REPORTS`.
-- Same period rules as the JSON reports (default: first day of the month to today; at most 366 days).
-- Content: totals for the period, by category, by product. JasperReports (as in the reference project)
-  or OpenPDF.
-- Expose `Content-Disposition` in CORS so the web app can read the file name.
+## Sugestão de formato na API
+- `GET /reports/sales/pdf?start=yyyy-MM-dd&end=yyyy-MM-dd` → `200`, com `Content-Type: application/pdf` e `Content-Disposition: attachment; filename="sales-<start>-<end>.pdf"`. Permissão `ROLE_VIEW_REPORTS`.
+- As mesmas regras de período dos relatórios em JSON (padrão: do dia 1 do mês até hoje, no máximo 366 dias).
+- Conteúdo: totais do período, por categoria e por produto. Pode ser feito com JasperReports (como no projeto de referência) ou OpenPDF.
+- Expor também o `Content-Disposition` no CORS, para o site conseguir ler o nome do arquivo.

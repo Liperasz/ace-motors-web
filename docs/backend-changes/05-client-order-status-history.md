@@ -1,16 +1,13 @@
-# 05 — Client order status history
+# 05 - Histórico de status do pedido para o cliente
 
-**Status:** Proposed
+**Situação:** Proposta
 
-## Today
-Only the admin can read an order's history: `GET /orders/{id}/status-history` (`ROLE_SEARCH_ORDER`).
-`OrderResponse` has only the current `status`, `createdAt` and `updatedAt`.
+## Como está hoje
+Só o administrador consegue ler o histórico de um pedido, através de `GET /orders/{id}/status-history` (`ROLE_SEARCH_ORDER`). O `OrderResponse` possui apenas o `status` atual, o `createdAt` e o `updatedAt`.
 
-## Why the frontend needs it
-The customer's order page shows a status timeline (placed, paid, shipped, delivered, and so on), each step with its date.
-Without history, the timeline can only light up steps up to the current status, with no dates.
+## Por que o frontend precisa
+A página do pedido do cliente mostra uma linha do tempo (feito, pago, enviado, entregue etc), cada etapa com a sua data. Sem o histórico, a linha do tempo só consegue acender as etapas até o status atual, sem nenhuma data.
 
-## Suggested API shape
-- `GET /me/orders/{id}/status-history` → `200` with `[{ previousStatus, newStatus, updateTime, notes? }]`,
-  ordered by time. Only the order's owner may read it (otherwise `404`).
-- Same data as the admin endpoint, minus admin identity (`changedById`, `changedByName`).
+## Sugestão de formato na API
+- `GET /me/orders/{id}/status-history` → `200` com `[{ previousStatus, newStatus, updateTime, notes? }]`, ordenado por data. Apenas o dono do pedido pode ler (para os outros, `404`).
+- São os mesmos dados do endpoint do administrador, só que sem a identificação de quem alterou (`changedById`, `changedByName`).

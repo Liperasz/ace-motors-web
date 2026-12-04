@@ -1,14 +1,13 @@
-# 02 — Expose `Retry-After` in CORS
+# 02 - Expor o `Retry-After` no CORS
 
-**Status:** Proposed
+**Situação:** Proposta
 
-## Today
-`CorsConfig` exposes only `Location`. After 5 wrong passwords the API answers `429` with `Retry-After`,
-but the browser hides that header from JavaScript.
+## Como está hoje
+O `CorsConfig` expõe apenas o cabeçalho `Location`. Depois de 5 senhas erradas a API responde `429` com o `Retry-After`, porém o navegador esconde esse cabeçalho do JavaScript.
 
-## Why the frontend needs it
-The login screen should say exactly when the user can try again (a countdown) instead of a vague message.
+## Por que o frontend precisa
+A tela de login deveria dizer exatamente quando dá pra tentar de novo (uma contagem regressiva), invés de mostrar uma mensagem vaga.
 
-## Suggested change
-`config/security/CorsConfig.java`:
+## Sugestão de mudança
+Em `config/security/CorsConfig.java`:
 `configuration.setExposedHeaders(List.of(HttpHeaders.LOCATION, HttpHeaders.RETRY_AFTER));`

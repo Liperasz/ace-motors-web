@@ -1,21 +1,15 @@
-# 06 — Category groups and multi-category filter
+# 06 - Grupos de categoria e filtro por várias categorias
 
-**Status:** Proposed
+**Situação:** Proposta
 
-## Today
-Categories are one flat list (`CategoryResponse = { id, name, description }`). Vehicle types (Carros, Motos,
-Helicópteros, Jatos executivos, Embarcações, Micromobilidade) are mixed with technologies (Elétricos, Combustão,
-Híbridos). Every product has one of each. `GET /products` accepts a single `categoryId`.
+## Como está hoje
+As categorias são uma lista única (`CategoryResponse = { id, name, description }`), onde os tipos de veículo (Carros, Motos, Helicópteros, Jatos executivos, Embarcações, Micromobilidade) ficam misturados com as tecnologias (Elétricos, Combustão, Híbridos). Cada produto possui uma categoria de cada, porém o `GET /products` aceita só um `categoryId`.
 
-## Why the frontend needs it
-RF-W01 asks for separate filters for category and technology type, combined ("Motos" + "Elétricos").
-The home rail lists vehicle types only. Without a group field the frontend would have to hard-code category
-names, and without multi-category filtering it cannot paginate server-side.
+## Por que o frontend precisa
+O RF-W01 pede filtros separados para tipo de veículo e para tecnologia, e combinados, como por exemplo "Motos" + "Elétricos". A faixa da página inicial também lista apenas os tipos de veículo. Sem um campo de grupo, o frontend teria que fixar no código os nomes das categorias, e sem o filtro por várias categorias não dá pra paginar no servidor.
 
-## Suggested API shape
-- New column `category.group` (enum `VEHICLE_TYPE` | `TECHNOLOGY`), in `CategoryRequest` and `CategoryResponse`.
-  Seed: ids 1, 5–9 → `VEHICLE_TYPE`; ids 2–4 → `TECHNOLOGY`.
-- `GET /categories?group=VEHICLE_TYPE` to list one group.
-- `GET /products?categoryId=5&categoryId=2`: repeated parameter, AND logic (product must have all of them).
-- Optional: an ordering field (`displayOrder`) for vehicle types, so the rail order is data, not code.
-  Fallback: the frontend orders the rail by the cheapest vehicle in each type.
+## Sugestão de formato na API
+- Nova coluna `category.group` (enum `VEHICLE_TYPE` | `TECHNOLOGY`), no `CategoryRequest` e no `CategoryResponse`. Seed: ids 1 e 5 a 9 → `VEHICLE_TYPE`; ids 2 a 4 → `TECHNOLOGY`.
+- `GET /categories?group=VEHICLE_TYPE` para listar apenas um grupo.
+- `GET /products?categoryId=5&categoryId=2`, ou seja, o parâmetro repetido com lógica de E (o produto precisa ter todas as categorias).
+- Opcional: um campo de ordem (`displayOrder`) nos tipos de veículo, para a ordem da faixa vir dos dados e não do código. Sem ele, o frontend ordena a faixa pelo veículo mais barato de cada tipo.
