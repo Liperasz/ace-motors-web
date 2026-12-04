@@ -1,0 +1,81 @@
+<div class="phones">
+  <header class="phones__header">
+    <h1>Telefones</h1>
+
+    <button
+      class="button"
+      type="button"
+      data-add
+      [disabled]="editing() === 'new'"
+      (click)="startNew()"
+    >
+      Adicionar telefone
+    </button>
+  </header>
+
+  <ng-template #phoneForm>
+    <form class="quiet-form" data-phone-form novalidate (submit)="$event.preventDefault(); save()">
+      <div class="field">
+        <label for="phone-number">Telefone com DDD</label>
+        <input
+          id="phone-number"
+          class="input"
+          type="tel"
+          autocomplete="tel"
+          placeholder="(11) 98765-4321"
+          [formControl]="numberControl"
+        />
+        <am-field-error [control]="numberControl" error="required" text="Informe o telefone." />
+        <am-field-error
+          [control]="numberControl"
+          error="phoneNumber"
+          text="O telefone deve ter DDD e 10 ou 11 números."
+        />
+      </div>
+
+      @for (message of messages(); track message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="phones__actions">
+        <button class="button" type="submit" [disabled]="saving()">Salvar telefone</button>
+        <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
+      </div>
+    </form>
+  </ng-template>
+
+  @if (editing() === 'new') {
+    <section class="panel" aria-label="Novo telefone">
+      <ng-container [ngTemplateOutlet]="phoneForm" />
+    </section>
+  }
+
+  @for (phone of phones(); track phone.id) {
+    <section class="panel" data-phone>
+      @if (editing() === phone.id) {
+        <ng-container [ngTemplateOutlet]="phoneForm" />
+      } @else {
+        <p class="phones__number">{{ format(phone.number) }}</p>
+
+        <div class="phones__actions">
+          <button class="button button--ghost" type="button" data-edit (click)="startEdit(phone)">
+            Editar
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-remove
+            [disabled]="removing()"
+            (click)="remove(phone)"
+          >
+            Excluir
+          </button>
+        </div>
+      }
+    </section>
+  } @empty {
+    @if (loaded() && editing() !== 'new') {
+      <p class="muted">Nenhum telefone salvo ainda.</p>
+    }
+  }
+</div>

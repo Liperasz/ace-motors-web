@@ -1,0 +1,35 @@
+<div class="favorites">
+  <h1>Favoritos</h1>
+
+  @if (favorites().length > 0) {
+    <ul class="favorites__grid">
+      @for (favorite of favorites(); track favorite.id) {
+        <li class="favorites__tile" data-favorite>
+          <a class="favorites__link" [routerLink]="['/colecao', favorite.product.id]">
+            <am-stage
+              size="thumb"
+              [src]="favorite.product.coverImageUrl"
+              [alt]="favorite.product.name"
+            />
+            <span class="favorites__name">{{ favorite.product.name }}</span>
+            <span class="gold-text">
+              {{ favorite.product.price | currency: 'BRL' : 'symbol' : '1.0-0' }}
+            </span>
+          </a>
+
+          <button
+            class="link-button"
+            type="button"
+            data-remove
+            [disabled]="removing()"
+            (click)="remove(favorite)"
+          >
+            Remover
+          </button>
+        </li>
+      }
+    </ul>
+  } @else if (loaded()) {
+    <p class="muted">Você ainda não guardou nenhum veículo.</p>
+  }
+</div>

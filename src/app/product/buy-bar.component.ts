@@ -1,6 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { FavoriteService } from '../account/favorite.service';
 import { CartService } from '../cart/cart.service';
 import { Product } from '../catalog/catalog.models';
 import { AuthService } from '../core/auth/auth.service';
@@ -19,6 +21,7 @@ export class BuyBarComponent {
 
   private readonly auth = inject(AuthService);
   private readonly cart = inject(CartService);
+  private readonly favorites = inject(FavoriteService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly errorHandler = inject(ErrorHandlerService);
@@ -26,6 +29,17 @@ export class BuyBarComponent {
   protected readonly adding = signal(false);
   protected readonly soldOut = computed(() => this.product().status === 'OUT_OF_STOCK');
   protected readonly visible = computed(() => this.auth.profile()?.userType !== 'ADMINISTRATOR');
+  protected readonly favoriting = signal(false);
+  protected readonly favorited = computed(() => this.favorites.ids().has(this.product().id));
+
+  constructor() {
+    // carrega os favoritos uma vez para o botão nascer no estado certo
+    effect(() => {
+      if (this.auth.profile()?.userType === 'CLIENT') {
+        this.favorites.ensureLoaded();
+      }
+    });
+  }
 
   protected add(): void {
     const { id } = this.product();
@@ -45,6 +59,30 @@ export class BuyBarComponent {
       },
       error: (error) => {
         this.adding.set(false);
+        this.errorHandler.handle(error);
+      },
+    });
+  }
+
+  protected toggleFavorite(): void {
+    const { id } = this.product();
+
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/entrar'], { queryParams: { redirect: `/colecao/${id}` } });
+
+      return;
+    }
+
+    const favoriteId = this.favorites.ids().get(id);
+    const request: Observable<unknown> =
+      favoriteId === undefined ? this.favorites.add(id) : this.favorites.remove(favoriteId);
+
+    this.favoriting.set(true);
+
+    request.subscribe({
+      next: () => this.favoriting.set(false),
+      error: (error) => {
+        this.favoriting.set(false);
         this.errorHandler.handle(error);
       },
     });

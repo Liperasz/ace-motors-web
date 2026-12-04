@@ -1,9 +1,12 @@
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID, signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { apiUrl } from '../core/api/api-url';
 import { CartService } from '../cart/cart.service';
 import { Product } from '../catalog/catalog.models';
 import { AuthService } from '../core/auth/auth.service';
@@ -17,6 +20,7 @@ describe('BuyBarComponent', () => {
   const loggedIn = signal(false);
   const profile = signal<Partial<Profile> | null>(null);
   let addItem: ReturnType<typeof vi.fn>;
+  let httpMock: HttpTestingController;
   let show: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<BuyBarComponent>;
   let element: HTMLElement;
@@ -29,6 +33,8 @@ describe('BuyBarComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         provideRouter([{ path: 'entrar', component: BuyBarComponent }]),
         { provide: AuthService, useValue: { isLoggedIn: loggedIn, profile } },
@@ -36,6 +42,7 @@ describe('BuyBarComponent', () => {
         { provide: ToastService, useValue: { show } },
       ],
     });
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
   function render(overrides: Partial<Product> = {}): void {
@@ -51,8 +58,20 @@ describe('BuyBarComponent', () => {
     element = fixture.nativeElement;
   }
 
+  function favoriteButton(): HTMLButtonElement {
+    return element.querySelector('[data-favorite]') as HTMLButtonElement;
+  }
+
+  function flushFavorites(content: unknown[]): void {
+    httpMock.expectOne(`${apiUrl('/me/favorites')}?size=2000`).flush({
+      content,
+      page: { size: 2000, number: 0, totalElements: content.length, totalPages: 1 },
+    });
+    fixture.detectChanges();
+  }
+
   function button(): HTMLButtonElement {
-    return element.querySelector('button') as HTMLButtonElement;
+    return element.querySelector('[data-add]') as HTMLButtonElement;
   }
 
   it('shows the name and the formatted price', () => {
@@ -98,5 +117,57 @@ describe('BuyBarComponent', () => {
     render();
 
     expect(element.querySelector('button')).toBeNull();
+  });
+
+  it('toggles the favorite with POST then DELETE, following aria-pressed', () => {
+    loggedIn.set(true);
+    profile.set({ userType: 'CLIENT' });
+    render();
+    TestBed.tick();
+    flushFavorites([]);
+
+    expect(favoriteButton().getAttribute('aria-pressed')).toBe('false');
+    expect(favoriteButton().textContent).toContain('Guardar');
+
+    favoriteButton().click();
+    const post = httpMock.expectOne(apiUrl('/me/favorites'));
+
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ productId: 4 });
+    post.flush({ id: 12, product: { id: 4 }, createdAt: '2026-01-01T00:00:00Z' });
+    fixture.detectChanges();
+
+    expect(favoriteButton().getAttribute('aria-pressed')).toBe('true');
+    expect(favoriteButton().textContent).toContain('Guardado');
+
+    favoriteButton().click();
+    const remove = httpMock.expectOne(apiUrl('/me/favorites/12'));
+
+    expect(remove.request.method).toBe('DELETE');
+    remove.flush(null);
+    fixture.detectChanges();
+
+    expect(favoriteButton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('starts pressed when the product is already a favorite', () => {
+    loggedIn.set(true);
+    profile.set({ userType: 'CLIENT' });
+    render();
+    TestBed.tick();
+    flushFavorites([{ id: 3, product: { id: 4 }, createdAt: '2026-01-01T00:00:00Z' }]);
+
+    expect(favoriteButton().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('sends a visitor who clicks the favorite toggle to the login', async () => {
+    render();
+    favoriteButton().click();
+    await fixture.whenStable();
+
+    const router = TestBed.inject(Router);
+
+    expect(router.parseUrl(router.url).queryParams['redirect']).toBe('/colecao/4');
+    httpMock.expectNone(apiUrl('/me/favorites'));
   });
 });

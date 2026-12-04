@@ -36,6 +36,11 @@
     opacity: 0.55;
     cursor: default;
   }
+
+  &--ghost {
+    background: transparent;
+    color: var(--paper);
+  }
 }
 
 @media (max-width: 480px) {

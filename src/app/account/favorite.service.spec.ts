@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { ProductSummary } from '../catalog/catalog.models';
 import { apiUrl } from '../core/api/api-url';
+import { AuthService } from '../core/auth/auth.service';
 import { Favorite } from './account.models';
 import { FavoriteService } from './favorite.service';
 
@@ -20,15 +22,22 @@ const summary: ProductSummary = {
 const favorite: Favorite = { id: 2, product: summary, createdAt: '2026-01-01T00:00:00Z' };
 
 describe('FavoriteService', () => {
+  const profile = signal<{ id: number } | null>({ id: 1 });
   let service: FavoriteService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { profile } },
+      ],
     });
+    profile.set({ id: 1 });
     service = TestBed.inject(FavoriteService);
     httpMock = TestBed.inject(HttpTestingController);
+    TestBed.tick();
   });
 
   afterEach(() => httpMock.verify());
@@ -63,5 +72,39 @@ describe('FavoriteService', () => {
     request.flush(null);
 
     await result;
+  });
+
+  it('caches the product ids on first load only', () => {
+    service.ensureLoaded();
+    service.ensureLoaded();
+
+    httpMock.expectOne(`${apiUrl('/me/favorites')}?size=2000`).flush({
+      content: [favorite],
+      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+    });
+
+    expect(service.ids().get(9)).toBe(2);
+  });
+
+  it('keeps the ids in step with add and remove', () => {
+    service.add(9).subscribe();
+    httpMock.expectOne(apiUrl('/me/favorites')).flush(favorite);
+
+    expect(service.ids().get(9)).toBe(2);
+
+    service.remove(2).subscribe();
+    httpMock.expectOne(apiUrl('/me/favorites/2')).flush(null);
+
+    expect(service.ids().has(9)).toBe(false);
+  });
+
+  it('forgets the cache when the session changes', () => {
+    service.add(9).subscribe();
+    httpMock.expectOne(apiUrl('/me/favorites')).flush(favorite);
+
+    profile.set(null);
+    TestBed.tick();
+
+    expect(service.ids().size).toBe(0);
   });
 });

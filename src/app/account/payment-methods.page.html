@@ -1,0 +1,139 @@
+<div class="methods">
+  <header class="methods__header">
+    <h1>Formas de pagamento</h1>
+
+    <button class="button" type="button" data-add [disabled]="adding()" (click)="startAdd()">
+      Adicionar forma de pagamento
+    </button>
+  </header>
+
+  @if (adding()) {
+    <section class="panel" aria-label="Nova forma de pagamento">
+      <form
+        class="quiet-form"
+        data-create-form
+        [formGroup]="form"
+        novalidate
+        (submit)="$event.preventDefault(); create()"
+      >
+        <div class="field">
+          <label for="method-type">Tipo</label>
+          <select id="method-type" class="input" formControlName="type">
+            @for (type of types; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="method-nickname">Apelido</label>
+          <input
+            id="method-nickname"
+            class="input"
+            type="text"
+            formControlName="nickname"
+            maxlength="50"
+            placeholder="Meu Visa"
+          />
+          <am-field-error
+            [control]="form.controls.nickname"
+            error="required"
+            text="Dê um apelido para reconhecer depois."
+          />
+        </div>
+
+        <div class="field">
+          <label for="method-data">{{ isPix() ? 'Chave PIX' : 'Número do cartão' }}</label>
+          <input
+            id="method-data"
+            class="input"
+            type="text"
+            formControlName="data"
+            [attr.maxlength]="isPix() ? 100 : 23"
+            [attr.inputmode]="isPix() ? null : 'numeric'"
+            [attr.autocomplete]="isPix() ? 'off' : 'cc-number'"
+          />
+          <am-field-error
+            [control]="form.controls.data"
+            error="required"
+            [text]="isPix() ? 'Informe a chave PIX.' : 'Informe o número do cartão.'"
+          />
+          <am-field-error
+            [control]="form.controls.data"
+            error="cardNumber"
+            text="Número de cartão inválido. Confira os dígitos."
+          />
+        </div>
+
+        @for (message of messages(); track message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <div class="methods__actions">
+          <button class="button" type="submit" [disabled]="saving()">Salvar</button>
+          <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @for (method of methods(); track method.id) {
+    <section class="panel" data-method>
+      @if (renamingId() === method.id) {
+        <form
+          class="quiet-form"
+          data-rename-form
+          novalidate
+          (submit)="$event.preventDefault(); rename(method)"
+        >
+          <div class="field">
+            <label for="method-rename">Novo apelido</label>
+            <input
+              id="method-rename"
+              class="input"
+              type="text"
+              maxlength="50"
+              [formControl]="renameControl"
+            />
+            <am-field-error [control]="renameControl" error="required" text="Informe o apelido." />
+          </div>
+
+          @for (message of messages(); track message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+
+          <div class="methods__actions">
+            <button class="button" type="submit" [disabled]="saving()">Salvar</button>
+            <button class="button button--ghost" type="button" (click)="cancel()">Cancelar</button>
+          </div>
+        </form>
+      } @else {
+        <p>{{ label(method) }}</p>
+
+        <div class="methods__actions">
+          <button
+            class="button button--ghost"
+            type="button"
+            data-rename
+            (click)="startRename(method)"
+          >
+            Renomear
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-remove
+            [disabled]="removing()"
+            (click)="remove(method)"
+          >
+            Excluir
+          </button>
+        </div>
+      }
+    </section>
+  } @empty {
+    @if (loaded() && !adding()) {
+      <p class="muted">Nenhuma forma de pagamento salva ainda.</p>
+    }
+  }
+</div>

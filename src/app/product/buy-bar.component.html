@@ -7,8 +7,20 @@
     </span>
 
     <button
+      class="buy-bar__button buy-bar__button--ghost"
+      type="button"
+      data-favorite
+      [attr.aria-pressed]="favorited()"
+      [disabled]="favoriting()"
+      (click)="toggleFavorite()"
+    >
+      {{ favorited() ? 'Guardado' : 'Guardar' }}
+    </button>
+
+    <button
       class="buy-bar__button"
       type="button"
+      data-add
       [disabled]="soldOut() || adding()"
       (click)="add()"
     >

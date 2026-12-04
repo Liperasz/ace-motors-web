@@ -1,0 +1,35 @@
+.addresses {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 560px;
+}
+
+.addresses__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.addresses__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-style: normal;
+}
+
+.addresses__actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+p {
+  margin: 0;
+}
