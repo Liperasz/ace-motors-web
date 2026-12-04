@@ -1,0 +1,33 @@
+<ul class="grid">
+  @for (tile of tiles(); track tile.product.id) {
+    <li class="tile" [class.tile--double]="tile.double">
+      <a class="tile__link" [routerLink]="['/colecao', tile.product.id]">
+        <am-stage [src]="tile.cover" size="tile" />
+
+        <div class="tile__caption">
+          <div>
+            <h3 class="tile__name">{{ tile.name }}</h3>
+
+            @if (tile.subtitle.length > 0) {
+              <p class="tile__subtitle">
+                @for (label of tile.subtitle; track label) {
+                  <span>{{ label }}</span>
+                }
+              </p>
+            }
+          </div>
+
+          <p class="tile__price">
+            <span class="gold-text">{{
+              tile.product.price | currency: 'BRL' : 'symbol' : '1.0-0'
+            }}</span>
+
+            @if (tile.soldOut) {
+              <span class="tile__sold-out">Esgotado</span>
+            }
+          </p>
+        </div>
+      </a>
+    </li>
+  }
+</ul>

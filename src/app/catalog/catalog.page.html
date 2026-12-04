@@ -1,0 +1,52 @@
+<am-filter-bar
+  [filter]="filter()"
+  [types]="types()"
+  [technologies]="technologies()"
+  [total]="total()"
+  (filterChange)="changeFilter($event)"
+/>
+
+<main class="catalog">
+  @switch (status()) {
+    @case ('failed') {
+      <section class="catalog__message">
+        <p>Não foi possível carregar a coleção.</p>
+        <button class="catalog__action" type="button" (click)="retry()">Tentar novamente</button>
+      </section>
+    }
+
+    @case ('ready') {
+      @if (products().length === 0) {
+        <section class="catalog__message">
+          <p>Nenhum veículo corresponde a esta busca.</p>
+          <button class="catalog__action" type="button" (click)="clearFilters()">
+            Limpar filtros
+          </button>
+        </section>
+      } @else {
+        <am-vitrine-grid
+          [products]="products()"
+          [types]="types()"
+          [technologies]="technologies()"
+        />
+
+        @if (hasMore()) {
+          <div class="catalog__more">
+            <button
+              class="catalog__action"
+              type="button"
+              [disabled]="loadingMore()"
+              (click)="loadMore()"
+            >
+              {{ loadingMore() ? 'Carregando...' : 'Carregar mais' }}
+            </button>
+          </div>
+        }
+      }
+    }
+
+    @default {
+      <p class="catalog__loading" role="status">Carregando a coleção...</p>
+    }
+  }
+</main>

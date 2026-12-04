@@ -1,0 +1,150 @@
+:host {
+  display: block;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 8%, transparent);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.875rem clamp(1rem, 4vw, 3rem);
+  font-size: 0.8125rem;
+}
+
+.bar__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// campo de busca só com o sublinhado dourado
+.bar__search {
+  flex: 1 1 220px;
+  max-width: 280px;
+
+  input {
+    width: 100%;
+    padding: 0 0 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--gold-line);
+    border-radius: 0;
+    background: none;
+    color: var(--paper);
+    font: inherit;
+    appearance: none;
+
+    &::placeholder {
+      color: var(--paper);
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-bottom-width: 2px;
+    }
+  }
+}
+
+.bar__trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+
+  &:hover,
+  &--active,
+  &[aria-expanded='true'] {
+    opacity: 1;
+  }
+
+  &--active {
+    text-decoration: underline;
+    text-decoration-color: var(--gold-line);
+    text-underline-offset: 0.35em;
+  }
+}
+
+.bar__count {
+  margin: 0 0 0 auto;
+  opacity: 0.5;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  margin-top: 0.5rem;
+  background: var(--ink);
+  border: 1px solid var(--gold-line);
+  color: var(--paper);
+  font-family: var(--font-text);
+  font-weight: 300;
+}
+
+.panel__option {
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--deep);
+  }
+
+  &[aria-selected='true'] {
+    text-decoration: underline;
+    text-decoration-color: var(--gold-line);
+    text-underline-offset: 0.35em;
+  }
+}
+
+.panel--price {
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  input {
+    padding: 0.25rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--gold-line);
+    background: none;
+    color: var(--paper);
+    font: inherit;
+  }
+}
+
+.panel__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.panel__action {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &--primary {
+    border-color: var(--gold-line);
+  }
+}

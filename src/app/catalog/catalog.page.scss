@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.catalog {
+  padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.catalog__message,
+.catalog__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 5rem 1rem;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+}
+
+.catalog__loading {
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  opacity: 0.6;
+}
+
+.catalog__more {
+  display: flex;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.catalog__action {
+  padding: 0.75rem 1.75rem;
+  border: 1px solid var(--gold-line);
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
