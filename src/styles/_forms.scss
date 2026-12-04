@@ -2,106 +2,401 @@
 .quiet-page {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: var(--space-l);
   width: 100%;
-  max-width: 32rem;
+  max-width: calc(var(--measure-form) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: calc(var(--header-height) + 4rem) 1.5rem 5rem;
+  padding: var(--space-xl) var(--gutter) var(--space-2xl);
+
+  &--medium {
+    max-width: calc(var(--measure-page) + 2 * var(--gutter));
+  }
 
   &--wide {
-    max-width: 64rem;
+    max-width: calc(var(--content) + 2 * var(--gutter));
   }
+}
+
+// cabeçalho de página: título em Bodoni e o filete dourado logo abaixo
+.page-heading {
+  display: flex;
+  flex-direction: column;
+
+  .gold-rule {
+    margin: var(--space-s) 0 0;
+  }
+}
+
+.page-lead {
+  max-width: var(--measure-text);
+  margin: 0;
+  color: var(--paper-muted);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
 
   label {
+    color: var(--paper-muted);
     font-size: var(--step--1);
-    letter-spacing: 0.04em;
-  }
-}
-
-.input {
-  padding: 0.75rem 0;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 50%, transparent);
-  background: transparent;
-  color: #fafafa;
-  font: inherit;
-  border-radius: 0;
-
-  // preenchimento automático do navegador (comum em campos de senha) não pode trocar a borda nem o fundo
-  &:-webkit-autofill {
-    -webkit-text-fill-color: #fafafa;
-    box-shadow: 0 0 0 100px var(--ink) inset;
-    caret-color: #fafafa;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    transition: color var(--dur-2) var(--ease-out);
   }
 
-  &:focus-visible {
-    border-bottom-color: var(--gold-line);
-    outline: none;
-  }
-}
-
-.button {
-  padding: 0.875rem 1.75rem;
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: progress;
-  }
-
-  &--ghost {
-    border: 1px solid var(--gold-line);
-    background: transparent;
+  &:focus-within label {
     color: var(--paper);
   }
 }
 
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  // o filete dourado cresce da esquerda quando o campo recebe foco
+  background: linear-gradient(var(--gold-line), var(--gold-line)) left bottom / 0% 1px no-repeat;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 300;
+  transition:
+    background-size var(--dur-3) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+
+  &::placeholder {
+    color: var(--paper-faint);
+  }
+
+  // preenchimento automático do navegador não pode trocar a borda nem o fundo
+  &:-webkit-autofill {
+    -webkit-text-fill-color: var(--paper);
+    box-shadow: 0 0 0 100px var(--ink) inset;
+    caret-color: var(--paper);
+  }
+
+  &:hover {
+    border-bottom-color: color-mix(in srgb, var(--gold-line) 75%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background-size: 100% 1px;
+    border-bottom-color: transparent;
+  }
+
+  &.ng-invalid.ng-touched {
+    border-bottom-color: var(--danger);
+  }
+}
+
+textarea.input {
+  min-height: 7rem;
+  padding-top: 0.75rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+// seta desenhada no select, no lugar da nativa
+select.input {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(var(--gold-line), var(--gold-line)),
+    linear-gradient(45deg, transparent 50%, var(--paper-muted) 50%, var(--paper-muted) 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 50%, var(--paper-muted) 50%, var(--paper-muted) 56%, transparent 56%);
+  background-position:
+    left bottom,
+    right 0.75rem center,
+    right 0.35rem center;
+  background-size:
+    0% 1px,
+    0.45rem 0.45rem,
+    0.45rem 0.45rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+
+  &:focus-visible {
+    background-size:
+      100% 1px,
+      0.45rem 0.45rem,
+      0.45rem 0.45rem;
+  }
+
+  option {
+    background: var(--ink-raised);
+    color: var(--paper);
+  }
+}
+
+// rádio e caixa de seleção desenhados com a paleta
+input[type='radio'],
+input[type='checkbox'] {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out);
+
+  &::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: inherit;
+    background: var(--gold);
+    transform: scale(0);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  &:checked {
+    border-color: var(--gold-line);
+
+    &::after {
+      transform: scale(1);
+    }
+  }
+}
+
+input[type='checkbox'] {
+  border-radius: 0;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--paper);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+
+  // feixe de luz que atravessa o botão uma vez no hover
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px auto -1px 0;
+    z-index: -1;
+    width: 45%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      rgb(233 208 140 / 0.45) 50%,
+      transparent
+    );
+    transform: translateX(-130%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  &:hover:not(:disabled)::after {
+    transform: translateX(260%) skewX(-18deg);
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--ghost {
+    border-color: var(--hairline-strong);
+    background: transparent;
+    color: var(--paper);
+
+    &::after {
+      background: linear-gradient(100deg, transparent, var(--beam) 40%, rgb(250 250 250 / 0.14) 50%, transparent);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--gold-line);
+    }
+  }
+
+  &--danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: var(--paper);
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+// botão com cara de link, para ações secundárias
 .link-button {
-  padding: 0;
+  padding: 0.25rem 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-color: var(--hairline-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
   cursor: pointer;
+  transition:
+    color var(--dur-2) var(--ease-out),
+    text-decoration-color var(--dur-2) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    color: var(--paper);
+    text-decoration-color: var(--gold-line);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 }
 
 .panel {
-  padding: 1.5rem;
-  border: 1px solid rgba(207, 174, 94, 0.25);
-  background: #161616;
+  position: relative;
+  padding: var(--space-l);
+  border: 1px solid var(--hairline);
+  background: var(--ink-raised);
+
+  // variante com um feixe fraco descendo da borda de cima
+  &--lit {
+    background:
+      radial-gradient(60% 80% at 50% 0%, var(--beam), transparent 70%),
+      var(--ink-raised);
+    border-top-color: var(--hairline-strong);
+  }
 }
 
-.muted {
-  opacity: 0.6;
+// cartão selecionável (endereço, forma de pagamento)
+.choice {
+  display: flex;
+  gap: var(--space-s);
+  align-items: flex-start;
+  padding: var(--space-m);
+  border: 1px solid var(--hairline);
+  background: var(--ink-raised);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+
+  input {
+    margin-top: 0.3rem;
+  }
+
+  &:hover {
+    border-color: var(--hairline-strong);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--gold-line);
+    background:
+      radial-gradient(70% 120% at 50% 0%, var(--beam), transparent 70%),
+      var(--ink-raised);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 1px solid var(--gold-line);
+    outline-offset: 0.25rem;
+  }
 }
 
 .confirm-backdrop {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgb(8 8 8 / 0.78);
+  backdrop-filter: blur(6px);
 }
 
 .quiet-form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-m);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
 }
 
 .form-error {
   margin: 0;
-  color: #e08a82;
+  padding-left: var(--space-s);
+  border-left: 1px solid var(--danger);
+  color: var(--danger-text);
 }
 
 .form-notice {
   margin: 0;
+  color: var(--paper-muted);
+}
+
+// estado vazio: frase em Bodoni e uma ação
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  align-items: flex-start;
+  padding: var(--space-xl) 0;
+
+  p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+}
+
+// lista de valores (resumo, totais)
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  align-items: baseline;
+}
+
+// no celular a ação principal do formulário ocupa a largura toda
+@media (max-width: 479px) {
+  .quiet-form > .button,
+  .form-actions .button {
+    flex: 1 1 100%;
+  }
+}
+
+// atalhos abaixo dos formulários de acesso
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+  justify-content: space-between;
+  color: var(--paper-muted);
+  font-size: var(--step--1);
 }

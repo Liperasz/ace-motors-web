@@ -47,4 +47,17 @@ describe('MotionService', () => {
 
     expect(() => destroy()).not.toThrow();
   });
+
+  it('locks and releases the page scroll through a class on the root element', () => {
+    mockMatchMedia(true);
+    const service = TestBed.inject(MotionService);
+
+    service.lockScroll(true);
+
+    expect(document.documentElement.classList.contains('scroll-locked')).toBe(true);
+
+    service.lockScroll(false);
+
+    expect(document.documentElement.classList.contains('scroll-locked')).toBe(false);
+  });
 });

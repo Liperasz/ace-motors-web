@@ -1,9 +1,18 @@
+// a casca ocupa ao menos a tela inteira, então o rodapé nunca sobe para o meio da página
 :host {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .main {
-  flex: 1;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+
+  // a página roteada estica para preencher o espaço entre cabeçalho e rodapé
+  > :not(router-outlet) {
+    flex: 1 0 auto;
+  }
 }

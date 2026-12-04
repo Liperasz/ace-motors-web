@@ -2,37 +2,61 @@ body {
   font-family: var(--font-text);
   font-weight: 300;
   font-size: var(--step-0);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
 h3,
 h4 {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.1;
-  margin: 0;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--display-lg);
+  font-size: var(--step-4);
+  letter-spacing: -0.015em;
 }
+
 h2 {
-  font-size: var(--display-md);
+  font-size: var(--step-3);
+  letter-spacing: -0.01em;
 }
+
 h3 {
   font-size: var(--step-2);
 }
+
 h4 {
   font-size: var(--step-1);
 }
 
+p {
+  text-wrap: pretty;
+}
+
+strong {
+  font-weight: 400;
+}
+
+// título das telas calmas; junto com o filete dourado é o alvo da revelação
+.page-title {
+  font-size: var(--step-4);
+  letter-spacing: -0.015em;
+}
+
 .hero-name {
   font-family: var(--font-display);
-  font-size: var(--display-hero);
-  line-height: 0.9;
+  font-size: var(--step-6);
+  line-height: 0.92;
   letter-spacing: -0.02em;
 }
 
@@ -44,10 +68,37 @@ h4 {
   -webkit-text-fill-color: transparent;
 }
 
+// preço e números: Bodoni com algarismos alinhados
+.price {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.01em;
+}
+
 // filete dourado curto que separa o nome do veículo da descrição
 .gold-rule {
-  width: 110px;
+  display: block;
+  width: clamp(4.5rem, 8vw, 7rem);
   height: 1px;
   margin: 1rem 0 0.75rem;
   background: var(--gold);
+  transform-origin: left center;
+}
+
+.muted {
+  color: var(--paper-muted);
+}
+
+// texto de corrida com sublinhado fino (links dentro de frases)
+.link-underline {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
+
+  &:hover {
+    text-decoration-color: var(--gold-line);
+  }
 }

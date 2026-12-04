@@ -1,3 +1,110 @@
+// revelação: o estado inicial só existe depois que o JS arma o elemento (reveal-armed)
+.reveal-armed {
+  &[data-reveal='rise'] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  &[data-reveal='fade'] {
+    opacity: 0;
+  }
+
+  &[data-reveal='title'] {
+    .mask-line > * {
+      transform: translateY(110%);
+    }
+
+    .gold-rule {
+      transform: scaleX(0);
+    }
+  }
+
+  &[data-reveal='lines'] > * {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+.reveal-play {
+  &[data-reveal='rise'],
+  &[data-reveal='fade'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-4) var(--ease-out),
+      transform var(--dur-4) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  &[data-reveal='title'] {
+    .mask-line > * {
+      transform: none;
+      transition: transform var(--dur-4) var(--ease-out);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .gold-rule {
+      transform: none;
+      transition: transform var(--dur-5) var(--ease-out);
+      transition-delay: calc(var(--reveal-delay, 0ms) + 280ms);
+    }
+  }
+
+  &[data-reveal='lines'] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-4) var(--ease-out),
+      transform var(--dur-4) var(--ease-out);
+  }
+
+  @for $index from 1 through 12 {
+    &[data-reveal='lines'] > :nth-child(#{$index}) {
+      transition-delay: calc(var(--reveal-delay, 0ms) + #{($index - 1) * 70}ms);
+    }
+  }
+}
+
+// linha com máscara: o texto sobe de baixo do corte (com folga para as descendentes)
+.mask-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+
+  > * {
+    display: block;
+  }
+}
+
+// transição entre páginas (View Transitions); cabeçalho e rodapé ficam parados
+::view-transition-old(root) {
+  animation: page-leave var(--dur-2) var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: page-enter var(--dur-3) var(--ease-out) both;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  animation: none;
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -5,5 +112,11 @@
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
