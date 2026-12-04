@@ -1,62 +1,126 @@
-<header class="header">
+<header class="header" [class.header--scrolled]="scrolled()" [class.header--compact]="isCompact()">
+  @if (!isCompact()) {
+    <nav class="header__nav header__nav--start" aria-label="Principal">
+      <a class="nav-link" routerLink="/colecao" routerLinkActive="nav-link--active">Coleção</a>
+      <a class="nav-link" [href]="conciergeHref">Concierge</a>
+    </nav>
+  }
+
   <a class="header__logo" routerLink="/" aria-label="Ace Motors, página inicial">
-    <img src="/brand/04-logo-horizontal-dark.svg" alt="Ace Motors" height="36" />
+    <img src="/brand/04-logo-horizontal-dark.svg" alt="" width="176" height="44" />
   </a>
 
   @if (isCompact()) {
     <button
-      class="header__menu-toggle"
+      #trigger
+      class="menu-trigger"
       type="button"
       aria-haspopup="dialog"
       [attr.aria-expanded]="menuOpen()"
       (click)="openMenu()"
     >
-      Menu
+      <span class="menu-trigger__lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="visually-hidden">Abrir menu</span>
+
+      @if (cartCount() > 0) {
+        <span class="menu-trigger__dot" aria-hidden="true"></span>
+      }
     </button>
   } @else {
-    <nav class="header__nav" aria-label="Principal">
-      <a routerLink="/colecao">Coleção</a>
-      <a href="mailto:concierge@acemotors.example">Concierge</a>
-      <a routerLink="/carrinho">{{ cartLabel() }}</a>
-
+    <nav class="header__nav header__nav--end" aria-label="Sua conta">
       @if (authService.isLoggedIn()) {
-        <button class="header__user" type="button" [cdkMenuTriggerFor]="userMenu">
+        <button class="nav-link header__user" type="button" [cdkMenuTriggerFor]="userMenu">
           {{ firstName() }}
+          <span class="header__chevron" aria-hidden="true"></span>
         </button>
       } @else {
-        <a routerLink="/entrar">Entrar</a>
+        <a class="nav-link" routerLink="/entrar" routerLinkActive="nav-link--active">Entrar</a>
       }
+
+      <a
+        class="nav-link"
+        routerLink="/carrinho"
+        routerLinkActive="nav-link--active"
+        [attr.aria-label]="cartLabel()"
+      >
+        Carrinho
+        @if (cartCount() > 0) {
+          <span class="header__count price gold-text">{{ cartCount() }}</span>
+        }
+      </a>
     </nav>
   }
 </header>
 
 @if (isCompact() && menuOpen()) {
   <div
-    class="header__overlay"
+    #menu
+    class="menu"
     role="dialog"
     aria-modal="true"
     aria-label="Menu"
     cdkTrapFocus
     cdkTrapFocusAutoCapture
   >
-    <button class="header__close" type="button" (click)="closeMenu()">Fechar</button>
+    <div class="menu__beam" aria-hidden="true"></div>
+    <div class="menu__pool" aria-hidden="true"></div>
+    <img class="menu__symbol" src="/brand/11-symbol-only-dark.svg" alt="" aria-hidden="true" />
 
-    <nav class="header__overlay-nav" aria-label="Principal">
-      <a routerLink="/colecao" (click)="closeMenu()">Coleção</a>
-      <a href="mailto:concierge@acemotors.example" (click)="closeMenu()">Concierge</a>
-      <a routerLink="/carrinho" (click)="closeMenu()"> {{ cartLabel() }}</a>
+    <div class="menu__top">
+      <a
+        class="header__logo"
+        routerLink="/"
+        aria-label="Ace Motors, página inicial"
+        (click)="closeMenu()"
+      >
+        <img src="/brand/04-logo-horizontal-dark.svg" alt="" width="176" height="44" />
+      </a>
 
-      @if (authService.isLoggedIn()) {
-        <span class="header__overlay-user">{{ firstName() }}</span>
-        <a routerLink="/conta" (click)="closeMenu()">Minha conta</a>
-        @if (isClient()) {
-          <a routerLink="/pedidos" (click)="closeMenu()">Pedidos</a>
-        }
-        <button class="header__overlay-logout" type="button" (click)="logout()">Sair</button>
-      } @else {
-        <a routerLink="/entrar" (click)="closeMenu()">Entrar</a>
-      }
+      <button class="menu-trigger menu-trigger--open" type="button" (click)="closeMenu()">
+        <span class="menu-trigger__lines" aria-hidden="true"><span></span><span></span></span>
+        <span class="visually-hidden">Fechar menu</span>
+      </button>
+    </div>
+
+    <nav class="menu__nav" aria-label="Principal">
+      <a class="menu__link" routerLink="/colecao" (click)="closeMenu()">
+        <span class="mask-line"><span>Coleção</span></span>
+      </a>
+      <a class="menu__link" [href]="conciergeHref" (click)="closeMenu()">
+        <span class="mask-line"><span>Concierge</span></span>
+      </a>
+      <a
+        class="menu__link"
+        routerLink="/carrinho"
+        [attr.aria-label]="cartLabel()"
+        (click)="closeMenu()"
+      >
+        <span class="mask-line">
+          <span>
+            Carrinho
+            @if (cartCount() > 0) {
+              <span class="menu__count price gold-text">{{ cartCount() }}</span>
+            }
+          </span>
+        </span>
+      </a>
     </nav>
+
+    <div class="menu__account">
+      @if (authService.isLoggedIn()) {
+        <p class="menu__greeting">Olá, {{ firstName() }}</p>
+        <a class="menu__sublink" routerLink="/conta" (click)="closeMenu()">Minha conta</a>
+        @if (isClient()) {
+          <a class="menu__sublink" routerLink="/pedidos" (click)="closeMenu()">Pedidos</a>
+        }
+        <button class="menu__sublink menu__logout" type="button" (click)="logout()">Sair</button>
+      } @else {
+        <a class="menu__sublink" routerLink="/entrar" (click)="closeMenu()">Entrar</a>
+        <a class="menu__sublink" routerLink="/cadastro" (click)="closeMenu()">Criar conta</a>
+      }
+    </div>
+
+    <a class="menu__concierge link-underline" [href]="conciergeHref">{{ conciergeEmail }}</a>
   </div>
 }
 

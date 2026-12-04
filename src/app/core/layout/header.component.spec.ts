@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { CartService } from '../../cart/cart.service';
+import { MotionService } from '../motion/motion.service';
 import { ToastService } from '../toast/toast.service';
 import { AuthService } from '../auth/auth.service';
 import { HeaderComponent } from './header.component';
@@ -16,6 +17,7 @@ describe('HeaderComponent', () => {
   const cartCount = signal(0);
   const logout = vi.fn();
   const clearSession = vi.fn();
+  const lockScroll = vi.fn();
   const profile = signal<{ name: string; userType: string } | null>(null);
   let fixture: ComponentFixture<HeaderComponent>;
   let element: HTMLElement;
@@ -25,12 +27,14 @@ describe('HeaderComponent', () => {
     cartCount.set(0);
     logout.mockReset().mockResolvedValue(undefined);
     clearSession.mockReset();
+    lockScroll.mockReset();
 
     await TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'colecao', component: StubPage }]),
         { provide: CartService, useValue: { count: cartCount } },
         { provide: BreakpointObserver, useValue: { observe: () => compact } },
+        { provide: MotionService, useValue: { reduced: () => true, lockScroll } },
         {
           provide: AuthService,
           useValue: { profile, isLoggedIn: () => profile() !== null, logout, clearSession },
@@ -48,15 +52,15 @@ describe('HeaderComponent', () => {
   }
 
   function menuButton(): HTMLButtonElement | null {
-    return element.querySelector('.header__menu-toggle');
+    return element.querySelector('.menu-trigger');
   }
 
-  it('hides the links behind a Menu button below the breakpoint', async () => {
+  it('hides the links behind the menu trigger below the breakpoint', async () => {
     await render(true);
 
-    expect(menuButton()?.textContent).toContain('Menu');
+    expect(menuButton()?.textContent).toContain('Abrir menu');
     expect(element.querySelector('.header__nav')).toBeNull();
-    expect(element.querySelector('.header__overlay')).toBeNull();
+    expect(element.querySelector('.menu')).toBeNull();
   });
 
   it('opens a stacked list of links when Menu is clicked and closes it with Escape', async () => {
@@ -65,18 +69,20 @@ describe('HeaderComponent', () => {
     menuButton()!.click();
     await fixture.whenStable();
 
-    const overlay = element.querySelector('.header__overlay')!;
+    const overlay = element.querySelector('.menu')!;
 
     expect(overlay.textContent).toContain('Coleção');
     expect(overlay.textContent).toContain('Concierge');
     expect(overlay.textContent).toContain('Carrinho');
     expect(overlay.textContent).toContain('Entrar');
-    expect(overlay.textContent).toContain('Fechar');
+    expect(overlay.textContent).toContain('Fechar menu');
+    expect(lockScroll).toHaveBeenCalledWith(true);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
 
-    expect(element.querySelector('.header__overlay')).toBeNull();
+    expect(element.querySelector('.menu')).toBeNull();
+    expect(lockScroll).toHaveBeenLastCalledWith(false);
   });
 
   it('closes the overlay when a link is followed', async () => {
@@ -85,10 +91,10 @@ describe('HeaderComponent', () => {
     menuButton()!.click();
     await fixture.whenStable();
 
-    element.querySelector<HTMLAnchorElement>('.header__overlay a[href="/colecao"]')!.click();
+    element.querySelector<HTMLAnchorElement>('.menu a[href="/colecao"]')!.click();
     await fixture.whenStable();
 
-    expect(element.querySelector('.header__overlay')).toBeNull();
+    expect(element.querySelector('.menu')).toBeNull();
   });
 
   it('keeps the inline navigation above the breakpoint', async () => {
@@ -101,12 +107,16 @@ describe('HeaderComponent', () => {
   it('shows the cart count in the inline navigation only when there are items', async () => {
     await render(false);
 
-    expect(element.querySelector('.header__nav')?.textContent).not.toContain('Carrinho (');
+    const cartLink = () => element.querySelector('.header__nav--end a[href="/carrinho"]')!;
+
+    expect(cartLink().getAttribute('aria-label')).toBe('Carrinho');
+    expect(element.querySelector('.header__count')).toBeNull();
 
     cartCount.set(3);
     await fixture.whenStable();
 
-    expect(element.querySelector('.header__nav')?.textContent).toContain('Carrinho (3)');
+    expect(cartLink().getAttribute('aria-label')).toBe('Carrinho (3)');
+    expect(element.querySelector('.header__count')?.textContent).toContain('3');
   });
 
   it('shows the cart count in the compact overlay', async () => {
@@ -116,7 +126,10 @@ describe('HeaderComponent', () => {
     menuButton()!.click();
     await fixture.whenStable();
 
-    expect(element.querySelector('.header__overlay')?.textContent).toContain('Carrinho (2)');
+    const cartLink = element.querySelector('.menu a[href="/carrinho"]')!;
+
+    expect(cartLink.getAttribute('aria-label')).toBe('Carrinho (2)');
+    expect(cartLink.textContent).toContain('2');
   });
 
   describe('user menu', () => {
@@ -155,7 +168,7 @@ describe('HeaderComponent', () => {
       menuButton()!.click();
       await fixture.whenStable();
 
-      const overlay = element.querySelector('.header__overlay')!;
+      const overlay = element.querySelector('.menu')!;
 
       expect(overlay.textContent).toContain('Minha conta');
       expect(overlay.textContent).toContain('Pedidos');
@@ -186,7 +199,7 @@ describe('HeaderComponent', () => {
 
       menuButton()!.click();
       await fixture.whenStable();
-      element.querySelector<HTMLButtonElement>('.header__overlay-logout')!.click();
+      element.querySelector<HTMLButtonElement>('.menu__logout')!.click();
       await fixture.whenStable();
 
       expect(clearSession).toHaveBeenCalled();
