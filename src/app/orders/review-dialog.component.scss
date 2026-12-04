@@ -1,23 +1,32 @@
 :host {
   display: block;
-  width: min(30rem, 100vw - 3rem);
-  padding: 2rem;
-  border: 1px solid var(--gold-line);
-  background: #161616;
+  width: min(32rem, 100vw - 2rem);
+  max-height: calc(100svh - 2rem);
+  padding: var(--space-l);
+  overflow-y: auto;
+  border: 1px solid var(--hairline);
+  border-top-color: var(--gold-line);
+  background: radial-gradient(70% 50% at 50% 0%, var(--beam), transparent 70%), var(--ink-raised);
   color: var(--paper);
+  box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.5);
+  animation: dialog-rise var(--dur-3) var(--ease-out) both;
+}
+
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 
 .review-dialog {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-m);
 }
 
 .review-dialog__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 400;
+  font-size: var(--step-3);
 }
 
 .review-dialog__stars {
@@ -29,10 +38,17 @@
   padding: 0 0.125rem;
   border: 0;
   background: none;
-  font-size: 2.25rem;
+  font-size: 2.5rem;
   line-height: 1;
-  opacity: 0.3;
+  opacity: 0.25;
   cursor: pointer;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-0.125rem);
+  }
 
   &--on {
     opacity: 1;
@@ -46,17 +62,19 @@
 
 .review-dialog__counter {
   align-self: flex-end;
-  opacity: 0.6;
+  color: var(--paper-muted);
+  font-size: var(--step--1);
 }
 
 .review-dialog__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 1rem;
+  gap: var(--space-s);
+  margin-top: var(--space-2xs);
 }
 
 .review-dialog__delete {
   margin-right: auto;
-  color: #e08a82;
+  color: var(--danger-text);
 }

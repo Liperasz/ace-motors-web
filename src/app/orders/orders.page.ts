@@ -2,6 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { RevealDirective } from '../shared/motion/reveal.directive';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { OrderService } from './order.service';
 import { ORDER_STATUS_LABELS, OrderSummary } from './orders.models';
 
@@ -9,7 +11,7 @@ const PAGE_SIZE = 10;
 
 @Component({
   selector: 'am-orders-page',
-  imports: [RouterLink, CurrencyPipe, DatePipe],
+  imports: [RouterLink, CurrencyPipe, DatePipe, PageHeadingComponent, RevealDirective],
   templateUrl: './orders.page.html',
   styleUrl: './orders.page.scss',
 })

@@ -1,15 +1,15 @@
-<main class="quiet-page quiet-page--wide orders">
-  <h1 class="orders__title">Pedidos</h1>
+<section class="quiet-page quiet-page--wide orders">
+  <am-page-heading text="Pedidos" />
 
   @if (orders().length > 0) {
-    <ul class="orders__list">
+    <ul class="orders__list" amReveal="lines">
       @for (order of orders(); track order.id) {
         <li>
           <a class="orders__row" [routerLink]="['/pedidos', order.id]">
             <span class="orders__number">Pedido nº {{ order.id }}</span>
             <span class="orders__date">{{ order.createdAt | date: 'dd/MM/yyyy' }}</span>
-            <span class="orders__status">{{ labels[order.status] }}</span>
-            <span class="orders__total gold-text">
+            <span class="status" [attr.data-status]="order.status">{{ labels[order.status] }}</span>
+            <span class="orders__total price gold-text">
               {{ order.total | currency: 'BRL' : 'symbol' : '1.0-0' }}
             </span>
           </a>
@@ -28,10 +28,10 @@
       </button>
     }
   } @else if (loaded()) {
-    <div class="orders__empty">
+    <div class="empty-state">
       <p>Você ainda não tem pedidos.</p>
 
       <a class="button button--ghost" routerLink="/colecao">Ver a coleção</a>
     </div>
   }
-</main>
+</section>

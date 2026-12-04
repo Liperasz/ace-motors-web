@@ -7,6 +7,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
+import { RevealDirective } from '../shared/motion/reveal.directive';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { remainingMs } from '../shared/deadline';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 import { OrderTimelineComponent } from './order-timeline.component';
@@ -33,6 +35,8 @@ const REASON_MAX_LENGTH = 200;
     FieldErrorComponent,
     OrderTimelineComponent,
     PaymentStepComponent,
+    PageHeadingComponent,
+    RevealDirective,
   ],
   templateUrl: './order-detail.page.html',
   styleUrl: './order-detail.page.scss',

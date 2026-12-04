@@ -1,129 +1,166 @@
-<main class="quiet-page quiet-page--wide detail">
+<section class="quiet-page quiet-page--wide detail">
   @let current = order();
 
   @if (current) {
-    <header class="detail__header">
-      <h1 class="detail__title">Pedido nº {{ current.id }}</h1>
-      <span class="detail__status">{{ labels[current.status] }}</span>
-    </header>
+    <am-page-heading [text]="'Pedido nº ' + current.id">
+      <p class="detail__meta">
+        <span class="status" [attr.data-status]="current.status">{{ labels[current.status] }}</span>
+        <span class="muted">Feito em {{ current.createdAt | date: 'dd/MM/yyyy' }}</span>
+      </p>
+    </am-page-heading>
 
-    <section aria-labelledby="items-title">
-      <h2 id="items-title" class="detail__heading">Itens</h2>
+    <div class="detail__layout">
+      <div class="detail__main">
+        <section class="detail__section" aria-labelledby="items-title">
+          <h2 id="items-title" class="detail__heading">Itens</h2>
 
-      <ul class="detail__items">
-        @for (item of current.items; track item.id) {
-          <li class="detail__item">
-            <a class="detail__name" [routerLink]="['/colecao', item.productId]">{{
-              item.productName
-            }}</a>
-            <span
-              >{{ item.quantity }} ×
-              {{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.0-0' }}</span
-            >
-            <span class="detail__subtotal">{{
-              item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0'
-            }}</span>
+          <ul class="detail__items">
+            @for (item of current.items; track item.id) {
+              <li class="detail__item">
+                <a class="detail__name" [routerLink]="['/colecao', item.productId]">{{
+                  item.productName
+                }}</a>
+                <span class="detail__quantity price"
+                  >{{ item.quantity }} ×
+                  {{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.0-0' }}</span
+                >
+                <span class="detail__subtotal price">{{
+                  item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0'
+                }}</span>
 
-            @if (current.status === 'DELIVERED') {
-              <button class="button button--ghost" type="button" (click)="openReview(item)">
-                {{ item.reviewId === null ? 'Avaliar' : 'Editar avaliação' }}
-              </button>
+                @if (current.status === 'DELIVERED') {
+                  <button
+                    class="button button--ghost detail__review"
+                    type="button"
+                    (click)="openReview(item)"
+                  >
+                    {{ item.reviewId === null ? 'Avaliar' : 'Editar avaliação' }}
+                  </button>
+                }
+              </li>
             }
-          </li>
-        }
-      </ul>
+          </ul>
 
-      <dl class="detail__totals">
-        <dt>Subtotal</dt>
-        <dd>{{ current.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-
-        @if (current.discount > 0) {
-          <dt>
-            Desconto
-            @if (current.couponCode) {
-              (cupom {{ current.couponCode }})
-            }
-          </dt>
-          <dd>− {{ current.discount | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-        }
-
-        <dt>Total</dt>
-        <dd class="gold-text">{{ current.total | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
-      </dl>
-
-      @if (current.deliveryAddress) {
-        <p class="detail__address"><strong>Entrega:</strong> {{ current.deliveryAddress }}</p>
-      }
-
-      @if (current.couponCode && current.discount <= 0) {
-        <p>Cupom: {{ current.couponCode }}</p>
-      }
-    </section>
-
-    <section aria-labelledby="timeline-title">
-      <h2 id="timeline-title" class="detail__heading">Acompanhamento</h2>
-
-      <am-order-timeline [history]="history()" />
-    </section>
-
-    @if (canPay()) {
-      <am-payment-step [order]="current" (paid)="reload()" />
-    }
-
-    @if (messages().length > 0) {
-      @for (message of messages(); track message) {
-        <p class="form-error" role="alert">{{ message }}</p>
-      }
-    }
-
-    @if (current.status === 'AWAITING_PAYMENT') {
-      <button
-        class="button button--ghost detail__cancel"
-        type="button"
-        [disabled]="busy()"
-        (click)="cancel()"
-      >
-        Cancelar pedido
-      </button>
-    }
-
-    @if (current.status === 'DELIVERED') {
-      @if (returnOpen()) {
-        @if (returnFormOpen()) {
-          <form class="quiet-form" (submit)="$event.preventDefault(); submitReturn()">
-            <div class="field">
-              <label for="return-reason">Conte o motivo</label>
-              <textarea
-                id="return-reason"
-                class="input"
-                rows="3"
-                [maxlength]="reasonMaxLength"
-                [formControl]="reasonControl"
-              ></textarea>
-              <am-field-error
-                [control]="reasonControl"
-                error="required"
-                text="Conte o motivo da devolução."
-              />
-              <am-field-error
-                [control]="reasonControl"
-                error="maxlength"
-                text="Use no máximo 200 caracteres."
-              />
+          <dl class="detail__totals">
+            <div class="summary-row">
+              <dt>Subtotal</dt>
+              <dd class="price">{{ current.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
             </div>
 
-            <button class="button" type="submit" [disabled]="busy()">
-              Enviar pedido de devolução
-            </button>
-          </form>
-        } @else {
-          <button class="button button--ghost" type="button" (click)="returnFormOpen.set(true)">
-            Solicitar devolução
+            @if (current.discount > 0) {
+              <div class="summary-row">
+                <dt>
+                  Desconto
+                  @if (current.couponCode) {
+                    (cupom {{ current.couponCode }})
+                  }
+                </dt>
+                <dd class="price">
+                  − {{ current.discount | currency: 'BRL' : 'symbol' : '1.0-0' }}
+                </dd>
+              </div>
+            }
+
+            <div class="summary-row detail__total">
+              <dt>Total</dt>
+              <dd class="price gold-text">
+                {{ current.total | currency: 'BRL' : 'symbol' : '1.0-0' }}
+              </dd>
+            </div>
+          </dl>
+
+          @if (current.deliveryAddress) {
+            <p class="detail__address">
+              <span class="muted">Entrega</span>
+              {{ current.deliveryAddress }}
+            </p>
+          }
+
+          @if (current.couponCode && current.discount <= 0) {
+            <p class="muted">Cupom: {{ current.couponCode }}</p>
+          }
+        </section>
+
+        @if (canPay()) {
+          <section class="detail__section" aria-label="Pagamento">
+            <am-payment-step [order]="current" (paid)="reload()" />
+          </section>
+        }
+
+        @if (messages().length > 0) {
+          @for (message of messages(); track message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+        }
+
+        @if (current.status === 'AWAITING_PAYMENT') {
+          <button
+            class="link-button muted detail__cancel"
+            type="button"
+            [disabled]="busy()"
+            (click)="cancel()"
+          >
+            Cancelar pedido
           </button>
         }
-      } @else if (returnDeadline(); as deadline) {
-        <p class="muted">O prazo de devolução terminou em {{ deadline | date: 'dd/MM/yyyy' }}.</p>
-      }
-    }
+
+        @if (current.status === 'DELIVERED') {
+          @if (returnOpen()) {
+            @if (returnFormOpen()) {
+              <form
+                class="quiet-form panel detail__return"
+                amReveal="rise"
+                (submit)="$event.preventDefault(); submitReturn()"
+              >
+                <div class="field">
+                  <label for="return-reason">Conte o motivo da devolução</label>
+                  <textarea
+                    id="return-reason"
+                    class="input"
+                    rows="3"
+                    [maxlength]="reasonMaxLength"
+                    [formControl]="reasonControl"
+                  ></textarea>
+                  <am-field-error
+                    [control]="reasonControl"
+                    error="required"
+                    text="Conte o motivo da devolução."
+                  />
+                  <am-field-error
+                    [control]="reasonControl"
+                    error="maxlength"
+                    text="Use no máximo 200 caracteres."
+                  />
+                </div>
+
+                <div class="form-actions">
+                  <button class="button" type="submit" [disabled]="busy()">
+                    Enviar pedido de devolução
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <button
+                class="link-button detail__return-open"
+                type="button"
+                (click)="returnFormOpen.set(true)"
+              >
+                Solicitar devolução
+              </button>
+            }
+          } @else if (returnDeadline(); as deadline) {
+            <p class="muted">
+              O prazo de devolução terminou em {{ deadline | date: 'dd/MM/yyyy' }}.
+            </p>
+          }
+        }
+      </div>
+
+      <aside class="detail__aside panel" aria-labelledby="timeline-title">
+        <h2 id="timeline-title" class="detail__heading">Acompanhamento</h2>
+
+        <am-order-timeline [history]="history()" />
+      </aside>
+    </div>
   }
-</main>
+</section>

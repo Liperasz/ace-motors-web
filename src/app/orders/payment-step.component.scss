@@ -1,46 +1,96 @@
 .payment-step {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-m);
+  width: 100%;
 
   &__deadline {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
     margin: 0;
+    color: var(--paper-muted);
+
+    &--over {
+      color: var(--danger-text);
+    }
   }
 
-  &__options,
+  // ponto dourado que respira enquanto o prazo corre
+  &__pulse {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--gold-line);
+    animation: deadline-pulse 2.4s var(--ease-in-out) infinite;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
   &__cards {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-xs);
   }
 
   &__option {
-    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    cursor: pointer;
+
+    input {
+      margin-top: 0;
+    }
   }
 
   &__pix {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1rem;
+    gap: var(--space-m);
+
+    p {
+      margin: 0;
+    }
   }
 
   &__label {
     margin: 0;
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+
+  &__pay {
+    align-self: flex-start;
+  }
+}
+
+@keyframes deadline-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
   }
 }
 
 .pix-code {
-  margin: 0;
-  padding: 1rem;
   width: 100%;
-  border: 1px solid var(--gold-line);
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  border: 1px dashed var(--hairline-strong);
+  background: var(--ink);
+  color: var(--paper-muted);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
   font-size: var(--step--1);
+  line-height: 1.6;
   word-break: break-all;
+  user-select: all;
+}
+
+@media (max-width: 639px) {
+  .payment-step__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

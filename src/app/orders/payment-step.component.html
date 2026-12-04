@@ -1,30 +1,39 @@
 <section class="payment-step">
   @if (expired()) {
-    <p class="payment-step__deadline">O prazo de pagamento terminou.</p>
+    <p class="payment-step__deadline payment-step__deadline--over">
+      O prazo de pagamento terminou.
+    </p>
   } @else {
     <p class="payment-step__deadline">
-      Seu pedido está reservado até {{ deadline() | date: 'HH:mm' }}.
+      <span class="payment-step__pulse" aria-hidden="true"></span>
+      Seu pedido está reservado até
+      <span class="price">{{ deadline() | date: 'HH:mm' }}</span>.
     </p>
 
     @if (pixPayment(); as pix) {
-      <div class="panel payment-step__pix">
+      <div class="panel panel--lit payment-step__pix">
         <p class="payment-step__label">Código PIX</p>
         <p class="pix-code">{{ pix.transactionCode }}</p>
-        <button type="button" class="button button--ghost" (click)="copyCode()">
-          Copiar código
-        </button>
+        <div class="form-actions">
+          <button type="button" class="button" (click)="copyCode()">Copiar código</button>
+          <button
+            type="button"
+            class="link-button muted"
+            [disabled]="submitting()"
+            (click)="cancelPix()"
+          >
+            Cancelar PIX
+          </button>
+        </div>
         <p class="muted">Assim que o PIX for confirmado, seu pedido segue para preparação.</p>
         @if (messages().length > 0) {
           <p class="form-error" role="alert">{{ messages().join(' ') }}</p>
         }
-        <button type="button" class="link-button" [disabled]="submitting()" (click)="cancelPix()">
-          Cancelar PIX
-        </button>
       </div>
     } @else {
       <div class="payment-step__options" role="radiogroup" aria-label="Forma de pagamento">
         @for (option of methodOptions; track option.value) {
-          <label class="payment-step__option">
+          <label class="choice payment-step__option">
             <input
               type="radio"
               name="method"
@@ -40,7 +49,7 @@
       @if (isCard()) {
         <div class="payment-step__cards" role="radiogroup" aria-label="Cartão">
           @for (saved of cardsOfType(); track saved.id) {
-            <label class="payment-step__option">
+            <label class="choice payment-step__option">
               <input
                 type="radio"
                 name="card"
@@ -50,7 +59,7 @@
               Usar {{ saved.nickname }} · {{ saved.maskedData }}
             </label>
           }
-          <label class="payment-step__option">
+          <label class="choice payment-step__option">
             <input
               type="radio"
               name="card"
@@ -91,7 +100,12 @@
         <p class="form-error" role="alert">{{ messages().join(' ') }}</p>
       }
 
-      <button type="button" class="button" [disabled]="submitting()" (click)="submit()">
+      <button
+        type="button"
+        class="button payment-step__pay"
+        [disabled]="submitting()"
+        (click)="submit()"
+      >
         Pagar {{ order().total | currency: 'BRL' : 'symbol' : '1.0-0' }}
       </button>
     }

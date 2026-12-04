@@ -1,58 +1,135 @@
-.detail__header {
+.detail__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  align-items: baseline;
-  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-m);
+  align-items: center;
+  margin: var(--space-m) 0 0;
 }
 
-.detail__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-3);
+.detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  align-items: flex-start;
+  min-width: 0;
+
+  > * {
+    max-width: 100%;
+  }
+}
+
+.detail__section {
+  width: 100%;
 }
 
 .detail__heading {
-  margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-1);
+  margin: 0 0 var(--space-m);
+  font-size: var(--step-2);
 }
 
 .detail__items {
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--hairline);
   list-style: none;
 }
 
 .detail__item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
-  gap: 1.25rem;
+  gap: var(--space-m);
   align-items: center;
-  padding: 1rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 35%, transparent);
+  padding: var(--space-s) 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .detail__name {
   font-family: var(--font-display);
-  color: inherit;
-}
+  font-size: var(--step-1);
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out);
 
-.detail__totals {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem 1.5rem;
-  max-width: 20rem;
-  margin: 1.5rem 0 0 auto;
-
-  dd {
-    margin: 0;
-    text-align: right;
+  &:hover {
+    color: var(--gold-line);
   }
 }
 
-.detail__cancel {
-  align-self: flex-start;
+.detail__quantity {
+  color: var(--paper-muted);
+}
+
+.detail__review {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  font-size: var(--step--1);
+}
+
+.detail__totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  max-width: 22rem;
+  margin: var(--space-m) 0 0 auto;
+
+  dd {
+    margin: 0;
+  }
+}
+
+.detail__total {
+  font-size: var(--step-1);
+
+  .price {
+    font-size: var(--step-3);
+  }
+}
+
+.detail__address {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: var(--space-l) 0 0;
+}
+
+.detail__return {
+  width: 100%;
+}
+
+.detail__aside {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-m));
+}
+
+@media (max-width: 1023px) {
+  .detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail__aside {
+    position: static;
+  }
+}
+
+// no celular cada item quebra em duas linhas
+@media (max-width: 639px) {
+  .detail__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .detail__review {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .detail__totals {
+    max-width: none;
+  }
 }
