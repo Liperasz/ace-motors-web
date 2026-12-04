@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+.git
+.superpowers
+docs
+npm-debug.log
+Dockerfile
+.dockerignore

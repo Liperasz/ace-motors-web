@@ -1,59 +1,61 @@
-# AceMotorsWeb
+# Ace Motors Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Frontend da Ace Motors, uma concessionária fictícia de veículos de luxo, que vende desde patinetes elétricos até jatos executivos. O projeto é feito em Angular 22 e consome a API do repositório [ace-motors-api](https://github.com/Liperasz/ace-motors-api).
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js 24
+- npm (já vem com o Node.js)
 
-```bash
-ng serve
-```
+## Como rodar
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Instale as dependências:
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Antes de rodar o projeto, configure o `clientSecret` do ambiente de desenvolvimento no arquivo `src/environments/environment.development.ts`. O valor deve ser o mesmo da variável `OAUTH_ANGULAR_SECRET` do arquivo `.env` da API. Não coloque esse valor em nenhum arquivo versionado.
+
+Suba o servidor de desenvolvimento:
 
 ```bash
-ng generate --help
+npx ng serve
 ```
 
-## Building
+A aplicação fica disponível em `http://localhost:4200/`. A API precisa estar rodando em `http://localhost:8080` para que o catálogo e o login funcionem.
 
-To build the project run:
+## Testes
+
+Para rodar os testes uma vez, sem ficar observando as mudanças:
 
 ```bash
-ng build
+npx ng test --watch=false
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Sem a flag `--watch=false`, o runner de testes fica em modo de observação e roda de novo a cada alteração nos arquivos.
 
-## Running unit tests
+## Deploy com Docker
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+O `Dockerfile` faz o build da aplicação em uma imagem `node:24-alpine` e depois copia o resultado para uma imagem `nginx:alpine`, que serve os arquivos estáticos. O `nginx.conf` faz com que as rotas do Angular, como `/colecao/4`, sejam tratadas pelo `index.html`.
+
+Para gerar a imagem:
 
 ```bash
-ng test
+docker build -t ace-motors-web .
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Para rodar o container, expondo a aplicação na porta 8081 do host:
 
 ```bash
-ng e2e
+docker run --rm -p 8081:80 ace-motors-web
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Depois disso, a aplicação fica disponível em `http://localhost:8081/`.
 
-## Additional Resources
+## Documentação
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Especificação do projeto: [docs/superpowers/specs/2026-12-04-ace-motors-web-design.md](docs/superpowers/specs/2026-12-04-ace-motors-web-design.md)
+- Planos de implementação: [docs/superpowers/plans/](docs/superpowers/plans/)
+- Mudanças pedidas no backend: [docs/backend-changes/](docs/backend-changes/)
+- Guia de prompts para as imagens dos veículos: [docs/image-prompt-guide.md](docs/image-prompt-guide.md)
