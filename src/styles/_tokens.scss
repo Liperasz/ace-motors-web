@@ -1,0 +1,25 @@
+:root {
+  --ink: #121212;
+  --paper: #fafafa;
+  --deep: #0a1930;
+  --gold: linear-gradient(100deg, #8c6a2b 0%, #e9d08c 35%, #b8913f 55%, #f3e1a6 75%, #9c7a35 100%);
+  --gold-line: #cfae5e;
+  --tongue: #1b2a4e;
+
+  --font-display: 'Bodoni Moda', serif;
+  --font-text: 'Jost', sans-serif;
+
+  // Modular scale, ratio 1.333 from 16px
+  --step--1: 0.75rem;
+  --step-0: 1rem;
+  --step-1: 1.333rem;
+  --step-2: 1.777rem;
+  --step-3: 2.369rem;
+  --step-4: 3.157rem;
+  --step-5: 4.209rem;
+
+  // Fluid display sizes
+  --display-lg: clamp(var(--step-3), 5vw, var(--step-5));
+  --display-md: clamp(var(--step-2), 3.5vw, var(--step-4));
+  --display-hero: clamp(48px, 8vw, 104px);
+}

@@ -1,0 +1,45 @@
+body {
+  font-family: var(--font-text);
+  font-weight: 300;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--paper);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--display-lg);
+}
+h2 {
+  font-size: var(--display-md);
+}
+h3 {
+  font-size: var(--step-2);
+}
+h4 {
+  font-size: var(--step-1);
+}
+
+.hero-name {
+  font-family: var(--font-display);
+  font-size: var(--display-hero);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.gold-text {
+  background: var(--gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
