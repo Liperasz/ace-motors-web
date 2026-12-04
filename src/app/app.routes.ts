@@ -53,6 +53,11 @@ export const routes: Routes = [
       import('./checkout/checkout.routes').then((module) => module.CHECKOUT_ROUTES),
   },
   {
+    path: 'pedidos',
+    canActivate: [clientGuard],
+    loadChildren: () => import('./orders/orders.routes').then((module) => module.ORDERS_ROUTES),
+  },
+  {
     path: 'nao-autorizado',
     title: 'Área reservada',
     loadComponent: () =>

@@ -1,0 +1,19 @@
+<ol class="timeline">
+  @for (change of history(); track $index; let last = $last) {
+    <li class="timeline__row" [class.timeline__row--current]="last">
+      <span class="timeline__status">{{ labels[change.newStatus] }}</span>
+
+      @if (last) {
+        <span class="gold-rule timeline__rule"></span>
+      }
+
+      <time class="timeline__time" [attr.datetime]="change.updateTime">
+        {{ change.updateTime | date: 'dd/MM/yyyy HH:mm' }}
+      </time>
+
+      @if (change.notes) {
+        <span class="timeline__notes">{{ change.notes }}</span>
+      }
+    </li>
+  }
+</ol>

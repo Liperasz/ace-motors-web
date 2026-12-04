@@ -1,0 +1,38 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 1px solid color-mix(in srgb, var(--gold-line) 35%, transparent);
+  list-style: none;
+}
+
+.timeline__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  opacity: 0.7;
+
+  &--current {
+    opacity: 1;
+  }
+}
+
+.timeline__status {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+
+.timeline__rule {
+  margin: 0.25rem 0;
+}
+
+.timeline__time,
+.timeline__notes {
+  font-size: var(--step--1);
+}
+
+.timeline__notes {
+  opacity: 0.75;
+}
