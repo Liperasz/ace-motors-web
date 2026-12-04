@@ -183,6 +183,7 @@ describe('CheckoutPage', () => {
     expect(harness.routeNativeElement?.textContent).toContain(
       'Sua conta está desativada. Reative para continuar comprando.',
     );
+    expect(harness.routeNativeElement?.querySelector('am-inactive-notice')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('am-stepper')).toBeNull();
   });
 

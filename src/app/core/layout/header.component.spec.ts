@@ -13,7 +13,7 @@ class StubPage {}
 describe('HeaderComponent', () => {
   const compact = new BehaviorSubject({ matches: true, breakpoints: {} });
   const cartCount = signal(0);
-  const profile = signal<{ name: string } | null>(null);
+  const profile = signal<{ name: string; userType: string } | null>(null);
   let fixture: ComponentFixture<HeaderComponent>;
   let element: HTMLElement;
 
@@ -112,5 +112,48 @@ describe('HeaderComponent', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('.header__overlay')?.textContent).toContain('Carrinho (2)');
+  });
+
+  describe('user menu', () => {
+    function openUserMenu(): HTMLElement {
+      element.querySelector<HTMLButtonElement>('.header__user')!.click();
+      fixture.detectChanges();
+
+      return document.querySelector<HTMLElement>('.header__menu')!;
+    }
+
+    it('lists Minha conta, Pedidos and Sair for a client', async () => {
+      profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
+      await render(false);
+
+      const menu = openUserMenu();
+
+      expect(menu.textContent).toContain('Minha conta');
+      expect(menu.textContent).toContain('Pedidos');
+      expect(menu.textContent).toContain('Sair');
+    });
+
+    it('leaves Pedidos out for an administrator', async () => {
+      profile.set({ name: 'Admin Root', userType: 'ADMINISTRATOR' });
+      await render(false);
+
+      const menu = openUserMenu();
+
+      expect(menu.textContent).toContain('Minha conta');
+      expect(menu.textContent).not.toContain('Pedidos');
+    });
+
+    it('lists the same links in the compact overlay', async () => {
+      profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
+      await render(true);
+
+      menuButton()!.click();
+      await fixture.whenStable();
+
+      const overlay = element.querySelector('.header__overlay')!;
+
+      expect(overlay.textContent).toContain('Minha conta');
+      expect(overlay.textContent).toContain('Pedidos');
+    });
   });
 });

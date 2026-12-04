@@ -1,0 +1,52 @@
+.account {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 3rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem clamp(1rem, 4vw, 3rem);
+}
+
+.account__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.account__link {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid transparent;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.7;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.account__link--active {
+  border-bottom-color: var(--gold-line);
+  opacity: 1;
+}
+
+// no celular a navegação vira abas rolando na horizontal, acima do conteúdo
+@media (max-width: 767px) {
+  .account {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .account__nav {
+    flex-direction: row;
+    gap: 1.5rem;
+    overflow-x: auto;
+  }
+
+  .account__link {
+    flex: none;
+    white-space: nowrap;
+  }
+}

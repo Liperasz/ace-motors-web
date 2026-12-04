@@ -1,9 +1,6 @@
 <main class="quiet-page checkout">
   @if (inactive()) {
-    <p class="checkout__notice">
-      Sua conta está desativada. Reative para continuar comprando.
-      <a class="button button--ghost" routerLink="/conta">Reativar</a>
-    </p>
+    <am-inactive-notice />
   } @else {
     <h1 class="checkout__title">Finalizar compra</h1>
 

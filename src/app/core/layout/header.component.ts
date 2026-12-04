@@ -36,6 +36,7 @@ export class HeaderComponent {
     { initialValue: false },
   );
 
+  protected readonly isClient = computed(() => this.authService.profile()?.userType === 'CLIENT');
   protected readonly firstName = computed(
     () => this.authService.profile()?.name.split(' ')[0] ?? '',
   );

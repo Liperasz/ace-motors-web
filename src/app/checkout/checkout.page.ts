@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { InactiveNoticeComponent } from '../core/layout/inactive-notice.component';
 import { Address } from '../account/account.models';
 import { AddressService } from '../account/address.service';
 import { availableItems, availableTotal, Cart, CartItem } from '../cart/cart.models';
@@ -31,6 +32,7 @@ const PAID_MESSAGE = 'Pagamento aprovado. Seu pedido já está sendo preparado.'
     CurrencyPipe,
     ReactiveFormsModule,
     RouterLink,
+    InactiveNoticeComponent,
     AddressFormComponent,
     PaymentStepComponent,
     StepperComponent,

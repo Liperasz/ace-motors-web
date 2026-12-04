@@ -48,6 +48,10 @@
 
       @if (authService.isLoggedIn()) {
         <span class="header__overlay-user">{{ firstName() }}</span>
+        <a routerLink="/conta" (click)="closeMenu()">Minha conta</a>
+        @if (isClient()) {
+          <a routerLink="/pedidos" (click)="closeMenu()">Pedidos</a>
+        }
         <button class="header__overlay-logout" type="button" (click)="logout()">Sair</button>
       } @else {
         <a routerLink="/entrar" (click)="closeMenu()">Entrar</a>
@@ -58,6 +62,10 @@
 
 <ng-template #userMenu>
   <div class="header__menu" cdkMenu>
+    <a class="header__menu-item" routerLink="/conta" cdkMenuItem>Minha conta</a>
+    @if (isClient()) {
+      <a class="header__menu-item" routerLink="/pedidos" cdkMenuItem>Pedidos</a>
+    }
     <button class="header__menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="logout()">
       Sair
     </button>

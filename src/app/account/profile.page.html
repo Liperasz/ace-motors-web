@@ -1,0 +1,189 @@
+<div class="profile">
+  <h1>Minha conta</h1>
+
+  <section class="panel" aria-labelledby="profile-data-title">
+    <h2 id="profile-data-title">Dados</h2>
+
+    <form
+      class="quiet-form"
+      data-form="data"
+      [formGroup]="dataForm"
+      (ngSubmit)="saveData()"
+      novalidate
+    >
+      <div class="field">
+        <label for="profile-name">Nome</label>
+        <input
+          id="profile-name"
+          class="input"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+        />
+        <am-field-error
+          [control]="dataForm.controls.name"
+          error="required"
+          text="Informe seu nome."
+        />
+        <am-field-error
+          [control]="dataForm.controls.name"
+          error="minlength"
+          text="O nome precisa ter pelo menos 2 caracteres."
+        />
+        <am-field-error
+          [control]="dataForm.controls.name"
+          error="maxlength"
+          text="O nome pode ter no máximo 150 caracteres."
+        />
+      </div>
+
+      <div class="field">
+        <label for="profile-email">E-mail</label>
+        <input
+          id="profile-email"
+          class="input"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+        />
+        <am-field-error
+          [control]="dataForm.controls.email"
+          error="required"
+          text="Informe seu e-mail."
+        />
+        <am-field-error
+          [control]="dataForm.controls.email"
+          error="email"
+          text="Informe um e-mail válido."
+        />
+        <am-field-error
+          [control]="dataForm.controls.email"
+          error="maxlength"
+          text="O e-mail pode ter no máximo 255 caracteres."
+        />
+      </div>
+
+      @if (emailChanged()) {
+        <div class="field">
+          <label for="profile-current-password">Senha atual</label>
+          <input
+            id="profile-current-password"
+            class="input"
+            type="password"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+          />
+          <p class="muted">
+            Para trocar o e-mail, confirme sua senha. Você precisará entrar de novo.
+          </p>
+          <am-field-error
+            [control]="dataForm.controls.currentPassword"
+            error="required"
+            text="Informe a senha atual."
+          />
+        </div>
+      }
+
+      @if (dataError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button class="button" type="submit" [disabled]="savingData()">Salvar dados</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="profile-password-title">
+    <h2 id="profile-password-title">Senha</h2>
+
+    <form
+      class="quiet-form"
+      data-form="password"
+      [formGroup]="passwordForm"
+      (ngSubmit)="savePassword()"
+      novalidate
+    >
+      <div class="field">
+        <label for="profile-old-password">Senha atual</label>
+        <input
+          id="profile-old-password"
+          class="input"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+        <am-field-error
+          [control]="passwordForm.controls.currentPassword"
+          error="required"
+          text="Informe a senha atual."
+        />
+      </div>
+
+      <div class="field">
+        <label for="profile-new-password">Senha nova</label>
+        <input
+          id="profile-new-password"
+          class="input"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+        />
+        @for (entry of passwordMessages; track entry.error) {
+          <am-field-error
+            [control]="passwordForm.controls.newPassword"
+            [error]="entry.error"
+            [text]="entry.text"
+          />
+        }
+      </div>
+
+      <div class="field">
+        <label for="profile-confirm-password">Confirme a senha nova</label>
+        <input
+          id="profile-confirm-password"
+          class="input"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+        />
+        <am-field-error
+          [control]="passwordForm.controls.confirmPassword"
+          error="required"
+          text="Repita a senha."
+        />
+        <am-field-error
+          [control]="passwordForm.controls.confirmPassword"
+          error="mismatch"
+          text="As senhas não são iguais."
+        />
+      </div>
+
+      @if (passwordError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button class="button" type="submit" [disabled]="savingPassword()">Alterar senha</button>
+    </form>
+  </section>
+
+  @if (isClient()) {
+    <section class="panel" aria-labelledby="profile-deactivate-title">
+      <h2 id="profile-deactivate-title">Desativar conta</h2>
+
+      <p>Você terá 30 dias para mudar de ideia. Depois disso, seus dados pessoais são apagados.</p>
+
+      @if (deactivateError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button
+        class="button button--ghost"
+        type="button"
+        data-deactivate
+        [disabled]="deactivating()"
+        (click)="deactivate()"
+      >
+        Desativar conta
+      </button>
+    </section>
+  }
+</div>

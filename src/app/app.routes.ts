@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { clientGuard } from './core/auth/auth.guards';
+import { authGuard, clientGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -56,6 +56,11 @@ export const routes: Routes = [
     path: 'pedidos',
     canActivate: [clientGuard],
     loadChildren: () => import('./orders/orders.routes').then((module) => module.ORDERS_ROUTES),
+  },
+  {
+    path: 'conta',
+    canActivate: [authGuard],
+    loadChildren: () => import('./account/account.routes').then((module) => module.ACCOUNT_ROUTES),
   },
   {
     path: 'nao-autorizado',
