@@ -1,0 +1,27 @@
+<header class="header">
+  <a class="header__logo" routerLink="/" aria-label="Ace Motors, página inicial">
+    <img src="/brand/04-logo-horizontal-dark.svg" alt="Ace Motors" height="36" />
+  </a>
+
+  <nav class="header__nav" aria-label="Principal">
+    <a routerLink="/colecao">Coleção</a>
+    <a href="mailto:concierge@acemotors.example">Concierge</a>
+    <a routerLink="/carrinho">Carrinho</a>
+
+    @if (authService.isLoggedIn()) {
+      <button class="header__user" type="button" [cdkMenuTriggerFor]="userMenu">
+        {{ firstName() }}
+      </button>
+    } @else {
+      <a routerLink="/entrar">Entrar</a>
+    }
+  </nav>
+</header>
+
+<ng-template #userMenu>
+  <div class="header__menu" cdkMenu>
+    <button class="header__menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="logout()">
+      Sair
+    </button>
+  </div>
+</ng-template>

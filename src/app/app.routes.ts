@@ -1,3 +1,36 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadChildren: () =>
+      import('./showcase/showcase.routes').then((module) => module.SHOWCASE_ROUTES),
+  },
+  {
+    path: 'colecao',
+    title: 'Coleção',
+    loadChildren: () => import('./catalog/catalog.routes').then((module) => module.CATALOG_ROUTES),
+  },
+  {
+    path: 'colecao/:id',
+    loadChildren: () => import('./product/product.routes').then((module) => module.PRODUCT_ROUTES),
+  },
+  {
+    path: 'entrar',
+    loadChildren: () => import('./auth/auth.routes').then((module) => module.AUTH_ROUTES),
+  },
+  {
+    path: 'nao-autorizado',
+    title: 'Área reservada',
+    loadComponent: () =>
+      import('./core/pages/not-authorized.page').then((module) => module.NotAuthorizedPage),
+  },
+  {
+    path: 'pagina-nao-encontrada',
+    title: 'Página não encontrada',
+    loadComponent: () =>
+      import('./core/pages/not-found.page').then((module) => module.NotFoundPage),
+  },
+  { path: '**', redirectTo: 'pagina-nao-encontrada' },
+];

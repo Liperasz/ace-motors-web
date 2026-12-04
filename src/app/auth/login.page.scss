@@ -1,0 +1,68 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: min(420px, 100% - 3rem);
+  margin: 0 auto;
+  padding: 5rem 0;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+  }
+
+  input {
+    padding: 0.75rem 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 50%, transparent);
+    background: transparent;
+    color: var(--paper);
+    font: inherit;
+
+    &:focus-visible {
+      border-bottom-color: var(--gold-line);
+      outline: none;
+    }
+  }
+}
+
+.login__error {
+  margin: 0;
+  color: #e08a82;
+}
+
+.login__submit {
+  padding: 0.875rem 1.75rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.login__links {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--step--1);
+
+  a {
+    text-underline-offset: 4px;
+  }
+}
