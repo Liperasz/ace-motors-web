@@ -1,6 +1,6 @@
 # 03 - Especificações por tipo de veículo e descrição longa
 
-**Situação:** Proposta
+**Situação:** Feita (API)
 
 ## Como está hoje
 O produto possui `name`, uma `description` de uma linha (VARCHAR 255) e `price`, e nada além disso descreve o veículo.
@@ -14,3 +14,8 @@ A página do veículo é o coração da loja, e as marcas de luxo sempre mostram
 - `ProductRequest.specs: [{ label, value }]` (a ordem é a da lista) e `ProductResponse.specs` no mesmo formato.
 - Novo campo `longDescription` (TEXT) no produto, na requisição e na resposta. A `description` continua sendo a frase curta.
 - Seed: specs e descrições longas para os 14 produtos.
+
+## Como ficou na API
+- `product.long_description` (até 5.000 caracteres) e `product_spec (product_id, position, label, value)`, sem id próprio: `specs: [{ label, value }]` na requisição e na resposta, na ordem da lista (até 30; rótulo até 60, valor até 100). O `PUT` substitui a ficha inteira.
+- `category_spec_template` + `GET /categories/{id}/spec-template` → `["Potência", "Torque", ...]` (público). O modelo é enviado em `specTemplate` no `POST`/`PUT /categories`.
+- Seed: ficha e descrição longa dos 14 produtos (e dos 4 da demonstração), com números no topo de cada segmento; modelo para os 6 tipos de veículo.

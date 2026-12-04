@@ -4,12 +4,13 @@ Aqui ficam as alterações que a API `ace-motors` precisa receber para o site co
 
 | # | Mudança | Situação |
 |---|---|---|
-| 01 | [Galeria de imagens do produto](01-product-image-gallery.md) | Proposta |
-| 02 | [Expor o `Retry-After` no CORS](02-cors-expose-retry-after.md) | Proposta |
-| 03 | [Especificações por tipo de veículo e descrição longa](03-product-specs.md) | Proposta |
-| 04 | [Relatório de vendas em PDF](04-sales-report-pdf.md) | Proposta |
-| 05 | [Histórico de status do pedido para o cliente](05-client-order-status-history.md) | Proposta |
-| 06 | [Grupos de categoria e filtro por várias categorias](06-category-groups-and-multi-filter.md) | Proposta |
+| 01 | [Galeria de imagens do produto](01-product-image-gallery.md) | Feita (API) |
+| 02 | [Expor o `Retry-After` no CORS](02-cors-expose-retry-after.md) | Feita (API) |
+| 03 | [Especificações por tipo de veículo e descrição longa](03-product-specs.md) | Feita (API) |
+| 04 | [Relatório de vendas em PDF](04-sales-report-pdf.md) | Feita (API) |
+| 05 | [Histórico de status do pedido para o cliente](05-client-order-status-history.md) | Feita (API) |
+| 06 | [Grupos de categoria e filtro por várias categorias](06-category-groups-and-multi-filter.md) | Feita (API) |
+| 07 | [Itens que o cliente ainda pode avaliar](07-reviewable-order-items.md) | Feita (API) |
 
 Situações possíveis: Proposta → Combinada → Feita (API) → Utilizada (web).
 

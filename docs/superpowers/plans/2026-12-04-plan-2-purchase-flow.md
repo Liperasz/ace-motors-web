@@ -165,7 +165,7 @@ Pure HTTP services; no UI. Every method maps 1:1 to an endpoint.
 - `OrderStatus = 'AWAITING_PAYMENT' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'RETURN_REQUESTED' | 'RETURNED'`.
 - `OrderSummary { id; clientId; clientName; status; total; createdAt }`; `OrderItem { id; productId; productName; quantity; unitPrice; subtotal; reviewId: number | null }`; `Order { id; clientId; clientName; status; couponCode: string | null; subtotal; discount; total; deliveryAddress: string | null; items: OrderItem[]; createdAt; updatedAt }`; `OrderStatusChange { previousStatus: OrderStatus | null; newStatus; notes: string | null; updateTime }`; `CheckoutRequest { addressId; couponCode?: string; cartItemIds?: number[]; expectedTotal?: number }`.
 - `PaymentStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'REFUNDED'`; `Payment { id; orderId; method; status; amount; transactionCode: string | null; savedPaymentMethodId: number | null; createdAt; updatedAt }`; `PaymentRequest { method; cardNumber?: string; savedPaymentMethodId?: number }`.
-- `ReviewRequest { rating: number; comment?: string }`; `Review { id; orderItemId; productId; productName; clientId; clientName; rating; comment: string | null; createdAt }`.
+- `ReviewRequest { rating: number; comment?: string }`; `ReviewableItem { orderItemId; orderId; orderCreatedAt; productId; productName; quantity }`; `Review { id; orderItemId; productId; productName; clientId; clientName; rating; comment: string | null; createdAt }`.
 - `CouponValidation { code; type: 'PERCENTAGE' | 'FIXED_VALUE'; value; subtotal; discount; total }`.
 - `ORDER_STATUS_LABELS: Record<OrderStatus, string>` = `AWAITING_PAYMENT: 'Aguardando pagamento'`, `PAID: 'Pago'`, `SHIPPED: 'A caminho'`, `DELIVERED: 'Entregue'`, `CANCELLED: 'Cancelado'`, `RETURN_REQUESTED: 'Devolução solicitada'`, `RETURNED: 'Devolvido'`.
 
@@ -174,12 +174,12 @@ Pure HTTP services; no UI. Every method maps 1:1 to an endpoint.
 - `AddressService` / `PhoneService`: `list()` (`GET ?size=2000`, the API returns a `Page`: unwrap `content` to an array), `create(body)`, `update(id, body)`, `remove(id)` on `/me/addresses` and `/me/phones`.
 - `PaymentMethodService`: `list()` (same unwrap), `create(body)`, `rename(id, nickname)`, `remove(id)` on `/me/payment-methods`.
 - `FavoriteService`: `list(): Observable<Favorite[]>` (`?size=2000`), `add(productId)`, `remove(id)` on `/me/favorites`.
-- `OrderService`: `list(page, size = 10): Observable<Page<OrderSummary>>` (`sort=createdAt,desc`), `get(id)`, `history(id): Observable<OrderStatusChange[]>`, `checkout(body): Observable<Order>`, `cancel(id): Observable<Order>`, `requestReturn(id, reason): Observable<Order>`, `delivered(): Observable<Order[]>` (`GET /me/orders?status=DELIVERED&size=2000` then `get()` each with `forkJoin`; `[]` when none).
+- `OrderService`: `list(page, size = 10): Observable<Page<OrderSummary>>` (`sort=createdAt,desc`), `get(id)`, `history(id): Observable<OrderStatusChange[]>`, `checkout(body): Observable<Order>`, `cancel(id): Observable<Order>`, `requestReturn(id, reason): Observable<Order>`.
 - `PaymentService`: `pay(orderId, body): Observable<Payment>`, `list(orderId): Observable<Payment[]>` (unwrap `content`), `cancelPix(id): Observable<Payment>`.
-- `ReviewService`: `create(orderItemId, body)`, `update(id, body)`, `remove(id)` on `/me/order-items/{id}/review` and `/me/reviews/{id}`.
+- `ReviewService`: `create(orderItemId, body)`, `update(id, body)`, `remove(id)` on `/me/order-items/{id}/review` and `/me/reviews/{id}`; `reviewable(productId?: number): Observable<ReviewableItem[]>` (`GET /me/order-items/reviewable[?productId=]`, newest first, `[]` = nothing to review).
 - `CouponService`: `validate(code, subtotal): Observable<CouponValidation>` (`GET /me/coupons/validate?code=&subtotal=`, values encoded, subtotal with 2 decimals).
 
-- [ ] **Step 1: Write one spec per service** asserting method, URL and body for every method (use `HttpTestingController.expectOne`), plus `delivered()` with two orders → two detail requests, and with none → no detail request.
+- [ ] **Step 1: Write one spec per service** asserting method, URL and body for every method (use `HttpTestingController.expectOne`), plus `reviewable(9)` → `GET /me/order-items/reviewable?productId=9` and `reviewable()` with no query string.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit.** `feat(client): add account, order, payment, review and coupon services`.
 
@@ -279,14 +279,14 @@ Note for the implementer: `InactiveNoticeComponent` is built in Task 10. Until t
 - Modify: `src/app/orders/order-detail.page.*` (+ spec), `src/app/product/reviews.component.*` (+ spec)
 
 **Interfaces:**
-- Consumes: `ReviewService`, `OrderService.delivered()`, CDK `Dialog`.
+- Consumes: `ReviewService` (incl. `reviewable`), CDK `Dialog`.
 - Produces: `ReviewDialogComponent` opened with data `{ orderItemId: number; productName: string; review: Review | null }`; returns `Review | 'deleted' | undefined`.
   - Five star buttons (`role="radiogroup"`, arrow keys move, gold stars), comment textarea (≤255, counter "120/255"), "Publicar avaliação" (create or update) and, when editing, "Excluir avaliação" (confirm, danger).
   - Editing needs the current review: `GET /reviews/{id}` (public) when only `reviewId` is known.
   - `409` → "Este item já foi avaliado." (API message).
-- Produces on the vehicle page (`reviews.component`): for a logged-in `CLIENT`, `delivered()` is searched for items with this `productId`; each one shows "Avaliar meu {productName}" or "Editar minha avaliação" above the list. After a change, the reviews list and the average reload.
+- Produces on the vehicle page (`reviews.component`): for a logged-in `CLIENT`, one call to `reviewable(productId)`; when it returns items, show "Avaliar meu {productName}" above the list (it opens the dialog for the newest `orderItemId`; with several, the label adds "· pedido nº {orderId}" per item). Editing stays in the order detail. After publishing, the reviewable list, the reviews list and the average reload.
 
-- [ ] **Step 1: Write failing tests:** creating sends `POST /me/order-items/7/review {rating: 5, comment}`; editing sends `PUT /me/reviews/3`; an empty comment is sent without the `comment` field; arrow-right on star 3 selects star 4; the vehicle page shows "Avaliar" only for a client with a delivered item of that product and nothing for a visitor.
+- [ ] **Step 1: Write failing tests:** creating sends `POST /me/order-items/7/review {rating: 5, comment}`; editing sends `PUT /me/reviews/3`; an empty comment is sent without the `comment` field; arrow-right on star 3 selects star 4; the vehicle page calls `reviewable(productId)` only for a logged-in client, shows "Avaliar" when it returns an item, nothing for `[]`, and makes no `/me` request for a visitor.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit.** `feat(reviews): let clients review delivered items`.
 
