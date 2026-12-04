@@ -2,9 +2,10 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ProductReviews, PublicReview } from '../catalog/catalog.models';
 import { ProductService } from '../catalog/product.service';
+import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ReviewsComponent } from './reviews.component';
 
 registerLocaleData(localePt);
@@ -33,16 +34,19 @@ function reviewsPage(content: PublicReview[], number: number, totalPages: number
 
 describe('ReviewsComponent', () => {
   let reviews: ReturnType<typeof vi.fn>;
+  let handle: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<ReviewsComponent>;
   let element: HTMLElement;
 
   beforeEach(() => {
     reviews = vi.fn();
+    handle = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         { provide: ProductService, useValue: { reviews } },
+        { provide: ErrorHandlerService, useValue: { handle } },
       ],
     });
   });
@@ -95,5 +99,33 @@ describe('ReviewsComponent', () => {
     expect(element.textContent).toContain(
       'Ainda sem avaliações. Quem compra este veículo pode avaliá-lo depois da entrega.',
     );
+  });
+
+  it('uses the singular for a single review', async () => {
+    reviews.mockReturnValue(reviewsPage([review(1)], 0, 1, 1));
+
+    await render();
+
+    expect(element.textContent).toContain('1 avaliação');
+    expect(element.textContent).not.toContain('1 avaliações');
+  });
+
+  it('reports the failure and re-enables the button when loading more fails', async () => {
+    const failure = new Error('falhou');
+
+    reviews.mockImplementation((_id: number, page: number) =>
+      page === 0 ? reviewsPage([review(1)], 0, 2, 2) : throwError(() => failure),
+    );
+
+    await render();
+
+    const more = element.querySelector('.reviews__more') as HTMLButtonElement;
+
+    more.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(handle).toHaveBeenCalledWith(failure);
+    expect(more.disabled).toBe(false);
   });
 });

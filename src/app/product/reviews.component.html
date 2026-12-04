@@ -7,7 +7,7 @@
     <h2 class="reviews__heading">
       <span class="reviews__average">{{ average() | number: '1.1-1' }}</span>
       <span class="reviews__stars gold-text" aria-hidden="true">★★★★★</span>
-      <small class="reviews__count">{{ total() }} avaliações</small>
+      <small class="reviews__count">{{ total() | i18nPlural: countLabels }}</small>
     </h2>
 
     @for (review of items(); track review.id) {
