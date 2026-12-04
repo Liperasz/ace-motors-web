@@ -12,6 +12,7 @@ import { CartService } from '../cart/cart.service';
 import { apiUrl } from '../core/api/api-url';
 import { AuthService } from '../core/auth/auth.service';
 import { Profile } from '../core/auth/auth.models';
+import { ToastService } from '../core/toast/toast.service';
 import { Order } from '../orders/orders.models';
 import { CheckoutPage } from './checkout.page';
 
@@ -143,6 +144,24 @@ describe('CheckoutPage', () => {
     http.match((req) => req.url.includes('/payments') || req.url.includes('/me/payment'));
   });
 
+  it('skips the payment step and goes to the order when it is already paid', async () => {
+    await toReview();
+
+    click('Confirmar pedido');
+
+    http
+      .expectOne(apiUrl('/me/orders'))
+      .flush({ ...order, status: 'PAID' }, { status: 201, statusText: 'Created' });
+    http.expectOne(apiUrl('/me/cart')).flush(cart([]));
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+
+    expect(router.url).toBe('/pedidos/77');
+    expect(TestBed.inject(ToastService).toasts()[0].message).toBe(
+      'Pedido confirmado. Seu cupom cobriu o valor total.',
+    );
+  });
+
   it('sends a single request on a double click', async () => {
     await toReview();
 
@@ -181,9 +200,9 @@ describe('CheckoutPage', () => {
     http.match(() => true);
 
     expect(harness.routeNativeElement?.textContent).toContain(
-      'Sua conta está desativada. Reative para continuar comprando.',
+      'Reative sua conta no aviso acima para finalizar a compra.',
     );
-    expect(harness.routeNativeElement?.querySelector('am-inactive-notice')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('am-inactive-notice')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('am-stepper')).toBeNull();
   });
 

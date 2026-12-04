@@ -3,7 +3,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { InactiveNoticeComponent } from '../core/layout/inactive-notice.component';
 import { Address } from '../account/account.models';
 import { AddressService } from '../account/address.service';
 import { availableItems, availableTotal, Cart, CartItem } from '../cart/cart.models';
@@ -24,6 +23,7 @@ const COUPON_STEP = 1;
 const REVIEW_STEP = 2;
 const PAYMENT_STEP = 3;
 const CHANGED_MESSAGE = 'Os valores mudaram desde a revisão. Confira o novo total.';
+const COUPON_PAID_MESSAGE = 'Pedido confirmado. Seu cupom cobriu o valor total.';
 const PAID_MESSAGE = 'Pagamento aprovado. Seu pedido já está sendo preparado.';
 
 @Component({
@@ -32,7 +32,6 @@ const PAID_MESSAGE = 'Pagamento aprovado. Seu pedido já está sendo preparado.'
     CurrencyPipe,
     ReactiveFormsModule,
     RouterLink,
-    InactiveNoticeComponent,
     AddressFormComponent,
     PaymentStepComponent,
     StepperComponent,
@@ -169,6 +168,15 @@ export class CheckoutPage implements OnInit {
           this.submitting.set(false);
           this.order.set(order);
           this.cartService.load().subscribe({ error: () => undefined });
+
+          // o cupom cobriu o valor inteiro: o pedido já nasce pago e não há o que pagar
+          if (order.status === 'PAID') {
+            this.toastService.show(COUPON_PAID_MESSAGE);
+            this.router.navigate(['/pedidos', order.id]);
+
+            return;
+          }
+
           this.step.set(PAYMENT_STEP);
         },
         error: (error) => {
