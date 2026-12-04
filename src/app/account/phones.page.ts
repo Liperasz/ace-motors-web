@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
@@ -39,6 +39,7 @@ export class PhonesPage implements OnInit {
     nonNullable: true,
     validators: [Validators.required, phoneNumber],
   });
+  protected readonly numberForm = new FormGroup({ number: this.numberControl });
   protected readonly phones = signal<Phone[]>([]);
   protected readonly loaded = signal(false);
   protected readonly saving = signal(false);

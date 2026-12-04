@@ -1,6 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
@@ -40,6 +46,7 @@ export class PaymentMethodsPage implements OnInit {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(50)],
   });
+  protected readonly renameForm = new FormGroup({ nickname: this.renameControl });
 
   protected readonly methods = signal<SavedPaymentMethod[]>([]);
   protected readonly loaded = signal(false);

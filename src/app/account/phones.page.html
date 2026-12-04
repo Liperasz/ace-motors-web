@@ -14,7 +14,13 @@
   </header>
 
   <ng-template #phoneForm>
-    <form class="quiet-form" data-phone-form novalidate (submit)="$event.preventDefault(); save()">
+    <form
+      class="quiet-form"
+      data-phone-form
+      [formGroup]="numberForm"
+      novalidate
+      (ngSubmit)="save()"
+    >
       <div class="field">
         <label for="phone-number">Telefone com DDD</label>
         <input

@@ -9,13 +9,7 @@
 
   @if (adding()) {
     <section class="panel" aria-label="Nova forma de pagamento">
-      <form
-        class="quiet-form"
-        data-create-form
-        [formGroup]="form"
-        novalidate
-        (submit)="$event.preventDefault(); create()"
-      >
+      <form class="quiet-form" data-create-form [formGroup]="form" novalidate (ngSubmit)="create()">
         <div class="field">
           <label for="method-type">Tipo</label>
           <select id="method-type" class="input" formControlName="type">
@@ -83,8 +77,9 @@
         <form
           class="quiet-form"
           data-rename-form
+          [formGroup]="renameForm"
           novalidate
-          (submit)="$event.preventDefault(); rename(method)"
+          (ngSubmit)="rename(method)"
         >
           <div class="field">
             <label for="method-rename">Novo apelido</label>
