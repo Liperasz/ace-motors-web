@@ -1,15 +1,69 @@
 import { Category, Product, ProductStatus } from '../catalog/catalog.models';
 import { buildCorridor } from './corridor';
 
-const CARS: Category = { id: 1, name: 'Carros', description: null };
-const BIKES: Category = { id: 5, name: 'Motos', description: null };
-const HELICOPTERS: Category = { id: 6, name: 'Helicópteros', description: null };
-const MICROMOBILITY: Category = { id: 7, name: 'Micromobilidade', description: null };
-const JETS: Category = { id: 8, name: 'Jatos executivos', description: null };
-const BOATS: Category = { id: 9, name: 'Embarcações', description: null };
-const ELECTRIC: Category = { id: 2, name: 'Elétricos', description: null };
-const COMBUSTION: Category = { id: 3, name: 'Combustão', description: null };
-const HYBRID: Category = { id: 4, name: 'Híbridos', description: null };
+const CARS: Category = {
+  id: 1,
+  name: 'Carros',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const BIKES: Category = {
+  id: 5,
+  name: 'Motos',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const HELICOPTERS: Category = {
+  id: 6,
+  name: 'Helicópteros',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const MICROMOBILITY: Category = {
+  id: 7,
+  name: 'Micromobilidade',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const JETS: Category = {
+  id: 8,
+  name: 'Jatos executivos',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const BOATS: Category = {
+  id: 9,
+  name: 'Embarcações',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const ELECTRIC: Category = {
+  id: 2,
+  name: 'Elétricos',
+  description: null,
+  group: 'TECHNOLOGY',
+  displayOrder: null,
+};
+const COMBUSTION: Category = {
+  id: 3,
+  name: 'Combustão',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const HYBRID: Category = {
+  id: 4,
+  name: 'Híbridos',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
 
 const TYPES = [CARS, BIKES, HELICOPTERS, MICROMOBILITY, JETS, BOATS];
 
@@ -25,7 +79,9 @@ function product(
     name,
     description: null,
     price,
-    imageUrl: null,
+    longDescription: null,
+    images: [],
+    specs: [],
     status,
     stockQuantity: null,
     categories,

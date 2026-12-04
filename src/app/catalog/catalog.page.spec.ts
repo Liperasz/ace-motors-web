@@ -17,7 +17,7 @@ function summary(id: number, overrides: Partial<ProductSummary> = {}): ProductSu
     id,
     name: `Ace Model ${id}`,
     price: 25_000_000,
-    imageUrl: null,
+    coverImageUrl: null,
     status: 'ACTIVE',
     averageRating: null,
     reviewCount: 0,
@@ -36,8 +36,12 @@ function page(
 
 registerLocaleData(localePt);
 
-const TYPES: Category[] = [{ id: 1, name: 'Carros', description: null }];
-const TECHNOLOGIES: Category[] = [{ id: 4, name: 'Híbrido', description: null }];
+const TYPES: Category[] = [
+  { id: 1, name: 'Carros', description: null, group: 'VEHICLE_TYPE', displayOrder: 1 },
+];
+const TECHNOLOGIES: Category[] = [
+  { id: 4, name: 'Híbrido', description: null, group: 'TECHNOLOGY', displayOrder: 1 },
+];
 
 describe('CatalogPage', () => {
   let search: ReturnType<typeof vi.fn>;

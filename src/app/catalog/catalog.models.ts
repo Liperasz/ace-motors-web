@@ -8,16 +8,15 @@ export interface Category {
   id: number;
   name: string;
   description: string | null;
-  group?: CategoryGroup;
-  displayOrder?: number;
+  group: CategoryGroup;
+  displayOrder: number | null;
 }
 
 export interface ProductSummary {
   id: number;
   name: string;
   price: number;
-  imageUrl: string | null;
-  coverImageUrl?: string | null;
+  coverImageUrl: string | null;
   status: ProductStatus;
   averageRating: number | null;
   reviewCount: number;
@@ -39,11 +38,10 @@ export interface Product {
   id: number;
   name: string;
   description: string | null;
-  longDescription?: string | null;
+  longDescription: string | null;
   price: number;
-  imageUrl: string | null;
-  images?: ProductImage[];
-  specs?: ProductSpec[];
+  images: ProductImage[];
+  specs: ProductSpec[];
   status: ProductStatus;
   stockQuantity: number | null;
   categories: Category[];

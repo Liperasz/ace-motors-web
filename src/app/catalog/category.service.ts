@@ -1,12 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable, shareReplay } from 'rxjs';
+import { forkJoin, map, Observable, shareReplay } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { apiUrl } from '../core/api/api-url';
-import { Category } from './catalog.models';
-
-// ids das tecnologias no seed (provisório até a mudança 06 do backend)
-export const TECHNOLOGY_FALLBACK_IDS = [2, 3, 4];
+import { Category, CategoryGroup } from './catalog.models';
 
 export interface CategoryGroups {
   types: Category[];
@@ -27,25 +24,24 @@ export class CategoryService {
     );
 
   groups(): Observable<CategoryGroups> {
-    return this.categories$.pipe(map((categories) => this.split(categories)));
+    return forkJoin({ types: this.types(), technologies: this.technologies() });
   }
 
-  /** Indica se o backend já envia o campo `group` nas categorias. */
-  hasGroups(): Observable<boolean> {
+  types(): Observable<Category[]> {
+    return this.ofGroup('VEHICLE_TYPE');
+  }
+
+  technologies(): Observable<Category[]> {
+    return this.ofGroup('TECHNOLOGY');
+  }
+
+  private ofGroup(group: CategoryGroup): Observable<Category[]> {
     return this.categories$.pipe(
-      map((categories) => categories.some((category) => category.group)),
+      map((categories) =>
+        categories
+          .filter((category) => category.group === group)
+          .sort((a, b) => (a.displayOrder ?? Infinity) - (b.displayOrder ?? Infinity)),
+      ),
     );
-  }
-
-  private split(categories: Category[]): CategoryGroups {
-    const hasGroup = categories.some((category) => category.group);
-
-    const isTechnology = (category: Category): boolean =>
-      hasGroup ? category.group === 'TECHNOLOGY' : TECHNOLOGY_FALLBACK_IDS.includes(category.id);
-
-    return {
-      types: categories.filter((category) => !isTechnology(category)),
-      technologies: categories.filter(isTechnology),
-    };
   }
 }

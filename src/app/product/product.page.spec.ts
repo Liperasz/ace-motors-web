@@ -23,7 +23,6 @@ function product(overrides: Partial<Product> = {}): Product {
     description: 'Jato executivo de médio porte',
     longDescription: 'Projetado para quem cruza oceanos.',
     price: 95_000_000,
-    imageUrl: null,
     images: [{ id: 1, url: '/uploads/a.png', altText: 'Vista frontal', position: 0 }],
     specs: [
       { label: 'Alcance', value: '12.000 km' },

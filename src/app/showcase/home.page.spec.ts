@@ -12,9 +12,27 @@ import { HomePage } from './home.page';
 
 registerLocaleData(localePt);
 
-const CARS: Category = { id: 1, name: 'Carros', description: null };
-const BIKES: Category = { id: 5, name: 'Motos', description: null };
-const MICROMOBILITY: Category = { id: 7, name: 'Micromobilidade', description: null };
+const CARS: Category = {
+  id: 1,
+  name: 'Carros',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const BIKES: Category = {
+  id: 5,
+  name: 'Motos',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
+const MICROMOBILITY: Category = {
+  id: 7,
+  name: 'Micromobilidade',
+  description: null,
+  group: 'VEHICLE_TYPE',
+  displayOrder: null,
+};
 
 function product(
   id: number,
@@ -28,7 +46,9 @@ function product(
     name,
     description: `Descrição ${id}`,
     price,
-    imageUrl: null,
+    longDescription: null,
+    images: [],
+    specs: [],
     status,
     stockQuantity: null,
     categories: [type],

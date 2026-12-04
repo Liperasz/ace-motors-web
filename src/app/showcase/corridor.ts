@@ -56,15 +56,15 @@ export function buildCorridor(products: Product[], types: Category[]): Corridor 
 
 // usa a ordem de exibição quando existe; sem ela, vence o grupo de veículo mais barato
 function compareTypes(first: Category, second: Category, groups: Map<number, Product[]>): number {
-  if (first.displayOrder !== undefined && second.displayOrder !== undefined) {
+  if (first.displayOrder !== null && second.displayOrder !== null) {
     return first.displayOrder - second.displayOrder;
   }
 
-  if (first.displayOrder !== undefined) {
+  if (first.displayOrder !== null) {
     return -1;
   }
 
-  if (second.displayOrder !== undefined) {
+  if (second.displayOrder !== null) {
     return 1;
   }
 
