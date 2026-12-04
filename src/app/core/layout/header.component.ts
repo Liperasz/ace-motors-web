@@ -1,22 +1,49 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+
+const COMPACT_QUERY = '(max-width: 767px)';
 
 @Component({
   selector: 'am-header',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger],
+  imports: [RouterLink, A11yModule, CdkMenu, CdkMenuItem, CdkMenuTrigger],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
+  host: { '(document:keydown.escape)': 'closeMenu()' },
 })
 export class HeaderComponent {
   protected readonly authService = inject(AuthService);
+
+  protected readonly menuOpen = signal(false);
+
+  // abaixo do breakpoint os links saem da barra e vão para o menu em tela cheia
+  protected readonly isCompact = toSignal(
+    inject(BreakpointObserver)
+      .observe(COMPACT_QUERY)
+      .pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
 
   protected readonly firstName = computed(
     () => this.authService.profile()?.name.split(' ')[0] ?? '',
   );
 
+  protected openMenu(): void {
+    this.menuOpen.set(true);
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
   protected logout(): void {
+    this.closeMenu();
+
     void this.authService.logout();
   }
 }

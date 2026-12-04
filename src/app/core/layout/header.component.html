@@ -3,20 +3,58 @@
     <img src="/brand/04-logo-horizontal-dark.svg" alt="Ace Motors" height="36" />
   </a>
 
-  <nav class="header__nav" aria-label="Principal">
-    <a routerLink="/colecao">Coleção</a>
-    <a href="mailto:concierge@acemotors.example">Concierge</a>
-    <a routerLink="/carrinho">Carrinho</a>
+  @if (isCompact()) {
+    <button
+      class="header__menu-toggle"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="openMenu()"
+    >
+      Menu
+    </button>
+  } @else {
+    <nav class="header__nav" aria-label="Principal">
+      <a routerLink="/colecao">Coleção</a>
+      <a href="mailto:concierge@acemotors.example">Concierge</a>
+      <a routerLink="/carrinho">Carrinho</a>
 
-    @if (authService.isLoggedIn()) {
-      <button class="header__user" type="button" [cdkMenuTriggerFor]="userMenu">
-        {{ firstName() }}
-      </button>
-    } @else {
-      <a routerLink="/entrar">Entrar</a>
-    }
-  </nav>
+      @if (authService.isLoggedIn()) {
+        <button class="header__user" type="button" [cdkMenuTriggerFor]="userMenu">
+          {{ firstName() }}
+        </button>
+      } @else {
+        <a routerLink="/entrar">Entrar</a>
+      }
+    </nav>
+  }
 </header>
+
+@if (isCompact() && menuOpen()) {
+  <div
+    class="header__overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+  >
+    <button class="header__close" type="button" (click)="closeMenu()">Fechar</button>
+
+    <nav class="header__overlay-nav" aria-label="Principal">
+      <a routerLink="/colecao" (click)="closeMenu()">Coleção</a>
+      <a href="mailto:concierge@acemotors.example" (click)="closeMenu()">Concierge</a>
+      <a routerLink="/carrinho" (click)="closeMenu()">Carrinho</a>
+
+      @if (authService.isLoggedIn()) {
+        <span class="header__overlay-user">{{ firstName() }}</span>
+        <button class="header__overlay-logout" type="button" (click)="logout()">Sair</button>
+      } @else {
+        <a routerLink="/entrar" (click)="closeMenu()">Entrar</a>
+      }
+    </nav>
+  </div>
+}
 
 <ng-template #userMenu>
   <div class="header__menu" cdkMenu>
