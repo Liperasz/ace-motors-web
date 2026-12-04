@@ -8,7 +8,7 @@ export interface Toast {
   kind: ToastKind;
 }
 
-/** Queues short feedback messages for the `<am-toast-outlet>` to render. */
+/** Enfileira avisos curtos para o `<am-toast-outlet>` exibir. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
   private readonly toastList = signal<Toast[]>([]);

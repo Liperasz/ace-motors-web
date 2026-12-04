@@ -7,7 +7,7 @@ const CONNECTION_MESSAGE = 'Sem conexão com a Ace Motors. Tente novamente em in
 const FORBIDDEN_MESSAGE = 'Você não tem permissão para fazer isso.';
 const GENERIC_MESSAGE = 'Algo deu errado do nosso lado. Tente novamente.';
 
-/** Turns HTTP and unknown failures into user-facing messages and toasts. */
+/** Transforma falhas HTTP e desconhecidas em mensagens e avisos para a pessoa usuária. */
 @Injectable({ providedIn: 'root' })
 export class ErrorHandlerService {
   private readonly toastService = inject(ToastService);

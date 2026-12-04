@@ -42,7 +42,7 @@ const AUTO_DISMISS_MS = 5000;
     }
 
     .toast--error {
-      border-color: #d4574e;
+      border-color: var(--danger);
     }
   `,
 })
