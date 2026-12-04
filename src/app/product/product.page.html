@@ -1,0 +1,36 @@
+@if (product(); as product) {
+  <am-stage [src]="cover(product)" [alt]="product.name" size="hero" [lightUp]="true">
+    <div stageTitle class="hero">
+      <h1 class="hero__name">{{ shortName(product) }}</h1>
+      <div class="hero__rule"></div>
+
+      @if (product.description) {
+        <p class="hero__tagline">{{ product.description }}</p>
+      }
+    </div>
+  </am-stage>
+
+  @if (product.specs?.length) {
+    <am-spec-band [specs]="product.specs!" />
+  }
+
+  @if (gallery(product); as images) {
+    @if (images.length > 0) {
+      <am-gallery [images]="images" [name]="product.name" />
+    }
+  }
+
+  @if (product.longDescription || product.description) {
+    <section class="editorial">
+      <p>{{ product.longDescription ?? product.description }}</p>
+    </section>
+  }
+
+  <am-reviews [productId]="product.id" />
+
+  <am-buy-bar [product]="product" />
+} @else if (failed()) {
+  <p class="message">Não foi possível carregar este veículo. Tente novamente em instantes.</p>
+} @else {
+  <p class="message" role="status">Carregando o veículo...</p>
+}

@@ -1,0 +1,12 @@
+<div class="gallery">
+  @for (image of images(); track image.id; let index = $index) {
+    <button
+      class="gallery__item"
+      type="button"
+      [class.gallery__item--lead]="index === 0"
+      (click)="open(index)"
+    >
+      <img [src]="url(image)" [alt]="image.altText ?? name()" loading="lazy" decoding="async" />
+    </button>
+  }
+</div>

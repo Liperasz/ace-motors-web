@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-auto-rows: clamp(120px, 18vw, 260px);
+  gap: 1px;
+  background: rgba(207, 174, 94, 0.25);
+}
+
+.gallery__item {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  cursor: zoom-in;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// a primeira imagem ocupa duas linhas
+.gallery__item--lead {
+  grid-row: span 2;
+}
+
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gallery__item--lead {
+    grid-column: span 2;
+  }
+}

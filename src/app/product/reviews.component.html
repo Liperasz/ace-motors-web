@@ -1,0 +1,41 @@
+<section class="reviews">
+  @if (total() === 0) {
+    <p class="reviews__empty">
+      Ainda sem avaliações. Quem compra este veículo pode avaliá-lo depois da entrega.
+    </p>
+  } @else {
+    <h2 class="reviews__heading">
+      <span class="reviews__average">{{ average() | number: '1.1-1' }}</span>
+      <span class="reviews__stars gold-text" aria-hidden="true">★★★★★</span>
+      <small class="reviews__count">{{ total() }} avaliações</small>
+    </h2>
+
+    @for (review of items(); track review.id) {
+      <article class="review">
+        <p class="review__author">
+          <span
+            class="review__stars gold-text"
+            [attr.aria-label]="review.rating + ' de 5 estrelas'"
+          >
+            @for (star of stars; track star) {
+              @if (star <= review.rating) {
+                <span aria-hidden="true">★</span>
+              }
+            }
+          </span>
+          <b>{{ review.clientName }}</b>
+        </p>
+
+        @if (review.comment) {
+          <p class="review__comment">{{ review.comment }}</p>
+        }
+      </article>
+    }
+
+    @if (hasMore()) {
+      <button class="reviews__more" type="button" [disabled]="loading()" (click)="loadMore()">
+        Ver mais avaliações
+      </button>
+    }
+  }
+</section>

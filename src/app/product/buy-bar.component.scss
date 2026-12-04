@@ -1,0 +1,49 @@
+:host {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: block;
+}
+
+.buy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 0.875rem clamp(1rem, 4vw, 3rem);
+  background: rgba(10, 25, 48, 0.95);
+  border-top: 1px solid var(--gold-line);
+  font-size: 14px;
+}
+
+.buy-bar__price {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.buy-bar__button {
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--gold-line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+@media (max-width: 480px) {
+  .buy-bar__name {
+    display: none;
+  }
+
+  .buy-bar__button {
+    flex: 1;
+  }
+}

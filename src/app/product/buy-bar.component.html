@@ -1,0 +1,18 @@
+@if (visible()) {
+  <div class="buy-bar">
+    <span class="buy-bar__name">{{ product().name }}</span>
+
+    <span class="buy-bar__price gold-text">
+      {{ product().price | currency: 'BRL' : 'symbol' : '1.0-0' }}
+    </span>
+
+    <button
+      class="buy-bar__button"
+      type="button"
+      [disabled]="soldOut() || adding()"
+      (click)="add()"
+    >
+      {{ soldOut() ? 'Esgotado' : 'Adicionar ao carrinho' }}
+    </button>
+  </div>
+}
