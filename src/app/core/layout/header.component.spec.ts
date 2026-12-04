@@ -1,9 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { CartService } from '../../cart/cart.service';
+import { ToastService } from '../toast/toast.service';
 import { AuthService } from '../auth/auth.service';
 import { HeaderComponent } from './header.component';
 
@@ -13,6 +14,8 @@ class StubPage {}
 describe('HeaderComponent', () => {
   const compact = new BehaviorSubject({ matches: true, breakpoints: {} });
   const cartCount = signal(0);
+  const logout = vi.fn();
+  const clearSession = vi.fn();
   const profile = signal<{ name: string; userType: string } | null>(null);
   let fixture: ComponentFixture<HeaderComponent>;
   let element: HTMLElement;
@@ -20,6 +23,8 @@ describe('HeaderComponent', () => {
   beforeEach(async () => {
     profile.set(null);
     cartCount.set(0);
+    logout.mockReset().mockResolvedValue(undefined);
+    clearSession.mockReset();
 
     await TestBed.configureTestingModule({
       providers: [
@@ -28,7 +33,7 @@ describe('HeaderComponent', () => {
         { provide: BreakpointObserver, useValue: { observe: () => compact } },
         {
           provide: AuthService,
-          useValue: { profile, isLoggedIn: () => profile() !== null, logout: vi.fn() },
+          useValue: { profile, isLoggedIn: () => profile() !== null, logout, clearSession },
         },
       ],
     }).compileComponents();
@@ -154,6 +159,38 @@ describe('HeaderComponent', () => {
 
       expect(overlay.textContent).toContain('Minha conta');
       expect(overlay.textContent).toContain('Pedidos');
+    });
+
+    it('goes home with a farewell toast after logging out from the menu', async () => {
+      profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
+      await render(false);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+
+      const menu = openUserMenu();
+      Array.from(menu.querySelectorAll<HTMLElement>('button'))
+        .find((button) => button.textContent?.includes('Sair'))!
+        .click();
+      await fixture.whenStable();
+
+      expect(logout).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith('/');
+      expect(show).toHaveBeenCalledWith('Até breve.');
+    });
+
+    it('clears the session and still goes home when the logout request fails', async () => {
+      profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
+      logout.mockRejectedValue(new Error('offline'));
+      await render(true);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      menuButton()!.click();
+      await fixture.whenStable();
+      element.querySelector<HTMLButtonElement>('.header__overlay-logout')!.click();
+      await fixture.whenStable();
+
+      expect(clearSession).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith('/');
     });
   });
 });
