@@ -50,7 +50,7 @@ describe('AuthService', () => {
 
     expect(tokenRequest.request.method).toBe('POST');
     expect(tokenRequest.request.body.toString()).toBe(
-      'grant_type=password&username=ana@email.com&password=senha12345',
+      'grant_type=password&username=ana%40email.com&password=senha12345',
     );
     expect(tokenRequest.request.withCredentials).toBe(true);
     expect(tokenRequest.request.headers.get('Authorization')).toBe(
@@ -67,6 +67,20 @@ describe('AuthService', () => {
     expect(service.authorities()).toEqual(['ROLE_A']);
     expect(service.hasPermission('ROLE_B', 'ROLE_A')).toBe(true);
     expect(service.hasPermission('ROLE_B')).toBe(false);
+  });
+
+  it('percent-encodes reserved characters of the password in the form body', async () => {
+    const loginPromise = service.login('ana@email.com', 'a+b&c=d');
+
+    const tokenRequest = httpMock.expectOne(apiUrl('/oauth/token'));
+
+    expect(tokenRequest.request.body.toString()).toContain('password=a%2Bb%26c%3Dd');
+
+    tokenRequest.flush({ access_token: fakeJwt([]), token_type: 'bearer' });
+    await settle();
+
+    httpMock.expectOne(apiUrl('/me')).flush(PROFILE);
+    await loginPromise;
   });
 
   it('shares a single request between concurrent refresh calls', async () => {

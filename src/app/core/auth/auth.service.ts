@@ -1,9 +1,30 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParameterCodec, HttpParams } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { apiUrl } from '../api/api-url';
 import { Profile, TokenResponse } from './auth.models';
+
+// o codec padrão do Angular deixa passar caracteres como "+", que o servidor leria como espaço
+class FormParameterCodec implements HttpParameterCodec {
+  encodeKey(key: string): string {
+    return encodeURIComponent(key);
+  }
+
+  encodeValue(value: string): string {
+    return encodeURIComponent(value);
+  }
+
+  decodeKey(key: string): string {
+    return decodeURIComponent(key);
+  }
+
+  decodeValue(value: string): string {
+    return decodeURIComponent(value);
+  }
+}
+
+const FORM_CODEC = new FormParameterCodec();
 
 /** Sessão em memória: access token, perfil e permissões da pessoa autenticada. */
 @Injectable({ providedIn: 'root' })
@@ -22,7 +43,7 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<Profile> {
-    const body = new HttpParams()
+    const body = new HttpParams({ encoder: FORM_CODEC })
       .set('grant_type', 'password')
       .set('username', email)
       .set('password', password);
@@ -38,7 +59,7 @@ export class AuthService {
       return this.refreshInFlight;
     }
 
-    const body = new HttpParams().set('grant_type', 'refresh_token');
+    const body = new HttpParams({ encoder: FORM_CODEC }).set('grant_type', 'refresh_token');
 
     this.refreshInFlight = this.requestToken(body)
       .then(() => true)
