@@ -21,6 +21,24 @@ export const routes: Routes = [
     loadChildren: () => import('./auth/auth.routes').then((module) => module.AUTH_ROUTES),
   },
   {
+    path: 'cadastro',
+    title: 'Criar conta',
+    loadComponent: () => import('./auth/register.page').then((module) => module.RegisterPage),
+  },
+  {
+    path: 'esqueci-a-senha',
+    title: 'Recuperar senha',
+    loadComponent: () =>
+      import('./auth/forgot-password.page').then((module) => module.ForgotPasswordPage),
+  },
+  {
+    // caminho fixo: o e-mail da api aponta para <FRONTEND_URL>/reset-password?token=
+    path: 'reset-password',
+    title: 'Nova senha',
+    loadComponent: () =>
+      import('./auth/reset-password.page').then((module) => module.ResetPasswordPage),
+  },
+  {
     path: 'nao-autorizado',
     title: 'Área reservada',
     loadComponent: () =>

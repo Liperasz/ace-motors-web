@@ -82,3 +82,18 @@
 .confirm-backdrop {
   background: rgba(0, 0, 0, 0.7);
 }
+
+.quiet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-error {
+  margin: 0;
+  color: #e08a82;
+}
+
+.form-notice {
+  margin: 0;
+}
