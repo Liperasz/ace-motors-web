@@ -1,0 +1,26 @@
+// páginas de desvio: o palco vazio, só com a marca sob a luz
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-l);
+  padding: var(--space-l) var(--gutter) var(--space-xl);
+  text-align: center;
+}
+
+.lost__title {
+  max-width: 24ch;
+  font-size: var(--step-5);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lost__text {
+  margin: calc(-1 * var(--space-s)) 0 0;
+  color: var(--paper-muted);
+}
+
+.lost__actions {
+  justify-content: center;
+  gap: var(--space-l);
+}

@@ -13,7 +13,7 @@ import { ToastService } from '../toast/toast.service';
       <div class="notice" role="status">
         <p class="notice__text">Sua conta está desativada. Reative para continuar comprando.</p>
         <button
-          class="button button--ghost"
+          class="button button--ghost notice__button"
           type="button"
           [disabled]="busy()"
           (click)="reactivate()"
@@ -24,18 +24,35 @@ import { ToastService } from '../toast/toast.service';
     }
   `,
   styles: `
+    // faixa azul logo abaixo do cabeçalho, com um feixe fraco no centro
     .notice {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
-      padding: 0.75rem clamp(1rem, 4vw, 3rem);
-      background: var(--deep);
+      gap: var(--space-xs) var(--space-l);
+      padding: var(--space-xs) var(--gutter);
+      border-bottom: 1px solid var(--hairline);
+      background: radial-gradient(40% 140% at 50% 0%, var(--beam), transparent 70%), var(--deep);
+      animation: notice-in var(--dur-3) var(--ease-out) both;
+    }
+
+    @keyframes notice-in {
+      from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+      }
     }
 
     .notice__text {
       margin: 0;
+      text-align: center;
+    }
+
+    .notice__button {
+      min-height: 2.5rem;
+      padding: 0 1.5rem;
+      font-size: var(--step--1);
     }
   `,
 })

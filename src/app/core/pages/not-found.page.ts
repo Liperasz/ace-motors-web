@@ -6,35 +6,19 @@ import { StageComponent } from '../../shared/stage/stage.component';
   selector: 'am-not-found-page',
   imports: [RouterLink, StageComponent],
   template: `
-    <am-stage [src]="null" size="hero">
-      <div stageTitle class="not-found">
-        <h1>Este veículo saiu da nossa coleção, ou nunca esteve nela.</h1>
-        <a class="not-found__link" routerLink="/colecao">Ver a coleção</a>
+    <am-stage [src]="null" size="hero" [lightUp]="true">
+      <div stageTitle class="lost">
+        <h1 class="lost__title">
+          <span class="mask-line"><span>Este veículo saiu da nossa coleção,</span></span>
+          <span class="mask-line"><span>ou nunca esteve nela.</span></span>
+        </h1>
+        <div class="form-actions lost__actions">
+          <a class="button" routerLink="/colecao">Ver a coleção</a>
+          <a class="link-underline" routerLink="/">Voltar ao início</a>
+        </div>
       </div>
     </am-stage>
   `,
-  styles: `
-    .not-found {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2rem;
-      padding: 2rem 1.5rem;
-      text-align: center;
-    }
-
-    h1 {
-      max-width: 22ch;
-      font-size: var(--display-md);
-    }
-
-    .not-found__link {
-      padding: 0.75rem 1.75rem;
-      border: 1px solid var(--gold-line);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-    }
-  `,
+  styleUrl: './lost.scss',
 })
 export class NotFoundPage {}

@@ -106,8 +106,20 @@ select.input {
   padding-right: 2rem;
   background-image:
     linear-gradient(var(--gold-line), var(--gold-line)),
-    linear-gradient(45deg, transparent 50%, var(--paper-muted) 50%, var(--paper-muted) 56%, transparent 56%),
-    linear-gradient(-45deg, transparent 50%, var(--paper-muted) 50%, var(--paper-muted) 56%, transparent 56%);
+    linear-gradient(
+      45deg,
+      transparent 50%,
+      var(--paper-muted) 50%,
+      var(--paper-muted) 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 50%,
+      var(--paper-muted) 50%,
+      var(--paper-muted) 56%,
+      transparent 56%
+    );
   background-position:
     left bottom,
     right 0.75rem center,
@@ -205,12 +217,7 @@ input[type='checkbox'] {
     inset: -1px auto -1px 0;
     z-index: -1;
     width: 45%;
-    background: linear-gradient(
-      100deg,
-      transparent,
-      rgb(233 208 140 / 0.45) 50%,
-      transparent
-    );
+    background: linear-gradient(100deg, transparent, rgb(233 208 140 / 0.45) 50%, transparent);
     transform: translateX(-130%) skewX(-18deg);
     pointer-events: none;
   }
@@ -235,7 +242,13 @@ input[type='checkbox'] {
     color: var(--paper);
 
     &::after {
-      background: linear-gradient(100deg, transparent, var(--beam) 40%, rgb(250 250 250 / 0.14) 50%, transparent);
+      background: linear-gradient(
+        100deg,
+        transparent,
+        var(--beam) 40%,
+        rgb(250 250 250 / 0.14) 50%,
+        transparent
+      );
     }
 
     &:hover:not(:disabled) {
@@ -289,9 +302,7 @@ input[type='checkbox'] {
 
   // variante com um feixe fraco descendo da borda de cima
   &--lit {
-    background:
-      radial-gradient(60% 80% at 50% 0%, var(--beam), transparent 70%),
-      var(--ink-raised);
+    background: radial-gradient(60% 80% at 50% 0%, var(--beam), transparent 70%), var(--ink-raised);
     border-top-color: var(--hairline-strong);
   }
 }
@@ -320,8 +331,7 @@ input[type='checkbox'] {
   &:has(input:checked) {
     border-color: var(--gold-line);
     background:
-      radial-gradient(70% 120% at 50% 0%, var(--beam), transparent 70%),
-      var(--ink-raised);
+      radial-gradient(70% 120% at 50% 0%, var(--beam), transparent 70%), var(--ink-raised);
   }
 
   &:has(input:focus-visible) {
@@ -399,4 +409,88 @@ input[type='checkbox'] {
   justify-content: space-between;
   color: var(--paper-muted);
   font-size: var(--step--1);
+}
+
+// selo de status do pedido: ponto colorido conforme a fase
+.status {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  align-items: center;
+  font-size: var(--step--1);
+  letter-spacing: 0.03em;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--gold-line);
+    box-shadow: 0 0 0.6rem rgb(207 174 94 / 0.55);
+  }
+
+  &[data-status='DELIVERED']::before,
+  &[data-status='RETURNED']::before {
+    background: var(--paper-muted);
+    box-shadow: none;
+  }
+
+  &[data-status='CANCELLED']::before {
+    background: transparent;
+    border: 1px solid var(--danger-text);
+    box-shadow: none;
+  }
+}
+
+// grade de cartões salvos (endereços, telefones, formas de pagamento)
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-m);
+
+  > .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-m);
+    transition: border-color var(--dur-2) var(--ease-out);
+
+    &:hover {
+      border-color: var(--hairline-strong);
+    }
+
+    // o cartão em edição ocupa a linha inteira
+    &:has(form) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+.card-actions {
+  display: flex;
+  gap: var(--space-m);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--hairline);
+  color: var(--paper-muted);
+  font-size: var(--step--1);
+}
+
+// cabeçalho das páginas da conta: título à esquerda, ação principal à direita
+.account-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
 }

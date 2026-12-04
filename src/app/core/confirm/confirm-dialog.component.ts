@@ -26,7 +26,7 @@ export interface ConfirmOptions {
       </button>
       <button
         class="button"
-        [class.confirm__danger]="options.danger"
+        [class.button--danger]="options.danger"
         type="button"
         data-confirm
         cdkFocusInitial
@@ -37,36 +37,48 @@ export interface ConfirmOptions {
     </div>
   `,
   styles: `
+    // diálogo que sobe com um feixe fraco na borda de cima
     :host {
       display: block;
-      width: min(26rem, 100vw - 3rem);
-      padding: 2rem;
-      border: 1px solid var(--gold-line);
-      background: #161616;
+      width: min(28rem, 100vw - 2rem);
+      padding: var(--space-l);
+      border: 1px solid var(--hairline);
+      border-top-color: var(--gold-line);
+      background:
+        radial-gradient(70% 60% at 50% 0%, var(--beam), transparent 70%), var(--ink-raised);
       color: var(--paper);
+      box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.5);
+      animation: confirm-rise var(--dur-3) var(--ease-out) both;
+    }
+
+    @keyframes confirm-rise {
+      from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+      }
     }
 
     .confirm__title {
-      margin: 0 0 1rem;
-      font-family: var(--font-display);
-      font-size: var(--step-2);
-      font-weight: 400;
+      margin: 0 0 var(--space-s);
+      font-size: var(--step-3);
     }
 
     .confirm__message {
-      margin: 0 0 2rem;
-      opacity: 0.8;
+      margin: 0 0 var(--space-l);
+      color: var(--paper-muted);
     }
 
     .confirm__actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 1rem;
+      gap: var(--space-s);
     }
 
-    .confirm__danger {
-      background: var(--danger);
-      color: var(--paper);
+    @media (max-width: 479px) {
+      .confirm__actions .button {
+        flex: 1 1 100%;
+      }
     }
   `,
 })
