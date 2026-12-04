@@ -1,0 +1,84 @@
+// telas calmas: coluna centralizada para login, conta, checkout
+.quiet-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: calc(var(--header-height) + 4rem) 1.5rem 5rem;
+
+  &--wide {
+    max-width: 64rem;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+  }
+}
+
+.input {
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-line) 50%, transparent);
+  background: transparent;
+  color: #fafafa;
+  font: inherit;
+
+  &:focus-visible {
+    border-bottom-color: var(--gold-line);
+    outline: none;
+  }
+}
+
+.button {
+  padding: 0.875rem 1.75rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  &--ghost {
+    border: 1px solid var(--gold-line);
+    background: transparent;
+    color: var(--paper);
+  }
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.panel {
+  padding: 1.5rem;
+  border: 1px solid rgba(207, 174, 94, 0.25);
+  background: #161616;
+}
+
+.muted {
+  opacity: 0.6;
+}
+
+.confirm-backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
