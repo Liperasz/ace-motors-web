@@ -1,0 +1,76 @@
+<div
+  #viewport
+  class="corridor"
+  tabindex="0"
+  role="region"
+  aria-roledescription="carrossel"
+  aria-label="Coleção Ace Motors"
+  (keydown)="onKeydown($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="onPointerUp($event)"
+  (wheel)="onWheel($event)"
+  (scroll)="onScroll()"
+>
+  <div #track class="corridor__track" [style.width.%]="trackWidth()">
+    @for (item of items(); track item.id; let position = $index) {
+      <div
+        class="slot"
+        [class.slot--current]="position === index()"
+        [style.width.%]="slotWidth()"
+        (click)="go(position)"
+      >
+        <am-stage
+          [src]="cover(item)"
+          [alt]="item.name"
+          size="hero"
+          [lightUp]="position === introIndex()"
+        />
+      </div>
+    }
+  </div>
+
+  <button
+    class="corridor__arrow corridor__arrow--previous"
+    type="button"
+    aria-label="Veículo anterior"
+    [disabled]="index() === 0"
+    (click)="step(-1)"
+  >
+    &#8249;
+  </button>
+
+  <button
+    class="corridor__arrow corridor__arrow--next"
+    type="button"
+    aria-label="Próximo veículo"
+    [disabled]="index() === items().length - 1"
+    (click)="step(1)"
+  >
+    &#8250;
+  </button>
+</div>
+
+@if (current(); as product) {
+  <div class="hero" aria-live="polite">
+    <h1 class="hero__name">{{ shortName(product) }}</h1>
+    <div class="hero__rule"></div>
+
+    @if (product.description) {
+      <p class="hero__tagline">{{ product.description }}</p>
+    }
+
+    <p class="hero__price">
+      <span class="hero__from">A partir de</span>
+      <span class="gold-text">{{ product.price | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+      @if (product.status === 'OUT_OF_STOCK') {
+        <span class="hero__sold-out">Esgotado</span>
+      }
+    </p>
+
+    <a class="hero__cta" [routerLink]="['/colecao', product.id]">
+      Conhecer o {{ shortName(product) }}
+    </a>
+
+    <p class="corridor__counter">{{ index() + 1 }} / {{ items().length }}</p>
+  </div>
+}
