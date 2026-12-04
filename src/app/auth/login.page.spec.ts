@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -28,7 +28,11 @@ describe('LoginPage', () => {
     element = harness.routeNativeElement as HTMLElement;
   });
 
-  async function submit(email = 'ana@email.com', password = 'senha12345'): Promise<void> {
+  async function submit(
+    email = 'ana@email.com',
+    password = 'senha12345',
+    settle = () => harness.fixture.whenStable(),
+  ): Promise<void> {
     const [emailInput, passwordInput] = Array.from(element.querySelectorAll('input'));
 
     emailInput.value = email;
@@ -37,7 +41,7 @@ describe('LoginPage', () => {
     passwordInput.dispatchEvent(new Event('input'));
 
     element.querySelector('form')!.dispatchEvent(new Event('submit'));
-    await harness.fixture.whenStable();
+    await settle();
     harness.detectChanges();
   }
 
@@ -60,14 +64,48 @@ describe('LoginPage', () => {
     expect(element.textContent).toContain('E-mail ou senha incorretos.');
   });
 
-  it('shows the server message when rate limited', async () => {
+  it('shows the api message of a list body on 400', async () => {
     login.mockRejectedValue(
-      new HttpErrorResponse({ status: 429, error: [{ userMessage: 'Muitas tentativas.' }] }),
+      new HttpErrorResponse({
+        status: 400,
+        error: [{ userMessage: 'Conta bloqueada. Entre em contato com o atendimento' }],
+      }),
     );
 
     await submit();
 
-    expect(element.textContent).toContain('Muitas tentativas.');
+    expect(element.textContent).toContain('Conta bloqueada. Entre em contato com o atendimento');
+  });
+
+  it('locks the form with a countdown on 429 and unlocks when it ends', async () => {
+    vi.useFakeTimers();
+
+    try {
+      login.mockRejectedValue(
+        new HttpErrorResponse({ status: 429, headers: new HttpHeaders({ 'Retry-After': '60' }) }),
+      );
+
+      // com timers falsos o whenStable não resolve; basta esvaziar as microtarefas
+      await submit('ana@email.com', 'senha12345', () => vi.advanceTimersByTimeAsync(0));
+
+      const button = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+      expect(element.textContent).toContain('Muitas tentativas. Tente de novo em 1:00.');
+      expect(button.disabled).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(1000);
+      harness.detectChanges();
+
+      expect(element.textContent).toContain('Tente de novo em 0:59.');
+
+      await vi.advanceTimersByTimeAsync(59_000);
+      harness.detectChanges();
+
+      expect(element.textContent).not.toContain('Muitas tentativas');
+      expect(button.disabled).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does not submit an invalid form', async () => {
