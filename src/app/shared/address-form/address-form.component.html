@@ -1,0 +1,101 @@
+<form class="quiet-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="address-street">Rua</label>
+    <input
+      id="address-street"
+      class="input"
+      type="text"
+      formControlName="street"
+      maxlength="150"
+      autocomplete="address-line1"
+    />
+    <am-field-error [control]="form.controls.street" error="required" text="Informe a rua." />
+  </div>
+
+  <div class="field">
+    <label for="address-number">Número</label>
+    <input id="address-number" class="input" type="text" formControlName="number" maxlength="10" />
+    <am-field-error [control]="form.controls.number" error="required" text="Informe o número." />
+  </div>
+
+  <div class="field">
+    <label for="address-complement">Complemento (opcional)</label>
+    <input
+      id="address-complement"
+      class="input"
+      type="text"
+      formControlName="complement"
+      maxlength="100"
+      autocomplete="address-line2"
+    />
+  </div>
+
+  <div class="field">
+    <label for="address-neighborhood">Bairro</label>
+    <input
+      id="address-neighborhood"
+      class="input"
+      type="text"
+      formControlName="neighborhood"
+      maxlength="100"
+    />
+    <am-field-error
+      [control]="form.controls.neighborhood"
+      error="required"
+      text="Informe o bairro."
+    />
+  </div>
+
+  <div class="field">
+    <label for="address-city">Cidade</label>
+    <input
+      id="address-city"
+      class="input"
+      type="text"
+      formControlName="city"
+      maxlength="100"
+      autocomplete="address-level2"
+    />
+    <am-field-error [control]="form.controls.city" error="required" text="Informe a cidade." />
+  </div>
+
+  <div class="field">
+    <label for="address-state">Estado</label>
+    <select id="address-state" class="input" formControlName="state" autocomplete="address-level1">
+      <option value="">Selecione</option>
+      @for (state of states; track state) {
+        <option [value]="state">{{ state }}</option>
+      }
+    </select>
+    <am-field-error [control]="form.controls.state" error="required" text="Escolha o estado." />
+  </div>
+
+  <div class="field">
+    <label for="address-zipCode">CEP</label>
+    <input
+      id="address-zipCode"
+      class="input"
+      type="text"
+      inputmode="numeric"
+      formControlName="zipCode"
+      maxlength="9"
+      autocomplete="postal-code"
+    />
+    <am-field-error [control]="form.controls.zipCode" error="required" text="Informe o CEP." />
+    <am-field-error
+      [control]="form.controls.zipCode"
+      error="zipCode"
+      text="O CEP deve ter 8 números, como 80000-000."
+    />
+  </div>
+
+  @for (message of messages(); track message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <div class="address-form__actions">
+    <button class="button" type="submit" [disabled]="submitting()">Salvar endereço</button>
+
+    <button class="button button--ghost" type="button" (click)="cancelled.emit()">Cancelar</button>
+  </div>
+</form>
