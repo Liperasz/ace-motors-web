@@ -28,6 +28,14 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },
+    // os fluxos de quem compra também na tela de celular (menu recolhido, uma coluna);
+    // o painel administrativo é usado no computador e fica só no desktop
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /(visitor|client|account|after-sales)\.spec\.ts/,
+      dependencies: ['setup'],
+    },
   ],
   // sobe o site sozinho se ele ainda não estiver no ar; a api precisa estar rodando antes
   webServer: {

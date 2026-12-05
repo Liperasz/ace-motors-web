@@ -1,7 +1,8 @@
 import { expect, test as setup } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { AUTH, E2E_PASSWORD, uniqueTag } from './support/env';
 import { confirmationCode } from './support/mailpit';
+import { expectSignedInAs } from './support/session';
 
 // cada rodada cria um cliente novo pelo cadastro do site: cobre o cadastro com confirmação
 // e deixa os outros testes com uma conta limpa (sem carrinho, endereço ou pedido de rodadas antigas);
@@ -10,6 +11,9 @@ setup(
   'client signs up, confirms the e-mail with the code and signs in',
   async ({ page, request }) => {
     const email = `${uniqueTag().toLowerCase()}@teste.com`;
+
+    // uma rodada anterior que falhou no meio pode ter deixado o arquivo da conta antiga
+    rmSync(AUTH.clientAccount, { force: true });
 
     await page.goto('/cadastro');
     await page.getByLabel('Nome').fill('Cliente E2E');

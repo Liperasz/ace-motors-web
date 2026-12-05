@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { deactivateClient } from './support/accounts';
 import { apiAs } from './support/api';
 import { E2E_PASSWORD, uniqueTag } from './support/env';
 import { confirmationCode, passwordResetLink } from './support/mailpit';
-import { clientAccount } from './support/session';
+import { clientAccount, expectSignedInAs } from './support/session';
 
 test.describe('visitor', () => {
   test('browses the showcase, searches the collection and opens a vehicle', async ({ page }) => {
@@ -77,18 +78,18 @@ test.describe('account recovery', () => {
 
   test.afterAll(async () => {
     // a senha é a nova se a recuperação chegou ao fim, ou a do cadastro se parou antes
-    const account =
-      (await apiAs(email, newPassword).catch(() => null)) ??
-      (await apiAs(email, E2E_PASSWORD).catch(() => null));
+    const probe = await apiAs(email, newPassword).catch(() => null);
+    const password = probe ? newPassword : E2E_PASSWORD;
 
-    await account?.delete('/me');
-    await account?.dispose();
+    await probe?.dispose();
+
+    await deactivateClient({ email, password });
   });
 
   test('signing in before confirming the e-mail leads to the code screen', async ({
     page,
     request,
-  }) => {
+  }, testInfo) => {
     await page.goto('/cadastro');
     await page.getByLabel('Nome').fill('Recuperação E2E');
     await page.getByLabel('E-mail').fill(email);
@@ -105,10 +106,13 @@ test.describe('account recovery', () => {
 
     await expect(page).toHaveURL(/\/verificar-email/);
 
-    // um código errado é recusado (conta para o limite de 10 por hora da api: um por rodada)
-    await page.getByLabel('Código de verificação').fill('000000');
-    await page.getByRole('button', { name: /confirmar/i }).click();
-    await expect(page.getByRole('alert')).toBeVisible();
+    // um código errado é recusado; a api aceita só 10 por hora a partir da mesma máquina,
+    // então só o desktop testa (um por rodada)
+    if (testInfo.project.name === 'chromium') {
+      await page.getByLabel('Código de verificação').fill('000000');
+      await page.getByRole('button', { name: /confirmar/i }).click();
+      await expect(page.getByRole('alert')).toBeVisible();
+    }
 
     await page.getByLabel('Código de verificação').fill(await confirmationCode(request, email));
     await page.getByRole('button', { name: /confirmar/i }).click();
@@ -134,6 +138,6 @@ test.describe('account recovery', () => {
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha').fill(newPassword);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Recuperação', exact: true })).toBeVisible();
+    await expectSignedInAs(page, 'Recuperação');
   });
 });
