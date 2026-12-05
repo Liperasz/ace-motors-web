@@ -185,10 +185,13 @@ export class DashboardPage implements OnInit {
         this.downloading.set(false);
       },
       error: (error: HttpErrorResponse) => {
-        void this.reportService.readBlobError(error).then(([message]) => {
-          this.toastService.show(message, 'error');
-          this.downloading.set(false);
-        });
+        this.reportService
+          .readBlobError(error)
+          .then(([message]) => this.toastService.show(message, 'error'))
+          // sem conseguir ler o corpo, cai no aviso genérico do status
+          .catch(() => this.errorHandler.handle(error))
+          // o botão volta a funcionar mesmo se a leitura do erro falhar
+          .finally(() => this.downloading.set(false));
       },
     });
   }

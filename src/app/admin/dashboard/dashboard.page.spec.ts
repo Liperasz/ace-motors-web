@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { apiUrl } from '../../core/api/api-url';
 import { ToastService } from '../../core/toast/toast.service';
 import { DashboardPage } from './dashboard.page';
+import { ReportService } from './report.service';
 
 const DAYS = [
   { day: '2026-12-01', orders: 2, total: 300 },
@@ -74,28 +75,30 @@ describe('DashboardPage', () => {
   });
 
   it('defaults to the first day of the month until today', async () => {
-    const now = new Date();
-    const pad = (value: number) => String(value).padStart(2, '0');
-    const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    // só o Date é simulado; o resto do relógio segue real para o waitFor
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 5, 12));
 
-    await load('/admin/painel');
+    try {
+      await load('/admin/painel');
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect((element().querySelector('#dashboard-from') as HTMLInputElement).value).toBe(
-      `${month}-01`,
+      '2026-12-01',
     );
-    expect((element().querySelector('#dashboard-to') as HTMLInputElement).value).toBe(
-      `${month}-${pad(now.getDate())}`,
-    );
+    expect((element().querySelector('#dashboard-to') as HTMLInputElement).value).toBe('2026-12-05');
   });
 
   it('sums revenue, orders and average ticket', async () => {
     await load();
 
-    const text = element().querySelector('.dashboard__totals')?.textContent ?? '';
+    const values = Array.from(element().querySelectorAll('.dashboard__total dd')).map((value) =>
+      value.textContent?.trim(),
+    );
 
-    expect(text).toContain('R$1,200');
-    expect(text).toContain('5');
-    expect(text).toContain('R$240');
+    expect(values).toEqual(['R$1,200', '5', 'R$240']);
   });
 
   it('shows the product table sorted by total, highest first', async () => {
@@ -145,6 +148,24 @@ describe('DashboardPage', () => {
   });
 
   describe('pdf download', () => {
+    it('re-enables the button even when reading the error fails', async () => {
+      await load();
+      const service = TestBed.inject(ReportService);
+
+      vi.spyOn(service, 'readBlobError').mockRejectedValue(new Error('boom'));
+      const button = () => element().querySelector('.dashboard__pdf') as HTMLButtonElement;
+
+      button().click();
+      httpMock
+        .expectOne((r) => r.url === apiUrl('/reports/sales/pdf'))
+        .flush(new Blob(['x']), { status: 500, statusText: 'Server Error' });
+
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(button().disabled).toBe(false);
+      });
+    });
+
     let clicked: HTMLAnchorElement | null;
 
     beforeEach(() => {
