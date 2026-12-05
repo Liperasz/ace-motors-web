@@ -114,6 +114,18 @@
         } @empty {
           <p class="order__empty">Nenhum pagamento registrado.</p>
         }
+
+        @if (paymentsHasMore()) {
+          <button
+            class="button button--ghost order__more"
+            type="button"
+            data-action="more-payments"
+            [disabled]="paymentsLoading()"
+            (click)="loadMorePayments()"
+          >
+            Carregar mais
+          </button>
+        }
       </section>
     }
 
@@ -137,6 +149,18 @@
             </li>
           }
         </ol>
+
+        @if (historyHasMore()) {
+          <button
+            class="button button--ghost order__more"
+            type="button"
+            data-action="more-history"
+            [disabled]="historyLoading()"
+            (click)="loadMoreHistory()"
+          >
+            Carregar mais
+          </button>
+        }
       } @else {
         <p class="order__empty">Nenhuma mudança registrada.</p>
       }
