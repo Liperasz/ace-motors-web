@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ApiError } from '../core/api/api.models';
 import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
@@ -11,6 +12,8 @@ import { FieldErrorComponent } from '../shared/field-error/field-error.component
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha incorretos.';
 
 const DEFAULT_LOCKOUT_SECONDS = 60;
+
+const EMAIL_NOT_CONFIRMED_CODE = 'auth.email-not-confirmed';
 
 @Component({
   selector: 'am-login-page',
@@ -86,9 +89,22 @@ export class LoginPage {
     }
   }
 
-  // o 403 do token só vem quando a senha confere e o e-mail ainda não foi confirmado
+  // o 403 do token vem quando a senha confere e o e-mail ainda não foi confirmado; se a api mandar
+  // o código do erro, ele decide, para que outro 403 (conta bloqueada, por exemplo) mostre a mensagem
   private isUnverified(error: unknown): boolean {
-    return error instanceof HttpErrorResponse && error.status === 403;
+    if (!(error instanceof HttpErrorResponse) || error.status !== 403) {
+      return false;
+    }
+
+    const body: unknown = error.error;
+    const codes = Array.isArray(body)
+      ? (body as Partial<ApiError>[])
+          .map((apiError) => apiError?.code)
+          .filter((code): code is string => typeof code === 'string')
+      : [];
+
+    // enquanto a api não manda o código, todo 403 do token é a conta não confirmada
+    return codes.length === 0 || codes.includes(EMAIL_NOT_CONFIRMED_CODE);
   }
 
   private messageFor(error: unknown): string {

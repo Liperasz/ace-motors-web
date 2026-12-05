@@ -67,6 +67,14 @@ describe('VerifyEmailPage', () => {
     );
   });
 
+  it('keeps only the digits of a pasted code', () => {
+    typeCode('123 - 456');
+
+    const verify = http.expectOne((request) => request.url.endsWith('/auth/email-confirmation'));
+
+    expect(verify.request.body).toEqual({ email: 'ana@email.com', code: '123456' });
+  });
+
   it('does not submit a code that is not 6 digits', () => {
     typeCode('12a');
     harness.detectChanges();

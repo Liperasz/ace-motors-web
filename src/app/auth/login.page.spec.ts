@@ -126,6 +126,35 @@ describe('LoginPage', () => {
     );
   });
 
+  it('sends to the code screen when the api tags the 403 as an unconfirmed email', async () => {
+    login.mockRejectedValue(
+      new HttpErrorResponse({
+        status: 403,
+        error: [{ code: 'auth.email-not-confirmed', userMessage: 'Confirme o seu e-mail.' }],
+      }),
+    );
+
+    await submit();
+
+    expect(TestBed.inject(Router).url).toBe(
+      '/verificar-email?email=ana@email.com&redirect=%2Fcolecao',
+    );
+  });
+
+  it('shows the api message of a 403 tagged with another code', async () => {
+    login.mockRejectedValue(
+      new HttpErrorResponse({
+        status: 403,
+        error: [{ code: 'auth.account-suspended', userMessage: 'Conta suspensa.' }],
+      }),
+    );
+
+    await submit();
+
+    expect(element.textContent).toContain('Conta suspensa.');
+    expect(TestBed.inject(Router).url).toBe('/entrar?redirect=%2Fcolecao');
+  });
+
   it('does not submit an invalid form', async () => {
     await submit('', '');
 
