@@ -66,6 +66,9 @@ export class HeaderComponent {
     { initialValue: false },
   );
 
+  protected readonly isAdmin = computed(
+    () => this.authService.profile()?.userType === 'ADMINISTRATOR',
+  );
   protected readonly isClient = computed(() => this.authService.profile()?.userType === 'CLIENT');
   protected readonly firstName = computed(
     () => this.authService.profile()?.name.split(' ')[0] ?? '',

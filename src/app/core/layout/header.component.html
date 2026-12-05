@@ -109,6 +109,9 @@
     <div class="menu__account">
       @if (authService.isLoggedIn()) {
         <p class="menu__greeting">Olá, {{ firstName() }}</p>
+        @if (isAdmin()) {
+          <a class="menu__sublink" routerLink="/admin" (click)="closeMenu()">Painel</a>
+        }
         <a class="menu__sublink" routerLink="/conta" (click)="closeMenu()">Minha conta</a>
         @if (isClient()) {
           <a class="menu__sublink" routerLink="/pedidos" (click)="closeMenu()">Pedidos</a>
@@ -126,6 +129,9 @@
 
 <ng-template #userMenu>
   <div class="header__menu" cdkMenu>
+    @if (isAdmin()) {
+      <a class="header__menu-item" routerLink="/admin" cdkMenuItem>Painel</a>
+    }
     <a class="header__menu-item" routerLink="/conta" cdkMenuItem>Minha conta</a>
     @if (isClient()) {
       <a class="header__menu-item" routerLink="/pedidos" cdkMenuItem>Pedidos</a>

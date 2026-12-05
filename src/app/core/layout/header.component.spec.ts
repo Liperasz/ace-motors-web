@@ -161,6 +161,20 @@ describe('HeaderComponent', () => {
       expect(menu.textContent).not.toContain('Pedidos');
     });
 
+    it('offers the Painel link only to an administrator', async () => {
+      profile.set({ name: 'Admin Root', userType: 'ADMINISTRATOR' });
+      await render(false);
+
+      expect(openUserMenu().querySelector('a[href="/admin"]')?.textContent).toContain('Painel');
+    });
+
+    it('leaves the Painel link out for a client', async () => {
+      profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
+      await render(false);
+
+      expect(openUserMenu().querySelector('a[href="/admin"]')).toBeNull();
+    });
+
     it('lists the same links in the compact overlay', async () => {
       profile.set({ name: 'Ana Souza', userType: 'CLIENT' });
       await render(true);
