@@ -15,6 +15,10 @@ const categories = [
   { id: 3, name: 'Elétrico', description: null, group: 'TECHNOLOGY', displayOrder: 1 },
 ];
 
+function pageOf(content: unknown[], number = 0, totalPages = 1) {
+  return { content, page: { size: 20, number, totalElements: content.length, totalPages } };
+}
+
 describe('CategoriesPage', () => {
   const authorities = signal<string[]>([]);
   let httpMock: HttpTestingController;
@@ -46,15 +50,17 @@ describe('CategoriesPage', () => {
       .forEach((container) => (container.innerHTML = ''));
   });
 
-  async function open() {
+  async function open(totalPages = 1) {
     harness = await RouterTestingHarness.create();
     const navigation = harness.navigateByUrl('/admin/categorias');
 
     await vi.waitFor(() => {
-      const requests = httpMock.match(`${apiUrl('/categories')}?sort=group,displayOrder&size=2000`);
+      const requests = httpMock.match(
+        `${apiUrl('/categories')}?sort=group,displayOrder&page=0&size=20`,
+      );
 
       expect(requests.length).toBeGreaterThan(0);
-      requests.forEach((request) => request.flush({ content: categories }));
+      requests.forEach((request) => request.flush(pageOf(categories, 0, totalPages)));
     });
 
     await navigation;
@@ -70,10 +76,29 @@ describe('CategoriesPage', () => {
     );
   }
 
-  it('splits the categories into two tables ordered by displayOrder', async () => {
+  it('requests the next page when the paginator moves on', async () => {
+    await open(2);
+
+    const next = Array.from(element().querySelectorAll('am-paginator button')).find((button) =>
+      button.textContent?.includes('Próxima'),
+    ) as HTMLButtonElement;
+
+    next.click();
+
+    await vi.waitFor(() => {
+      const requests = httpMock.match(
+        `${apiUrl('/categories')}?sort=group,displayOrder&page=1&size=20`,
+      );
+
+      expect(requests.length).toBeGreaterThan(0);
+      requests.forEach((request) => request.flush(pageOf([], 1, 2)));
+    });
+  });
+
+  it('splits the categories into two tables in the order sent by the API', async () => {
     await open();
 
-    expect(names('types')).toEqual(['Moto', 'Scooter']);
+    expect(names('types')).toEqual(['Scooter', 'Moto']);
     expect(names('technologies')).toEqual(['Elétrico']);
   });
 
@@ -104,7 +129,7 @@ describe('CategoriesPage', () => {
     document.querySelector<HTMLButtonElement>('[data-confirm]')!.click();
 
     await vi.waitFor(() => {
-      const request = httpMock.expectOne(apiUrl('/categories/1'));
+      const request = httpMock.expectOne(apiUrl('/categories/2'));
 
       expect(request.request.method).toBe('DELETE');
       request.flush(null);
@@ -112,8 +137,8 @@ describe('CategoriesPage', () => {
 
     await vi.waitFor(() => {
       httpMock
-        .match(`${apiUrl('/categories')}?sort=group,displayOrder&size=2000`)
-        .forEach((request) => request.flush({ content: categories }));
+        .match(`${apiUrl('/categories')}?sort=group,displayOrder&page=0&size=20`)
+        .forEach((request) => request.flush(pageOf(categories)));
       expect(toast.toasts().at(-1)?.message).toBe('Categoria excluída.');
     });
   });

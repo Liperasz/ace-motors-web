@@ -42,6 +42,10 @@
       </ng-template>
     </am-data-table>
   </section>
+
+  @if (page(); as pageInfo) {
+    <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+  }
 </section>
 
 <ng-template #actions let-category>

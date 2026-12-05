@@ -36,15 +36,18 @@ describe('CategoryAdminService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists every category sorted by group and display order, unwrapping the page', async () => {
-    const result = firstValueFrom(service.list());
-
-    httpMock.expectOne(`${apiUrl('/categories')}?sort=group,displayOrder&size=2000`).flush({
+  it('lists one page sorted by group and display order by the API', async () => {
+    const result = firstValueFrom(service.list(1));
+    const body = {
       content: [category],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
-    });
+      page: { size: 20, number: 1, totalElements: 21, totalPages: 2 },
+    };
 
-    expect(await result).toEqual([category]);
+    httpMock
+      .expectOne(`${apiUrl('/categories')}?sort=group,displayOrder&page=1&size=20`)
+      .flush(body);
+
+    expect(await result).toEqual(body);
   });
 
   it('gets a category with GET /categories/{id}', async () => {
