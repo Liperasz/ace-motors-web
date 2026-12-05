@@ -1,17 +1,21 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+import type { gsap as Gsap } from 'gsap';
+import type { ScrollTrigger as ScrollTriggerPlugin } from 'gsap/ScrollTrigger';
+import type Lenis from 'lenis';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const SCROLL_LOCK_CLASS = 'scroll-locked';
 
-/** Centraliza a preferência de movimento reduzido, o scroll suave e o ScrollTrigger. */
+/**
+ * Centraliza a preferência de movimento reduzido, o scroll suave e o ScrollTrigger.
+ * GSAP, ScrollTrigger e Lenis são baixados sob demanda, fora do pacote inicial.
+ */
 @Injectable({ providedIn: 'root' })
 export class MotionService {
   private readonly reducedState = signal(false);
   private lenis: Lenis | null = null;
-  private scrollTriggerReady = false;
+  private gsapModule: Promise<typeof Gsap> | null = null;
+  private scrollTriggerModule: Promise<typeof ScrollTriggerPlugin> | null = null;
 
   /** Verdadeiro quando o usuário pediu menos movimento (atualiza ao vivo). */
   readonly reduced = this.reducedState.asReadonly();
@@ -30,14 +34,24 @@ export class MotionService {
     inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
   }
 
-  /** Registra o ScrollTrigger uma única vez e o devolve, já sincronizado com o Lenis ativo. */
-  scrollTrigger(): typeof ScrollTrigger {
-    if (!this.scrollTriggerReady) {
-      gsap.registerPlugin(ScrollTrigger);
-      this.scrollTriggerReady = true;
-    }
+  /** Baixa o GSAP uma única vez (a segunda chamada reaproveita a mesma promessa). */
+  gsap(): Promise<typeof Gsap> {
+    this.gsapModule ??= import('gsap').then((module) => module.gsap);
 
-    return ScrollTrigger;
+    return this.gsapModule;
+  }
+
+  /** Registra o ScrollTrigger uma única vez e o devolve, já sincronizado com o Lenis ativo. */
+  scrollTrigger(): Promise<typeof ScrollTriggerPlugin> {
+    this.scrollTriggerModule ??= Promise.all([this.gsap(), import('gsap/ScrollTrigger')]).then(
+      ([gsap, module]) => {
+        gsap.registerPlugin(module.ScrollTrigger);
+
+        return module.ScrollTrigger;
+      },
+    );
+
+    return this.scrollTriggerModule;
   }
 
   /** Inicia o Lenis no ticker do GSAP e devolve a função que o destrói; nada com movimento reduzido. */
@@ -46,24 +60,39 @@ export class MotionService {
       return () => undefined;
     }
 
-    const lenis = new Lenis();
-    const trigger = this.scrollTrigger();
-    const tick = (time: number) => lenis.raf(time * 1000);
-
-    // o ScrollTrigger recalcula a cada passo do Lenis, e os dois andam no mesmo relógio
-    lenis.on('scroll', trigger.update);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    this.lenis = lenis;
-
-    return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-
-      if (this.lenis === lenis) {
-        this.lenis = null;
-      }
+    let stopped = false;
+    let stop = () => {
+      stopped = true;
     };
+
+    // a página pode fechar antes dos módulos chegarem: nesse caso nada é ligado
+    Promise.all([this.gsap(), this.scrollTrigger(), import('lenis')]).then(
+      ([gsap, trigger, module]) => {
+        if (stopped) {
+          return;
+        }
+
+        const lenis = new module.default();
+        const tick = (time: number) => lenis.raf(time * 1000);
+
+        // o ScrollTrigger recalcula a cada passo do Lenis, e os dois andam no mesmo relógio
+        lenis.on('scroll', trigger.update);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        this.lenis = lenis;
+
+        stop = () => {
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+
+          if (this.lenis === lenis) {
+            this.lenis = null;
+          }
+        };
+      },
+    );
+
+    return () => stop();
   }
 
   /** Rola até o alvo, suave quando o Lenis está ativo e o movimento é permitido. */

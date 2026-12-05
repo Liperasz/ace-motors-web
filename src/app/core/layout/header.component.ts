@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { gsap } from 'gsap';
+import type { gsap } from 'gsap';
 import { map } from 'rxjs';
 import { CartService } from '../../cart/cart.service';
 import { AuthService } from '../auth/auth.service';
@@ -79,6 +79,16 @@ export class HeaderComponent {
       }
     });
 
+    // baixa o GSAP com o navegador ocioso, para a cortina já estar pronta no primeiro toque
+    afterNextRender(() => {
+      if (!this.motion.reduced()) {
+        const idle =
+          window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1500));
+
+        idle(() => void this.motion.gsap());
+      }
+    });
+
     inject(DestroyRef).onDestroy(() => {
       this.timeline?.kill();
       this.motion.lockScroll(false);
@@ -96,10 +106,10 @@ export class HeaderComponent {
 
     this.menuOpen.set(true);
     this.motion.lockScroll(true);
-    afterNextRender(() => this.playOpening(), { injector: this.injector });
+    afterNextRender(() => void this.playOpening(), { injector: this.injector });
   }
 
-  protected closeMenu(): void {
+  protected async closeMenu(): Promise<void> {
     if (!this.menuOpen()) {
       return;
     }
@@ -111,6 +121,8 @@ export class HeaderComponent {
 
       return;
     }
+
+    const gsap = await this.motion.gsap();
 
     // os links saem primeiro e a cortina sobe em seguida
     this.timeline?.kill();
@@ -144,10 +156,19 @@ export class HeaderComponent {
     this.toastService.show('Até breve.');
   }
 
-  private playOpening(): void {
+  private async playOpening(): Promise<void> {
     const panel = this.menu()?.nativeElement;
 
     if (this.motion.reduced() || !panel) {
+      return;
+    }
+
+    // o painel nasce fechado enquanto o GSAP chega (normalmente já está em cache)
+    panel.style.clipPath = 'inset(0% 0% 100% 0%)';
+
+    const gsap = await this.motion.gsap();
+
+    if (!this.menuOpen()) {
       return;
     }
 
