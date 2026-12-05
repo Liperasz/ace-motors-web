@@ -6,7 +6,7 @@ import { RevealDirective } from '../../shared/motion/reveal.directive';
 import { AuthService } from '../auth/auth.service';
 import { MotionService } from '../motion/motion.service';
 
-const CONCIERGE_EMAIL = 'concierge@acemotors.example';
+const CONCIERGE_EMAIL = 'acemotors.contato@gmail.com';
 
 /** Rodapé: concierge, atalhos e a marca no seu próprio palco. */
 @Component({

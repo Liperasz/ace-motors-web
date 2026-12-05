@@ -25,7 +25,7 @@ import { ToastService } from '../toast/toast.service';
 // abaixo do tablet em paisagem os links saem da barra e vão para o menu em tela cheia
 const COMPACT_QUERY = '(max-width: 1023px)';
 const SCROLLED_OFFSET = 24;
-const CONCIERGE_EMAIL = 'concierge@acemotors.example';
+const CONCIERGE_EMAIL = 'acemotors.contato@gmail.com';
 
 @Component({
   selector: 'am-header',

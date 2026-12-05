@@ -33,7 +33,7 @@ describe('FooterComponent', () => {
   it('offers the concierge e-mail and the sign-in links to a visitor', async () => {
     const element = await render();
 
-    expect(element.querySelector('a[href="mailto:concierge@acemotors.example"]')).toBeTruthy();
+    expect(element.querySelector('a[href="mailto:acemotors.contato@gmail.com"]')).toBeTruthy();
     expect(element.querySelector('a[href="/entrar"]')).toBeTruthy();
     expect(element.querySelector('a[href="/pedidos"]')).toBeNull();
   });
