@@ -4,30 +4,61 @@
   tabindex="0"
   role="region"
   aria-roledescription="carrossel"
-  aria-label="Coleção Ace Motors"
+  aria-label="Coleção Ace Motors. Use as setas para percorrer."
   (keydown)="onKeydown($event)"
   (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
   (wheel)="onWheel($event)"
-  (scroll)="onScroll()"
 >
-  <div #track class="corridor__track" [style.width.%]="trackWidth()">
-    @for (item of items(); track item.id; let position = $index) {
-      <div
-        class="slot"
-        [class.slot--current]="position === index()"
-        [style.width.%]="slotWidth()"
-        (click)="go(position)"
-      >
-        <am-stage
-          [src]="cover(item)"
-          [alt]="item.name"
-          size="hero"
-          [lightUp]="position === introIndex()"
-        />
-      </div>
-    }
+  <div class="corridor__penumbra" aria-hidden="true"></div>
+  <div #bays class="corridor__bays" aria-hidden="true"></div>
+  <div class="corridor__floor" aria-hidden="true"></div>
+
+  <div #beam class="corridor__beam" aria-hidden="true">
+    <div class="corridor__lamp"></div>
+    <div class="corridor__cone"></div>
   </div>
+
+  @for (item of items(); track item.id; let position = $index) {
+    <div
+      #slot
+      class="slot"
+      role="group"
+      aria-roledescription="veículo"
+      [attr.aria-label]="item.name"
+      [attr.aria-hidden]="position === index() ? null : 'true'"
+      [class.slot--current]="position === index()"
+      [style.--side]="position < introIndex() ? -1 : 1"
+      (click)="onSlotClick(position, item)"
+    >
+      <div class="slot__body">
+        <div class="slot__pool"></div>
+
+        @if (vehicleUrl(item); as url) {
+          <img
+            class="slot__image"
+            [src]="url"
+            [alt]="position === index() ? item.name : ''"
+            [style.view-transition-name]="position === index() ? 'vehicle-stage' : null"
+            [attr.loading]="position === introIndex() ? 'eager' : 'lazy'"
+            decoding="async"
+            draggable="false"
+          />
+          <img class="slot__reflection" [src]="url" alt="" loading="lazy" draggable="false" />
+        } @else {
+          <img
+            class="slot__symbol"
+            src="/brand/11-symbol-only-dark.svg"
+            alt=""
+            draggable="false"
+            [style.view-transition-name]="position === index() ? 'vehicle-stage' : null"
+          />
+        }
+      </div>
+    </div>
+  }
 
   <button
     class="corridor__arrow corridor__arrow--previous"
@@ -36,7 +67,7 @@
     [disabled]="index() === 0"
     (click)="step(-1)"
   >
-    &#8249;
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
   </button>
 
   <button
@@ -46,31 +77,55 @@
     [disabled]="index() === items().length - 1"
     (click)="step(1)"
   >
-    &#8250;
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
   </button>
 </div>
 
-@if (current(); as product) {
-  <div class="hero" aria-live="polite">
-    <h1 class="hero__name">{{ shortName(product) }}</h1>
-    <div class="gold-rule"></div>
+<div class="caption" aria-live="polite">
+  @for (product of [current()]; track product.id) {
+    <div class="caption__item" animate.leave="caption__item--leaving">
+      <h1 class="caption__name" [attr.aria-label]="shortName(product)">
+        @for (word of words(product); track $index) {
+          <span class="caption__word" aria-hidden="true">
+            @for (letter of word; track letter.order) {
+              <span class="caption__letter" [style.--order]="letter.order">{{ letter.char }}</span>
+            }
+          </span>
+        }
+      </h1>
 
-    @if (product.description) {
-      <p class="hero__tagline">{{ product.description }}</p>
-    }
+      <span class="gold-rule caption__rule" aria-hidden="true"></span>
 
-    <p class="hero__price">
-      <span class="hero__from">A partir de</span>
-      <span class="gold-text">{{ product.price | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
-      @if (product.status === 'OUT_OF_STOCK') {
-        <span class="hero__sold-out">Esgotado</span>
+      @if (product.description) {
+        <p class="caption__tagline">{{ product.description }}</p>
       }
-    </p>
 
-    <a class="hero__cta" [routerLink]="['/colecao', product.id]">
-      Conhecer o {{ shortName(product) }}
-    </a>
+      <div class="caption__deal">
+        <p class="caption__price">
+          <span class="caption__from">A partir de</span>
+          <span class="price gold-text">{{
+            product.price | currency: 'BRL' : 'symbol' : '1.0-0'
+          }}</span>
+          @if (product.status === 'OUT_OF_STOCK') {
+            <span class="caption__sold-out">Esgotado</span>
+          }
+        </p>
 
-    <p class="corridor__counter">{{ index() + 1 }} / {{ items().length }}</p>
+        <a
+          class="button button--ghost hero__cta"
+          [routerLink]="['/colecao', product.id]"
+          (click)="markMorph()"
+        >
+          Conhecer o {{ shortName(product) }}
+        </a>
+      </div>
+    </div>
+  }
+</div>
+
+<div class="corridor__meter">
+  <p class="corridor__counter price">{{ index() + 1 }} / {{ items().length }}</p>
+  <div class="corridor__track" aria-hidden="true">
+    <div #progress class="corridor__progress"></div>
   </div>
-}
+</div>

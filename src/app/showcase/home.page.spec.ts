@@ -147,6 +147,22 @@ describe('HomePage', () => {
     expect(counter()).toBe('6 / 6');
   });
 
+  it('jumps to the first and the last vehicle with Home and End', async () => {
+    await open();
+
+    const corridor = element.querySelector<HTMLElement>('[role="region"]')!;
+
+    corridor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+    await settle();
+
+    expect(counter()).toBe('1 / 6');
+
+    corridor.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+    await settle();
+
+    expect(counter()).toBe('6 / 6');
+  });
+
   it('does not go past the ends of the corridor', async () => {
     await open();
 

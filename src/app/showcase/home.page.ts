@@ -17,6 +17,7 @@ type LoadStatus = 'loading' | 'ready' | 'failed';
       @case ('ready') {
         @if (corridor().items.length > 0) {
           <am-corridor
+            class="home__corridor"
             [items]="corridor().items"
             [(index)]="index"
             [introIndex]="corridor().startIndex"
@@ -28,43 +29,77 @@ type LoadStatus = 'loading' | 'ready' | 'failed';
             (select)="index.set($event)"
           />
         } @else {
-          <p class="home__message">Nenhum veículo disponível no momento.</p>
+          <section class="home__message">
+            <p class="home__line">Nenhum veículo disponível no momento.</p>
+          </section>
         }
       }
 
       @case ('failed') {
         <section class="home__message">
-          <p>Não foi possível abrir a coleção agora.</p>
-          <button class="home__action" type="button" (click)="load()">Tentar novamente</button>
+          <p class="home__line">Não foi possível abrir a coleção agora.</p>
+          <button class="button button--ghost" type="button" (click)="load()">
+            Tentar novamente
+          </button>
         </section>
       }
 
       @default {
-        <p class="home__message" role="status">Abrindo a coleção...</p>
+        <section class="home__message" role="status">
+          <p class="home__waiting">Abrindo a coleção...</p>
+        </section>
       }
     }
   `,
   styles: `
+    // a home inteira cabe numa tela: palco, legenda e trilho, com o rodapé logo abaixo
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100svh - var(--header-height));
     }
 
+    .home__corridor {
+      flex: 1;
+    }
+
+    // estados de espera e de erro ficam sob a mesma luz do palco
     .home__message {
-      padding: 6rem 1rem;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-l);
+      padding: var(--space-2xl) var(--gutter);
       text-align: center;
-      opacity: 0.7;
+      background:
+        linear-gradient(to bottom, var(--beam), transparent 70%) 50% 0 / 22rem 100% no-repeat,
+        radial-gradient(40% 50% at 50% 0%, rgb(10 25 48 / 0.8), transparent 75%);
     }
 
-    .home__action {
-      margin-top: 1rem;
-      padding: 11px 24px;
-      border: 1px solid var(--gold-line);
-      background: none;
-      color: inherit;
-      font: inherit;
-      font-size: 13px;
+    .home__line {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+    }
+
+    .home__waiting {
+      margin: 0;
+      color: var(--paper-muted);
       letter-spacing: 0.04em;
-      cursor: pointer;
+    }
+
+    // na abertura, o trilho chega por último
+    am-corridor.corridor-host--intro + am-category-rail {
+      animation: rail-arrive 1.2s var(--ease-out) 2300ms both;
+    }
+
+    @keyframes rail-arrive {
+      from {
+        opacity: 0;
+        transform: translateY(100%);
+      }
     }
   `,
 })
