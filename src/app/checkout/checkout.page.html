@@ -7,7 +7,7 @@
     <am-page-heading text="Finalizar compra" />
 
     <div class="checkout__layout">
-      <div class="checkout__flow">
+      <div #flow class="checkout__flow">
         <am-stepper [steps]="stepLabels" [current]="step()" />
 
         @switch (step()) {

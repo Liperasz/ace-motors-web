@@ -231,8 +231,11 @@ input[type='checkbox'] {
     transform: scale(0.98);
   }
 
+  // desabilitado: o botão apaga, sem virar um bloco cinza
   &:disabled {
-    opacity: 0.45;
+    border-color: var(--hairline);
+    background: transparent;
+    color: var(--paper-faint);
     cursor: not-allowed;
   }
 
@@ -353,6 +356,7 @@ input[type='checkbox'] {
 
 .form-actions {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   gap: var(--space-s);
   align-items: center;

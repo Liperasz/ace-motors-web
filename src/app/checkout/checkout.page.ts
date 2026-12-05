@@ -1,6 +1,16 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Address } from '../account/account.models';
@@ -8,6 +18,7 @@ import { AddressService } from '../account/address.service';
 import { availableItems, availableTotal, Cart, CartItem } from '../cart/cart.models';
 import { CartService } from '../cart/cart.service';
 import { AuthService } from '../core/auth/auth.service';
+import { MotionService } from '../core/motion/motion.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ToastService } from '../core/toast/toast.service';
 import { CouponValidation, Order } from '../orders/orders.models';
@@ -52,6 +63,9 @@ export class CheckoutPage implements OnInit {
   private readonly errorHandler = inject(ErrorHandlerService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly motion = inject(MotionService);
+  private readonly injector = inject(Injector);
+  private readonly flow = viewChild<ElementRef<HTMLElement>>('flow');
 
   protected readonly stepLabels = STEP_LABELS;
   protected readonly addressStep = ADDRESS_STEP;
@@ -119,6 +133,7 @@ export class CheckoutPage implements OnInit {
   protected goTo(step: number): void {
     this.messages.set([]);
     this.step.set(step);
+    afterNextRender(() => this.bringFlowIntoView(), { injector: this.injector });
   }
 
   protected applyCoupon(): void {
@@ -181,7 +196,7 @@ export class CheckoutPage implements OnInit {
             return;
           }
 
-          this.step.set(PAYMENT_STEP);
+          this.goTo(PAYMENT_STEP);
         },
         error: (error) => {
           this.submitting.set(false);
@@ -197,6 +212,18 @@ export class CheckoutPage implements OnInit {
 
   protected onPending(): void {
     this.pixPending.set(true);
+  }
+
+  // a etapa nova começa no topo do fluxo, caso a pessoa tenha rolado para baixo
+  private bringFlowIntoView(): void {
+    const flow = this.flow()?.nativeElement;
+    const headerHeight = document.querySelector('am-header')?.getBoundingClientRect().height ?? 0;
+
+    if (!flow || flow.getBoundingClientRect().top >= headerHeight) {
+      return;
+    }
+
+    this.motion.scrollTo(flow.getBoundingClientRect().top + scrollY - headerHeight - 16);
   }
 
   private handleCheckoutError(error: unknown): void {

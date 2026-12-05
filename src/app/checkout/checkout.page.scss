@@ -108,6 +108,16 @@
   gap: var(--space-m);
 }
 
+.checkout__summary .checkout__total {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+
+  .price {
+    font-size: var(--step-2);
+  }
+}
+
 .checkout__summary-title {
   margin: 0;
   font-family: var(--font-display);

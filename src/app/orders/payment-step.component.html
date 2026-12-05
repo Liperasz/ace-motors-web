@@ -6,8 +6,7 @@
   } @else {
     <p class="payment-step__deadline">
       <span class="payment-step__pulse" aria-hidden="true"></span>
-      Seu pedido está reservado até
-      <span class="price">{{ deadline() | date: 'HH:mm' }}</span>.
+      Seu pedido está reservado até {{ deadline() | date: 'HH:mm' }}.
     </p>
 
     @if (pixPayment(); as pix) {

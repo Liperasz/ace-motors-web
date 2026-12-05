@@ -16,14 +16,14 @@
     }
   }
 
-  // ponto dourado que respira enquanto o prazo corre
+  // ponto dourado aceso enquanto o prazo corre
   &__pulse {
     flex: none;
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
     background: var(--gold-line);
-    animation: deadline-pulse 2.4s var(--ease-in-out) infinite;
+    box-shadow: 0 0 0.6rem rgb(207 174 94 / 0.55);
   }
 
   &__options {
@@ -65,13 +65,6 @@
 
   &__pay {
     align-self: flex-start;
-  }
-}
-
-@keyframes deadline-pulse {
-  50% {
-    opacity: 0.35;
-    transform: scale(0.7);
   }
 }
 
