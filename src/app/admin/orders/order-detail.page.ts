@@ -121,6 +121,7 @@ export class OrderDetailPage implements OnInit {
     if (result) {
       this.loadOrder();
       this.loadHistory();
+      this.loadPayments();
     }
   }
 

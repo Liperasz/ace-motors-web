@@ -78,6 +78,22 @@ describe('OrdersPage', () => {
     expect(requestedUrl).toContain('clientId=7');
   });
 
+  it('requests the list with the typed client id after the debounce', async () => {
+    await load();
+    vi.useFakeTimers();
+
+    const input = element().querySelector<HTMLInputElement>('input[name="clientId"]')!;
+    input.value = '7';
+    input.dispatchEvent(new Event('input'));
+
+    await vi.advanceTimersByTimeAsync(350);
+    const request = httpMock.expectOne((r) => r.url === apiUrl('/orders'));
+
+    expect(request.request.params.get('clientId')).toBe('7');
+    request.flush(pageOf([]));
+    vi.useRealTimers();
+  });
+
   it('writes the status filter to the URL and requests the list with it', async () => {
     await load();
     const router = TestBed.inject(Router);
