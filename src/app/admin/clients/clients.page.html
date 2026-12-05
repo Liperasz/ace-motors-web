@@ -1,0 +1,50 @@
+<section class="clients">
+  <header class="clients__header">
+    <h1 class="page-title clients__title">Clientes</h1>
+  </header>
+
+  <form class="clients__filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="clients-name">Nome</label>
+      <input id="clients-name" class="input" name="name" type="search" formControlName="name" />
+    </div>
+
+    <div class="field">
+      <label for="clients-email">E-mail</label>
+      <input id="clients-email" class="input" name="email" type="search" formControlName="email" />
+    </div>
+
+    <div class="field">
+      <label for="clients-status">Status</label>
+      <select id="clients-status" class="input" name="status" formControlName="status">
+        <option value="">Todos</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+  </form>
+
+  <am-data-table
+    [columns]="columns"
+    [rows]="clients()"
+    [loading]="loading()"
+    [clickable]="true"
+    emptyText="Nenhum cliente encontrado."
+    (rowClick)="open($event)"
+  >
+    <ng-template amCell="status" let-client>
+      <span class="status" [attr.data-status]="client.status">
+        {{ labelOf(client.status) }}
+      </span>
+    </ng-template>
+
+    <ng-template amCell="createdAt" let-client>
+      {{ client.createdAt | date: 'dd/MM/yyyy' }}
+    </ng-template>
+  </am-data-table>
+
+  @if (page(); as pageInfo) {
+    <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+  }
+</section>

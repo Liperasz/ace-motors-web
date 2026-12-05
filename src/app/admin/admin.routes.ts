@@ -70,6 +70,21 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./categories/category-form.page').then((module) => module.CategoryFormPage),
       },
+      {
+        path: 'clientes',
+        title: 'Clientes',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_CLIENT'] },
+        loadComponent: () => import('./clients/clients.page').then((module) => module.ClientsPage),
+      },
+      {
+        path: 'clientes/:id',
+        title: 'Cliente',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_CLIENT'] },
+        loadComponent: () =>
+          import('./clients/client-detail.page').then((module) => module.ClientDetailPage),
+      },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },
