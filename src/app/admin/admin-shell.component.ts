@@ -20,9 +20,10 @@ import { visibleAdminSections } from './admin.models';
         }
       </nav>
 
-      <main class="admin__content">
+      <!-- o <main> da página já vem do layout do site; aqui é só a coluna do conteúdo -->
+      <div class="admin__content">
         <router-outlet />
-      </main>
+      </div>
     </div>
   `,
   styleUrl: './admin-shell.component.scss',

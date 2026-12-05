@@ -45,3 +45,8 @@ Thumbs.db
 
 # Local scratch
 .superpowers/
+
+# Playwright (e2e)
+/e2e-report
+/e2e-results
+/e2e/.auth
