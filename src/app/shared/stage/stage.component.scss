@@ -1,24 +1,24 @@
 :host {
   position: relative;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
   overflow: hidden;
   isolation: isolate;
 }
 
 :host(.stage--hero) {
-  min-height: max(70vh, calc(100vh - var(--header-height, 72px)));
+  height: var(--stage-hero-height, calc(100svh - var(--header-height)));
+  min-height: 30rem;
 }
 
 :host(.stage--tile) {
-  min-height: 190px;
-  height: clamp(190px, 24vw, 300px);
+  height: var(--stage-tile-height, clamp(12rem, 9rem + 9vw, 19rem));
 }
 
 :host(.stage--thumb) {
-  width: 54px;
-  height: 54px;
+  width: 3.375rem;
+  height: 3.375rem;
 }
 
 // feixe: trapézio branco a partir do topo, que some ao chegar no chão
@@ -26,9 +26,36 @@
   position: absolute;
   inset: 0 0 8%;
   z-index: -1;
-  clip-path: polygon(44% 0, 56% 0, 76% 100%, 24% 100%);
-  background: linear-gradient(to bottom, rgba(250, 250, 250, 0.1), rgba(243, 225, 166, 0));
   pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(44% 0, 56% 0, 76% 100%, 24% 100%);
+    background: linear-gradient(to bottom, rgb(250 250 250 / 0.12), rgb(243 225 166 / 0.02));
+    opacity: var(--beam-strength, 1);
+    transform: translateX(var(--beam-shift, 0));
+    transform-origin: 50% 0;
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out);
+  }
+}
+
+// a lâmpada só aparece nos palcos grandes
+.stage__lamp {
+  position: absolute;
+  top: 0;
+  left: 44%;
+  width: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(250 250 250 / 0.85), transparent);
+  box-shadow: 0 0 1.25rem 0.2rem rgb(250 250 250 / 0.16);
+
+  :host(:not(.stage--hero)) & {
+    display: none;
+  }
 }
 
 // poça de luz quente no chão
@@ -37,11 +64,12 @@
   inset: auto 10% 2% 10%;
   z-index: -1;
   height: 12%;
-  background: radial-gradient(
-    50% 50% at 50% 50%,
-    rgba(243, 225, 166, 0.22),
-    rgba(243, 225, 166, 0)
-  );
+  background: radial-gradient(50% 50% at 50% 50%, var(--pool), transparent);
+  opacity: var(--pool-strength, 1);
+  transform: scaleX(var(--pool-spread, 1));
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-4) var(--ease-out);
   pointer-events: none;
 }
 
@@ -50,19 +78,23 @@
   align-items: flex-end;
   justify-content: center;
   width: 100%;
+  height: 100%;
   min-height: 0;
   padding: 0 4%;
+  transform: translateY(var(--vehicle-lift, 0));
+  transition: transform var(--dur-4) var(--ease-out);
 }
 
 .stage__image {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  mask-image: var(--render-mask);
 }
 
 .stage__symbol {
   align-self: center;
-  width: clamp(40px, 12%, 120px);
+  width: clamp(2.5rem, 12%, 7.5rem);
   opacity: 0.3;
 }
 
@@ -76,11 +108,39 @@
   display: none;
 }
 
-// estado inicial da cena de acender a luz (o GSAP assume depois)
-:host(.stage--pending) {
-  .stage__beam,
-  .stage__pool,
-  .stage__title {
-    opacity: 0;
+// variáveis que a página pode mexer: --beam-strength, --beam-shift, --pool-strength, --pool-spread, --vehicle-lift
+
+// acender a luz: a lâmpada estala, o feixe desce, o chão esquenta, o veículo surge e o título sobe
+:host(.stage--light-up) {
+  .stage__lamp {
+    animation: am-lamp-strike 1.1s linear 120ms both;
   }
+
+  .stage__beam::before {
+    animation: am-beam-strike var(--dur-5) var(--ease-out) 220ms both;
+  }
+
+  .stage__pool {
+    animation: am-pool-spread 1.5s var(--ease-out) 550ms both;
+  }
+
+  .stage__vehicle {
+    animation: am-vehicle-emerge 1.6s var(--ease-out) 600ms both;
+  }
+
+  .stage__title {
+    animation: title-rise var(--dur-4) var(--ease-out) 1000ms both;
+  }
+}
+
+@keyframes title-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+// chegando pela transição de página o veículo já está no lugar: só a luz acende
+:host(.stage--arrived) .stage__vehicle {
+  animation: none;
 }

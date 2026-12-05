@@ -1,14 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
-import { gsap } from 'gsap';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { imageUrl } from '../../core/api/api-url';
 import { MotionService } from '../../core/motion/motion.service';
 
@@ -24,7 +14,7 @@ export type StageSize = 'hero' | 'tile' | 'thumb';
     '[class.stage--hero]': "size() === 'hero'",
     '[class.stage--tile]': "size() === 'tile'",
     '[class.stage--thumb]': "size() === 'thumb'",
-    '[class.stage--pending]': 'pending()',
+    '[class.stage--light-up]': 'lightingUp()',
   },
 })
 export class StageComponent {
@@ -33,9 +23,10 @@ export class StageComponent {
   readonly size = input<StageSize>('tile');
   readonly lightUp = input(false);
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Nome da transição de página do veículo (o palco "viaja" da vitrine até a página do veículo). */
+  readonly morphName = input<string | null>(null);
+
   private readonly motion = inject(MotionService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly failedUrl = signal<string | null>(null);
 
   protected readonly vehicleUrl = computed(() => {
@@ -46,38 +37,10 @@ export class StageComponent {
 
   protected readonly loading = computed(() => (this.size() === 'hero' ? 'eager' : 'lazy'));
 
-  // esconde o palco desde o primeiro render, para a luz não "piscar" antes de acender
-  protected readonly pending = computed(() => this.lightUp() && !this.motion.reduced());
-
-  constructor() {
-    afterNextRender(() => this.playLightUp());
-  }
+  // a luz acende por CSS desde o primeiro render; com movimento reduzido o palco já nasce aceso
+  protected readonly lightingUp = computed(() => this.lightUp() && !this.motion.reduced());
 
   protected onImageError(): void {
     this.failedUrl.set(imageUrl(this.src()));
-  }
-
-  private playLightUp(): void {
-    if (!this.lightUp() || this.motion.reduced()) {
-      return;
-    }
-
-    const root = this.host.nativeElement;
-    const timeline = gsap.timeline();
-
-    // feixe e poça acendem juntos, depois o título sobe
-    timeline
-      .fromTo(
-        root.querySelectorAll('.stage__beam, .stage__pool'),
-        { opacity: 0 },
-        { opacity: 1, duration: 1.2, ease: 'power2.out' },
-      )
-      .fromTo(
-        root.querySelector('.stage__title'),
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
-      );
-
-    this.destroyRef.onDestroy(() => timeline.kill());
   }
 }

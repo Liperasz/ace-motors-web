@@ -91,6 +91,20 @@
   animation: none;
 }
 
+// o veículo escolhido voa da vitrine (ou do corredor) até o herói da página dele
+::view-transition-group(vehicle-stage) {
+  animation-duration: 760ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(vehicle-stage),
+::view-transition-new(vehicle-stage) {
+  height: 100%;
+  object-fit: contain;
+  animation-duration: 760ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
 @keyframes page-leave {
   to {
     opacity: 0;
@@ -102,6 +116,91 @@
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+// luz de palco compartilhada pela home, pelas páginas de veículo e pelas páginas perdidas
+@keyframes am-lamp-strike {
+  0% {
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  14% {
+    opacity: 0.15;
+  }
+
+  24% {
+    opacity: 0.9;
+  }
+
+  30% {
+    opacity: 0.35;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes am-beam-strike {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+
+  10% {
+    opacity: 0.55;
+  }
+
+  16% {
+    opacity: 0.1;
+  }
+
+  26% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes am-pool-spread {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+
+@keyframes am-vehicle-emerge {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.96);
+  }
+}
+
+// letras que sobem da máscara, filete que se desenha e texto que chega por baixo
+@keyframes am-letter-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes am-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes am-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
   }
 }
 

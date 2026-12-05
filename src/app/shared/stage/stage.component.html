@@ -1,4 +1,4 @@
-<div class="stage__beam" aria-hidden="true"></div>
+<div class="stage__beam" aria-hidden="true"><span class="stage__lamp"></span></div>
 <div class="stage__pool" aria-hidden="true"></div>
 
 <div class="stage__vehicle">
@@ -8,11 +8,21 @@
       [src]="url"
       [alt]="alt()"
       [attr.loading]="loading()"
+      [attr.fetchpriority]="size() === 'hero' ? 'high' : null"
+      [style.view-transition-name]="morphName()"
       decoding="async"
+      draggable="false"
       (error)="onImageError()"
     />
   } @else {
-    <img class="stage__symbol" src="/brand/11-symbol-only-dark.svg" alt="" decoding="async" />
+    <img
+      class="stage__symbol"
+      src="/brand/11-symbol-only-dark.svg"
+      alt=""
+      decoding="async"
+      draggable="false"
+      [style.view-transition-name]="morphName()"
+    />
   }
 </div>
 
