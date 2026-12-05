@@ -11,4 +11,6 @@ export interface Page<T> {
 export interface ApiError {
   userMessage: string;
   developerMessage?: string;
+  // chave estável do erro, para o frontend distinguir casos com o mesmo status
+  code?: string;
 }

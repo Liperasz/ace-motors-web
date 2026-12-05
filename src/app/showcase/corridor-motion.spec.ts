@@ -35,14 +35,13 @@ describe('corridor motion', () => {
     expect(dragPosition(5, 5)).toBeCloseTo(4.3);
   });
 
-  it('shrinks and dims the neighbours and lights only the centre', () => {
+  it('shrinks and dims the neighbours and keeps the centre whole', () => {
     const centre = slotLook(0, false);
     const neighbour = slotLook(1, false);
     const far = slotLook(-3, false);
 
-    expect(centre).toMatchObject({ scale: 1, opacity: 1, near: 1 });
+    expect(centre).toMatchObject({ scale: 1, opacity: 1 });
     expect(neighbour.scale).toBeCloseTo(0.56);
-    expect(neighbour.near).toBe(0);
     expect(far.opacity).toBeCloseTo(0);
   });
 });

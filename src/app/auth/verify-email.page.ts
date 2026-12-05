@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -57,6 +58,17 @@ export class VerifyEmailPage {
 
   constructor() {
     this.destroyRef.onDestroy(() => clearInterval(this.timer));
+
+    // quem cola o código do e-mail pode trazer espaço ou hífen ("123 456"); só os dígitos contam
+    this.form.controls.code.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const digits = value.replace(/\D/g, '').slice(0, 6);
+
+        if (digits !== value) {
+          this.form.controls.code.setValue(digits, { emitEvent: false });
+        }
+      });
   }
 
   protected async submit(): Promise<void> {

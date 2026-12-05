@@ -139,25 +139,23 @@ describe('ClientDetailPage', () => {
 
     await vi.waitFor(() => {
       httpMock.expectOne(apiUrl('/clients/7')).flush(client('ACTIVE'));
-      httpMock
-        .expectOne(`${apiUrl('/clients/7/addresses')}?page=0&size=20`)
-        .flush(
-          pageOf(
-            [
-              {
-                id: 1,
-                street: 'Rua A',
-                number: '1',
-                neighborhood: 'B',
-                city: 'C',
-                state: 'PE',
-                zipCode: '1',
-              },
-            ],
-            0,
-            2,
-          ),
-        );
+      httpMock.expectOne(`${apiUrl('/clients/7/addresses')}?page=0&size=20`).flush(
+        pageOf(
+          [
+            {
+              id: 1,
+              street: 'Rua A',
+              number: '1',
+              neighborhood: 'B',
+              city: 'C',
+              state: 'PE',
+              zipCode: '1',
+            },
+          ],
+          0,
+          2,
+        ),
+      );
       httpMock
         .expectOne(`${apiUrl('/clients/7/phones')}?page=0&size=20`)
         .flush(pageOf([{ id: 1, number: '111' }], 0, 2));
@@ -169,25 +167,23 @@ describe('ClientDetailPage', () => {
     harness.detectChanges();
 
     element().querySelector<HTMLButtonElement>('[data-more="addresses"]')!.click();
-    httpMock
-      .expectOne(`${apiUrl('/clients/7/addresses')}?page=1&size=20`)
-      .flush(
-        pageOf(
-          [
-            {
-              id: 2,
-              street: 'Rua Nova',
-              number: '2',
-              neighborhood: 'B',
-              city: 'C',
-              state: 'PE',
-              zipCode: '2',
-            },
-          ],
-          1,
-          2,
-        ),
-      );
+    httpMock.expectOne(`${apiUrl('/clients/7/addresses')}?page=1&size=20`).flush(
+      pageOf(
+        [
+          {
+            id: 2,
+            street: 'Rua Nova',
+            number: '2',
+            neighborhood: 'B',
+            city: 'C',
+            state: 'PE',
+            zipCode: '2',
+          },
+        ],
+        1,
+        2,
+      ),
+    );
     element().querySelector<HTMLButtonElement>('[data-more="phones"]')!.click();
     httpMock
       .expectOne(`${apiUrl('/clients/7/phones')}?page=1&size=20`)
