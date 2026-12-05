@@ -54,6 +54,16 @@ describe('AdminProductService', () => {
     await result;
   });
 
+  it('repeats categoryId when several categories are given', async () => {
+    const result = firstValueFrom(service.search({ categoryId: [5, 2] }, 0));
+
+    httpMock
+      .expectOne(`${apiUrl('/products')}?categoryId=5&categoryId=2&sort=name&page=0&size=20`)
+      .flush(emptyPage);
+
+    await result;
+  });
+
   it('gets a product with GET /products/{id}', async () => {
     const result = firstValueFrom(service.get(4));
 

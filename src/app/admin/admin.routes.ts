@@ -18,6 +18,13 @@ export const ADMIN_ROUTES: Routes = [
       import('./admin-shell.component').then((module) => module.AdminShellComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: adminHomeRedirect },
+      {
+        path: 'produtos',
+        title: 'Produtos',
+        // qualquer administrador vê a lista, então não há permissionGuard aqui
+        loadComponent: () =>
+          import('./products/products.page').then((module) => module.ProductsPage),
+      },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },

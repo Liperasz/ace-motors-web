@@ -10,7 +10,8 @@ import { adminParams } from '../shared/admin-params';
 /** Filtros da listagem de produtos no painel. */
 export interface AdminProductFilter {
   name?: string;
-  categoryId?: number;
+  /** Vários ids viram `categoryId` repetido; a API exige todas as categorias. */
+  categoryId?: number | number[];
   status?: ProductStatus;
 }
 
@@ -20,12 +21,18 @@ export class AdminProductService {
   private readonly http = inject(HttpClient);
 
   search(filter: AdminProductFilter, page: number, size = 20): Observable<Page<Product>> {
-    const params = adminParams({
-      ...filter,
-      sort: 'name',
-      page,
-      size,
-    });
+    let params = adminParams({ name: filter.name });
+
+    // a API aceita `categoryId` repetido, então cada id entra como um parâmetro
+    for (const id of [filter.categoryId ?? []].flat()) {
+      params = params.append('categoryId', id);
+    }
+
+    const rest = adminParams({ status: filter.status, sort: 'name', page, size });
+
+    for (const key of rest.keys()) {
+      params = params.set(key, rest.get(key)!);
+    }
 
     return this.http.get<Page<Product>>(apiUrl('/products'), { params });
   }
