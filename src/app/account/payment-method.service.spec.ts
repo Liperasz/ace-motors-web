@@ -28,15 +28,32 @@ describe('PaymentMethodService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists every saved payment method unwrapped from the page', async () => {
+  it('requests one page sorted by id', async () => {
+    const result = firstValueFrom(service.listPage(1, 10));
+    const body = {
+      content: [saved],
+      page: { size: 10, number: 1, totalElements: 11, totalPages: 2 },
+    };
+
+    httpMock.expectOne(`${apiUrl('/me/payment-methods')}?page=1&size=10&sort=id,asc`).flush(body);
+
+    expect(await result).toEqual(body);
+  });
+
+  it('fetches every page of saved payment methods', async () => {
+    const other = { ...saved, id: 8 };
     const result = firstValueFrom(service.list());
 
-    httpMock.expectOne(`${apiUrl('/me/payment-methods')}?size=2000`).flush({
+    httpMock.expectOne(`${apiUrl('/me/payment-methods')}?page=0&size=2000&sort=id,asc`).flush({
       content: [saved],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 2000, number: 0, totalElements: 2, totalPages: 2 },
+    });
+    httpMock.expectOne(`${apiUrl('/me/payment-methods')}?page=1&size=2000&sort=id,asc`).flush({
+      content: [other],
+      page: { size: 2000, number: 1, totalElements: 2, totalPages: 2 },
     });
 
-    expect(await result).toEqual([saved]);
+    expect(await result).toEqual([saved, other]);
   });
 
   it('creates a payment method with POST /me/payment-methods', async () => {

@@ -44,15 +44,20 @@ describe('PaymentService', () => {
     expect((await result).id).toBe(12);
   });
 
-  it('lists the payments of an order unwrapped from the page', async () => {
+  it('fetches every page of the payments of an order', async () => {
+    const older = { ...payment, id: 11 };
     const result = firstValueFrom(service.list(4));
 
-    httpMock.expectOne(`${apiUrl('/me/orders/4/payments')}?size=2000`).flush({
+    httpMock.expectOne(`${apiUrl('/me/orders/4/payments')}?page=0&size=2000`).flush({
       content: [payment],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 2000, number: 0, totalElements: 2, totalPages: 2 },
+    });
+    httpMock.expectOne(`${apiUrl('/me/orders/4/payments')}?page=1&size=2000`).flush({
+      content: [older],
+      page: { size: 2000, number: 1, totalElements: 2, totalPages: 2 },
     });
 
-    expect(await result).toEqual([payment]);
+    expect(await result).toEqual([payment, older]);
   });
 
   it('cancels a pix payment with POST /me/payments/{id}/cancel', async () => {
