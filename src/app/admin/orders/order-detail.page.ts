@@ -2,7 +2,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../../core/errors/error-handler.service';
@@ -16,8 +16,7 @@ import {
 import { StatusDialogComponent, StatusDialogData } from '../shared/status-dialog.component';
 import { OrderAdminService } from './order-admin.service';
 
-// tamanho máximo de página da API: traz a lista inteira de uma vez
-const LIST_SIZE = 2000;
+const PAGE_SIZE = 20;
 
 /** Detalhe do pedido no painel: itens, pagamentos, confirmação do PIX, status e histórico. */
 @Component({
@@ -48,6 +47,16 @@ export class OrderDetailPage implements OnInit {
   protected readonly payments = signal<Payment[]>([]);
   protected readonly history = signal<OrderStatusChangeAdmin[]>([]);
   protected readonly busy = signal(false);
+  protected readonly historyHasMore = signal(false);
+  protected readonly historyLoading = signal(false);
+  protected readonly paymentsHasMore = signal(false);
+  protected readonly paymentsLoading = signal(false);
+
+  private historyNext = 0;
+  private paymentsNext = 0;
+  // cancela a requisição anterior, para uma página atrasada não se misturar com a recarga
+  private historyRequest?: Subscription;
+  private paymentsRequest?: Subscription;
 
   protected readonly targets = computed(() => {
     const order = this.order();
@@ -142,26 +151,64 @@ export class OrderDetailPage implements OnInit {
     });
   }
 
-  private loadHistory(): void {
-    this.orderService.history(this.id, 0, LIST_SIZE).subscribe({
-      // mais recente primeiro
-      next: (page) =>
-        this.history.set(
-          [...page.content].sort((a, b) => Date.parse(b.updateTime) - Date.parse(a.updateTime)),
-        ),
-      error: (error) => this.errorHandler.handle(error),
-    });
+  protected loadMoreHistory(): void {
+    this.loadHistory(false);
   }
 
-  private loadPayments(): void {
-    // sem a permissão a API devolveria 403, então nem pedimos
-    if (!this.canSeePayments()) {
+  protected loadMorePayments(): void {
+    this.loadPayments(false);
+  }
+
+  // reset = true recarrega a primeira página (após uma ação); false acrescenta a próxima
+  private loadHistory(reset = true): void {
+    if (!reset && this.historyLoading()) {
       return;
     }
 
-    this.orderService.payments(this.id).subscribe({
-      next: (payments) => this.payments.set(payments),
-      error: (error) => this.errorHandler.handle(error),
+    this.historyRequest?.unsubscribe();
+    const page = reset ? 0 : this.historyNext;
+    this.historyLoading.set(true);
+
+    // a API já devolve o mais recente primeiro
+    this.historyRequest = this.orderService.history(this.id, page, PAGE_SIZE).subscribe({
+      next: (result) => {
+        this.history.update((current) =>
+          reset ? result.content : [...current, ...result.content],
+        );
+        this.historyHasMore.set(result.page.number + 1 < result.page.totalPages);
+        this.historyNext = page + 1;
+        this.historyLoading.set(false);
+      },
+      error: (error) => {
+        this.historyLoading.set(false);
+        this.errorHandler.handle(error);
+      },
+    });
+  }
+
+  private loadPayments(reset = true): void {
+    // sem a permissão a API devolveria 403, então nem pedimos
+    if (!this.canSeePayments() || (!reset && this.paymentsLoading())) {
+      return;
+    }
+
+    this.paymentsRequest?.unsubscribe();
+    const page = reset ? 0 : this.paymentsNext;
+    this.paymentsLoading.set(true);
+
+    this.paymentsRequest = this.orderService.payments(this.id, page, PAGE_SIZE).subscribe({
+      next: (result) => {
+        this.payments.update((current) =>
+          reset ? result.content : [...current, ...result.content],
+        );
+        this.paymentsHasMore.set(result.page.number + 1 < result.page.totalPages);
+        this.paymentsNext = page + 1;
+        this.paymentsLoading.set(false);
+      },
+      error: (error) => {
+        this.paymentsLoading.set(false);
+        this.errorHandler.handle(error);
+      },
     });
   }
 }

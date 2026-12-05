@@ -1,14 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Page } from '../../core/api/api.models';
 import { apiUrl } from '../../core/api/api-url';
 import { Order, OrderStatus, OrderSummary, Payment } from '../../orders/orders.models';
 import { OrderStatusChangeAdmin, OrderStatusRequest } from '../admin.models';
 import { adminParams } from '../shared/admin-params';
-
-// os pagamentos de um pedido são poucos; pedimos todos de uma vez, como no checkout do cliente
-const MAX_PAGE_SIZE = 2000;
 
 /** Filtros da listagem de pedidos no painel; `from` e `to` são datas `yyyy-MM-dd`. */
 export interface AdminOrderFilter {
@@ -50,12 +47,10 @@ export class OrderAdminService {
     });
   }
 
-  payments(orderId: number): Observable<Payment[]> {
-    return this.http
-      .get<Page<Payment>>(apiUrl(`/orders/${orderId}/payments`), {
-        params: { size: MAX_PAGE_SIZE },
-      })
-      .pipe(map((response) => response.content));
+  payments(orderId: number, page = 0, size = 20): Observable<Page<Payment>> {
+    const params = adminParams({ page, size });
+
+    return this.http.get<Page<Payment>>(apiUrl(`/orders/${orderId}/payments`), { params });
   }
 
   confirmPayment(paymentId: number): Observable<Payment> {
