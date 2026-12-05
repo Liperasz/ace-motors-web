@@ -6,6 +6,7 @@ import { Page } from '../core/api/api.models';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ProductFilter } from './catalog.models';
 import { CategoryService } from './category.service';
+import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { FilterBarComponent } from './filter-bar.component';
 import { ProductService } from './product.service';
 import { VitrineGridComponent, VitrineItem } from './vitrine-grid.component';
@@ -55,7 +56,7 @@ function filterFrom(params: ParamMap): ProductFilter {
 
 @Component({
   selector: 'am-catalog-page',
-  imports: [FilterBarComponent, VitrineGridComponent],
+  imports: [PageHeadingComponent, FilterBarComponent, VitrineGridComponent],
   templateUrl: './catalog.page.html',
   styleUrl: './catalog.page.scss',
 })

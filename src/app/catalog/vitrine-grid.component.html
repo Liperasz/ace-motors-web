@@ -1,11 +1,28 @@
 <ul class="grid">
-  @for (tile of tiles(); track tile.product.id) {
-    <li class="tile" [class.tile--double]="tile.double">
-      <a class="tile__link" [routerLink]="['/colecao', tile.product.id]">
-        <am-stage [src]="tile.cover" size="tile" />
+  @for (tile of tiles(); track tile.product.id; let index = $index) {
+    <li
+      class="tile"
+      amReveal="rise"
+      [revealDelay]="(index % 3) * 90"
+      [class.tile--double]="tile.double"
+      (pointermove)="onPointerMove($event)"
+    >
+      <a
+        class="tile__link"
+        [routerLink]="['/colecao', tile.product.id]"
+        (pointerdown)="choose(tile.product.id)"
+        (focus)="choose(tile.product.id)"
+        (click)="markMorph()"
+      >
+        <am-stage
+          [src]="tile.cover"
+          [alt]="tile.product.name"
+          size="tile"
+          [morphName]="chosen() === tile.product.id ? 'vehicle-stage' : null"
+        />
 
         <div class="tile__caption">
-          <div>
+          <div class="tile__heading">
             <h3 class="tile__name">{{ tile.name }}</h3>
 
             @if (tile.subtitle.length > 0) {
@@ -18,13 +35,13 @@
           </div>
 
           <p class="tile__price">
-            <span class="gold-text">{{
-              tile.product.price | currency: 'BRL' : 'symbol' : '1.0-0'
-            }}</span>
-
             @if (tile.soldOut) {
               <span class="tile__sold-out">Esgotado</span>
             }
+
+            <span class="price gold-text">{{
+              tile.product.price | currency: 'BRL' : 'symbol' : '1.0-0'
+            }}</span>
           </p>
         </div>
       </a>

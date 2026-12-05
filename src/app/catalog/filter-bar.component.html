@@ -1,6 +1,10 @@
 <div class="bar" role="search">
   <label class="bar__search">
     <span class="bar__sr-only">Buscar na coleção</span>
+    <svg class="bar__lens" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </svg>
     <input
       type="search"
       name="search"
@@ -11,114 +15,140 @@
     />
   </label>
 
-  @for (select of selects(); track select.key) {
+  <div class="bar__filters">
+    @for (select of selects(); track select.key) {
+      <button
+        class="bar__trigger"
+        type="button"
+        aria-haspopup="listbox"
+        cdkOverlayOrigin
+        #origin="cdkOverlayOrigin"
+        [class.bar__trigger--active]="select.selectedId !== undefined"
+        [attr.aria-expanded]="openPanel() === select.key"
+        (click)="toggle(select.key)"
+      >
+        <span class="bar__label">{{
+          selectedName(select.options, select.selectedId) ?? select.label
+        }}</span>
+        <svg class="bar__chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      <ng-template
+        cdkConnectedOverlay
+        cdkConnectedOverlayPush
+        [cdkConnectedOverlayOrigin]="origin"
+        [cdkConnectedOverlayOpen]="openPanel() === select.key"
+        (overlayOutsideClick)="close()"
+        (detach)="close()"
+      >
+        <div
+          class="panel"
+          role="listbox"
+          [attr.aria-label]="select.label"
+          (keydown.escape)="close()"
+        >
+          <button
+            class="panel__option"
+            type="button"
+            role="option"
+            [attr.aria-selected]="select.selectedId === undefined"
+            (click)="choose(select.key, undefined)"
+          >
+            Todos
+          </button>
+
+          @for (option of select.options; track option.id) {
+            <button
+              class="panel__option"
+              type="button"
+              role="option"
+              [attr.aria-selected]="select.selectedId === option.id"
+              (click)="choose(select.key, option.id)"
+            >
+              {{ option.name }}
+            </button>
+          }
+        </div>
+      </ng-template>
+    }
+
     <button
       class="bar__trigger"
       type="button"
-      aria-haspopup="listbox"
+      aria-haspopup="dialog"
       cdkOverlayOrigin
-      #origin="cdkOverlayOrigin"
-      [class.bar__trigger--active]="select.selectedId !== undefined"
-      [attr.aria-expanded]="openPanel() === select.key"
-      (click)="toggle(select.key)"
+      #priceOrigin="cdkOverlayOrigin"
+      [class.bar__trigger--active]="hasPrice()"
+      [attr.aria-expanded]="openPanel() === 'price'"
+      (click)="toggle('price')"
     >
-      {{ selectedName(select.options, select.selectedId) ?? select.label }}
+      <span class="bar__label">{{ priceLabel() }}</span>
+      <svg class="bar__chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
     </button>
 
     <ng-template
       cdkConnectedOverlay
       cdkConnectedOverlayPush
-      [cdkConnectedOverlayOrigin]="origin"
-      [cdkConnectedOverlayOpen]="openPanel() === select.key"
+      [cdkConnectedOverlayOrigin]="priceOrigin"
+      [cdkConnectedOverlayOpen]="openPanel() === 'price'"
       (overlayOutsideClick)="close()"
       (detach)="close()"
     >
-      <div class="panel" role="listbox" [attr.aria-label]="select.label" (keydown.escape)="close()">
-        <button
-          class="panel__option"
-          type="button"
-          role="option"
-          [attr.aria-selected]="select.selectedId === undefined"
-          (click)="choose(select.key, undefined)"
-        >
-          Todos
-        </button>
+      <form
+        class="panel panel--price"
+        role="dialog"
+        aria-label="Faixa de preço"
+        (submit)="$event.preventDefault(); applyPrice()"
+        (keydown.escape)="close()"
+      >
+        <label class="panel__field">
+          <span>Mínimo (R$)</span>
+          <input
+            class="input"
+            type="number"
+            name="min"
+            min="0"
+            inputmode="numeric"
+            [value]="minDraft()"
+            (input)="minDraft.set($any($event.target).value)"
+          />
+        </label>
 
-        @for (option of select.options; track option.id) {
-          <button
-            class="panel__option"
-            type="button"
-            role="option"
-            [attr.aria-selected]="select.selectedId === option.id"
-            (click)="choose(select.key, option.id)"
-          >
-            {{ option.name }}
-          </button>
-        }
-      </div>
+        <label class="panel__field">
+          <span>Máximo (R$)</span>
+          <input
+            class="input"
+            type="number"
+            name="max"
+            min="0"
+            inputmode="numeric"
+            [value]="maxDraft()"
+            (input)="maxDraft.set($any($event.target).value)"
+          />
+        </label>
+
+        <div class="panel__actions">
+          <button class="link-button" type="button" (click)="clearPrice()">Limpar</button>
+          <button class="button button--ghost panel__apply" type="submit">Aplicar</button>
+        </div>
+      </form>
     </ng-template>
-  }
 
-  <button
-    class="bar__trigger"
-    type="button"
-    aria-haspopup="dialog"
-    cdkOverlayOrigin
-    #priceOrigin="cdkOverlayOrigin"
-    [class.bar__trigger--active]="hasPrice()"
-    [attr.aria-expanded]="openPanel() === 'price'"
-    (click)="toggle('price')"
-  >
-    Preço
-  </button>
+    @if (hasFilters()) {
+      <button class="bar__clear link-button" type="button" (click)="clearAll()">
+        Limpar filtros
+      </button>
+    }
+  </div>
 
-  <ng-template
-    cdkConnectedOverlay
-    cdkConnectedOverlayPush
-    [cdkConnectedOverlayOrigin]="priceOrigin"
-    [cdkConnectedOverlayOpen]="openPanel() === 'price'"
-    (overlayOutsideClick)="close()"
-    (detach)="close()"
-  >
-    <form
-      class="panel panel--price"
-      role="dialog"
-      aria-label="Faixa de preço"
-      (submit)="$event.preventDefault(); applyPrice()"
-      (keydown.escape)="close()"
-    >
-      <label>
-        <span>Mínimo (R$)</span>
-        <input
-          type="number"
-          name="min"
-          min="0"
-          inputmode="numeric"
-          [value]="minDraft()"
-          (input)="minDraft.set($any($event.target).value)"
-        />
-      </label>
-
-      <label>
-        <span>Máximo (R$)</span>
-        <input
-          type="number"
-          name="max"
-          min="0"
-          inputmode="numeric"
-          [value]="maxDraft()"
-          (input)="maxDraft.set($any($event.target).value)"
-        />
-      </label>
-
-      <div class="panel__actions">
-        <button class="panel__action" type="button" (click)="clearPrice()">Limpar</button>
-        <button class="panel__action panel__action--primary" type="submit">Aplicar</button>
-      </div>
-    </form>
-  </ng-template>
-
-  @if (countLabel()) {
-    <p class="bar__count" aria-live="polite">{{ countLabel() }}</p>
+  @if (total() !== null) {
+    <p class="bar__count" aria-live="polite">
+      <span class="bar__number price">{{ total() }}</span>
+      {{ total() === 1 ? 'veículo' : 'veículos' }}
+    </p>
   }
 </div>

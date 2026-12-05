@@ -1,3 +1,10 @@
+<div class="catalog__intro">
+  <am-page-heading
+    text="A coleção"
+    lead="Cada veículo sob a sua própria luz, do patinete ao jato executivo."
+  />
+</div>
+
 <am-filter-bar
   [filter]="filter()"
   [types]="types()"
@@ -6,12 +13,14 @@
   (filterChange)="changeFilter($event)"
 />
 
-<main class="catalog">
+<div class="catalog">
   @switch (status()) {
     @case ('failed') {
       <section class="catalog__message">
         <p>Não foi possível carregar a coleção.</p>
-        <button class="catalog__action" type="button" (click)="retry()">Tentar novamente</button>
+        <button class="button button--ghost" type="button" (click)="retry()">
+          Tentar novamente
+        </button>
       </section>
     }
 
@@ -19,7 +28,7 @@
       @if (products().length === 0) {
         <section class="catalog__message">
           <p>Nenhum veículo corresponde a esta busca.</p>
-          <button class="catalog__action" type="button" (click)="clearFilters()">
+          <button class="button button--ghost" type="button" (click)="clearFilters()">
             Limpar filtros
           </button>
         </section>
@@ -32,8 +41,12 @@
 
         @if (hasMore()) {
           <div class="catalog__more">
+            <p class="catalog__shown">
+              <span class="price">{{ products().length }}</span> de
+              <span class="price">{{ total() }}</span>
+            </p>
             <button
-              class="catalog__action"
+              class="button button--ghost"
               type="button"
               [disabled]="loadingMore()"
               (click)="loadMore()"
@@ -49,4 +62,4 @@
       <p class="catalog__loading" role="status">Carregando a coleção...</p>
     }
   }
-</main>
+</div>

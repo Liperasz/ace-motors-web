@@ -1,15 +1,23 @@
+// a barra fica presa logo abaixo do cabeçalho enquanto as vitrines passam
 :host {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 20;
   display: block;
-  border-bottom: 1px solid color-mix(in srgb, var(--paper) 8%, transparent);
+  border-block: 1px solid var(--hairline);
+  background: rgb(18 18 18 / 0.82);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 .bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 0.875rem clamp(1rem, 4vw, 3rem);
-  font-size: 0.8125rem;
+  gap: var(--space-s) var(--space-l);
+  max-width: var(--showroom);
+  min-height: 4.25rem;
+  margin: 0 auto;
+  padding: var(--space-2xs) var(--gutter);
+  font-size: var(--step--1);
 }
 
 .bar__sr-only {
@@ -21,130 +29,286 @@
   white-space: nowrap;
 }
 
-// campo de busca só com o sublinhado dourado
+// busca: lupa de traço fino e um sublinhado que vira ouro no foco
 .bar__search {
-  flex: 1 1 220px;
-  max-width: 280px;
+  position: relative;
+  display: flex;
+  flex: 0 1 18rem;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-bottom: 0.375rem;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  &::before {
+    background: var(--hairline-strong);
+  }
+
+  &::after {
+    background: var(--gold-line);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  &:focus-within::after {
+    transform: none;
+  }
 
   input {
-    width: 100%;
-    padding: 0 0 0.25rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
     border: 0;
-    border-bottom: 1px solid var(--gold-line);
     border-radius: 0;
     background: none;
     color: var(--paper);
     font: inherit;
+    font-size: var(--step-0);
+    letter-spacing: 0.02em;
     appearance: none;
 
     &::placeholder {
-      color: var(--paper);
-      opacity: 0.6;
+      color: var(--paper-muted);
     }
 
     &:focus-visible {
       outline: none;
-      border-bottom-width: 2px;
+    }
+
+    &::-webkit-search-cancel-button {
+      filter: grayscale(1) brightness(1.6);
     }
   }
 }
 
+.bar__lens,
+.bar__chevron {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.bar__lens {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--paper-muted);
+}
+
+.bar__filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+}
+
+// gatilhos: texto discreto com uma seta fina; o escolhido ganha o filete dourado
 .bar__trigger {
-  padding: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
   border: 0;
   background: none;
-  color: var(--paper);
+  color: var(--paper-muted);
   font: inherit;
-  opacity: 0.75;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0.25rem;
+    left: 0;
+    height: 1px;
+    background: var(--gold-line);
+    transform: scaleX(0);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
 
   &:hover,
-  &--active,
   &[aria-expanded='true'] {
-    opacity: 1;
+    color: var(--paper);
   }
 
   &--active {
-    text-decoration: underline;
-    text-decoration-color: var(--gold-line);
-    text-underline-offset: 0.35em;
+    color: var(--paper);
+
+    &::after {
+      transform: none;
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--gold-line);
+    outline-offset: 0.25rem;
   }
 }
 
-.bar__count {
-  margin: 0 0 0 auto;
-  opacity: 0.5;
+.bar__chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform var(--dur-2) var(--ease-out);
+
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
+  }
 }
 
+.bar__clear {
+  color: var(--paper-muted);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+// contagem: número em Bodoni, como a etiqueta de uma galeria
+.bar__count {
+  flex: none;
+  margin: 0 0 0 auto;
+  color: var(--paper-muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bar__number {
+  color: var(--paper);
+  font-size: var(--step-1);
+}
+
+// painéis: caixa escura com a borda de cima em ouro, descendo meio rem ao abrir
 .panel {
   display: flex;
   flex-direction: column;
-  min-width: 180px;
+  min-width: 14rem;
   margin-top: 0.5rem;
-  background: var(--ink);
-  border: 1px solid var(--gold-line);
+  padding: var(--space-2xs) 0;
+  border: 1px solid var(--hairline);
+  border-top-color: var(--gold-line);
+  background: var(--ink-raised);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.5);
   color: var(--paper);
   font-family: var(--font-text);
+  font-size: var(--step--1);
   font-weight: 300;
+  animation: panel-drop var(--dur-2) var(--ease-out) both;
 }
 
 .panel__option {
-  padding: 0.625rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.75rem 1.25rem;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--paper-muted);
   font: inherit;
+  letter-spacing: 0.02em;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+
+  // marcador: um ponto dourado só na opção escolhida
+  &::before {
+    content: '';
+    flex: none;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border-radius: 50%;
+    background: var(--gold-line);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
 
   &:hover,
   &:focus-visible {
+    outline: none;
     background: var(--deep);
+    color: var(--paper);
   }
 
   &[aria-selected='true'] {
-    text-decoration: underline;
-    text-decoration-color: var(--gold-line);
-    text-underline-offset: 0.35em;
+    color: var(--paper);
+
+    &::before {
+      opacity: 1;
+    }
   }
 }
 
 .panel--price {
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  gap: var(--space-m);
+  min-width: 18rem;
+  padding: var(--space-m) 1.25rem;
+}
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.8125rem;
-  }
-
-  input {
-    padding: 0.25rem 0;
-    border: 0;
-    border-bottom: 1px solid var(--gold-line);
-    background: none;
-    color: var(--paper);
-    font: inherit;
-  }
+.panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--paper-muted);
 }
 
 .panel__actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
 }
 
-.panel__action {
-  padding: 0.375rem 0.875rem;
-  border: 1px solid transparent;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+.panel__apply {
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+}
 
-  &--primary {
-    border-color: var(--gold-line);
+@keyframes panel-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+// tablet e celular: busca numa linha, filtros numa faixa que rola de lado, contagem no fim
+@media (max-width: 1023px) {
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--space-xs) 0;
+  }
+
+  .bar__search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .bar__filters {
+    flex: 1 1 100%;
+    order: 3;
+    min-width: 0;
+    gap: var(--space-m);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .bar__count {
+    order: 2;
+    padding-left: var(--space-s);
   }
 }

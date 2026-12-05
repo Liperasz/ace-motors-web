@@ -6,6 +6,14 @@ import { Category, ProductFilter } from './catalog.models';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
+// preço curto para o gatilho, como "R$ 2 mi"
+const SHORT_PRICE = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
 type SelectKey = 'typeId' | 'technologyId';
 type PanelKey = SelectKey | 'price';
 
@@ -44,19 +52,33 @@ export class FilterBarComponent {
     },
   ]);
 
-  protected readonly countLabel = computed(() => {
-    const total = this.total();
-
-    if (total === null) {
-      return '';
-    }
-
-    return total === 1 ? '1 veículo' : `${total} veículos`;
-  });
-
   protected readonly hasPrice = computed(
     () => this.filter().minPrice !== undefined || this.filter().maxPrice !== undefined,
   );
+
+  protected readonly hasFilters = computed(() =>
+    Object.values(this.filter()).some((value) => value !== undefined && value !== ''),
+  );
+
+  // o gatilho de preço mostra a faixa escolhida, de forma curta
+  protected readonly priceLabel = computed(() => {
+    const { minPrice, maxPrice } = this.filter();
+    const short = (value: number) => SHORT_PRICE.format(value);
+
+    if (minPrice !== undefined && maxPrice !== undefined) {
+      return `${short(minPrice)} a ${short(maxPrice)}`;
+    }
+
+    if (minPrice !== undefined) {
+      return `A partir de ${short(minPrice)}`;
+    }
+
+    if (maxPrice !== undefined) {
+      return `Até ${short(maxPrice)}`;
+    }
+
+    return 'Preço';
+  });
 
   private readonly typedName = new Subject<string>();
 
@@ -103,6 +125,11 @@ export class FilterBarComponent {
       minPrice: this.toPrice(this.minDraft()),
       maxPrice: this.toPrice(this.maxDraft()),
     });
+    this.close();
+  }
+
+  protected clearAll(): void {
+    this.filterChange.emit({});
     this.close();
   }
 
