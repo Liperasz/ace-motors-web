@@ -1,0 +1,25 @@
+<div class="chart">
+  <canvas #canvas role="img" [attr.aria-label]="ariaLabel()"></canvas>
+</div>
+
+<table class="visually-hidden">
+  <caption>
+    {{
+      ariaLabel()
+    }}
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Item</th>
+      <th scope="col">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (label of labels(); track $index) {
+      <tr>
+        <td>{{ label }}</td>
+        <td>{{ values()[$index] | currency: 'BRL' : 'symbol' : '1.0-0' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

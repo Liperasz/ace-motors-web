@@ -21,6 +21,15 @@ export const ADMIN_ROUTES: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: adminHomeRedirect },
       {
+        path: 'painel',
+        title: 'Painel',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_VIEW_REPORTS'] },
+        // o Chart.js só entra no chunk do painel
+        loadComponent: () =>
+          import('./dashboard/dashboard.page').then((module) => module.DashboardPage),
+      },
+      {
         path: 'produtos',
         title: 'Produtos',
         // qualquer administrador vê a lista, então não há permissionGuard aqui

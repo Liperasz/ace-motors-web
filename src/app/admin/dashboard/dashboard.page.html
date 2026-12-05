@@ -1,0 +1,93 @@
+<section class="dashboard">
+  <header class="dashboard__header">
+    <h1 class="page-title dashboard__title">Painel</h1>
+
+    <button
+      class="button dashboard__pdf"
+      type="button"
+      [disabled]="!periodValid() || downloading()"
+      (click)="downloadPdf()"
+    >
+      Baixar PDF
+    </button>
+  </header>
+
+  <form class="dashboard__filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="dashboard-from">De</label>
+      <input id="dashboard-from" class="input" name="from" type="date" formControlName="from" />
+    </div>
+
+    <div class="field">
+      <label for="dashboard-to">Até</label>
+      <input id="dashboard-to" class="input" name="to" type="date" formControlName="to" />
+    </div>
+
+    <div class="dashboard__presets">
+      @for (preset of presets; track preset.key) {
+        <button
+          class="button button--ghost dashboard__preset"
+          type="button"
+          (click)="applyPreset(preset.key)"
+        >
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (!periodValid()) {
+    <p class="dashboard__error" role="alert">{{ periodMessage }}</p>
+  } @else {
+    <dl class="dashboard__totals" [attr.aria-busy]="loading()">
+      <div class="panel dashboard__total">
+        <dt>Faturamento</dt>
+        <dd>{{ revenue() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+      </div>
+      <div class="panel dashboard__total">
+        <dt>Pedidos</dt>
+        <dd>{{ orderCount() }}</dd>
+      </div>
+      <div class="panel dashboard__total">
+        <dt>Ticket médio</dt>
+        <dd>{{ averageTicket() | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+      </div>
+    </dl>
+
+    <div class="dashboard__charts">
+      <section class="panel dashboard__chart dashboard__chart--wide">
+        <h2 class="dashboard__heading">Vendas por dia</h2>
+        <am-sales-chart
+          type="line"
+          ariaLabel="Vendas por dia"
+          [labels]="dayLabels()"
+          [values]="dayTotals()"
+        />
+      </section>
+
+      <section class="panel dashboard__chart">
+        <h2 class="dashboard__heading">Vendas por categoria</h2>
+        <am-sales-chart
+          type="doughnut"
+          ariaLabel="Vendas por categoria"
+          [labels]="categoryLabels()"
+          [values]="categoryTotals()"
+        />
+      </section>
+    </div>
+
+    <section class="dashboard__products">
+      <h2 class="dashboard__heading">Vendas por produto</h2>
+      <am-data-table
+        [columns]="columns"
+        [rows]="sortedProducts()"
+        [loading]="loading()"
+        emptyText="Nenhuma venda no período."
+      >
+        <ng-template amCell="total" let-product>
+          {{ product.total | currency: 'BRL' : 'symbol' : '1.0-0' }}
+        </ng-template>
+      </am-data-table>
+    </section>
+  }
+</section>
