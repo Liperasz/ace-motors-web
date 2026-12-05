@@ -59,6 +59,8 @@ export class ReviewsPage implements OnInit {
   protected readonly page = signal<Page<PublicReview>['page'] | null>(null);
   protected readonly loading = signal(false);
   protected readonly options = signal<Product[]>([]);
+  // opção realçada pelas setas; -1 quando nenhuma
+  protected readonly activeIndex = signal(-1);
 
   protected readonly search = new FormControl('', { nonNullable: true });
 
@@ -69,7 +71,10 @@ export class ReviewsPage implements OnInit {
         switchMap((term) => this.findProducts(term.trim())),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((products) => this.options.set(products));
+      .subscribe((products) => {
+        this.options.set(products);
+        this.activeIndex.set(-1);
+      });
 
     // a URL manda: o produto e a página vêm dela, e a remoção apenas refaz a busca
     merge(this.route.queryParamMap, this.refresh)
@@ -92,9 +97,36 @@ export class ReviewsPage implements OnInit {
       });
   }
 
+  protected optionId(index: number): string {
+    return `reviews-product-option-${index}`;
+  }
+
+  // teclado do combobox: setas andam em círculo, Enter escolhe a opção realçada, Esc fecha a lista
+  protected onSearchKey(event: KeyboardEvent): void {
+    const count = this.options().length;
+
+    if (count === 0) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+
+      this.activeIndex.update((index) => (index + step + count) % count);
+    } else if (event.key === 'Enter' && this.activeIndex() >= 0) {
+      event.preventDefault();
+      this.choose(this.options()[this.activeIndex()]);
+    } else if (event.key === 'Escape') {
+      this.options.set([]);
+      this.activeIndex.set(-1);
+    }
+  }
+
   protected choose(product: Product): void {
     this.search.reset('', { emitEvent: false });
     this.options.set([]);
+    this.activeIndex.set(-1);
     void writeListQuery(this.router, { page: 0, productId: product.id });
   }
 

@@ -287,8 +287,14 @@ test('creates an administrator and deactivates it', async ({ page }) => {
 
 test('lists the reviews of a product', async ({ page }) => {
   await page.goto('/admin/avaliacoes');
-  await page.getByLabel('Produto').fill('Stormbreaker');
-  await page.getByRole('button', { name: /Stormbreaker/ }).click();
+  // a busca é um combobox: escolhe pelo teclado, como faria quem não usa mouse
+  const search = page.getByRole('combobox', { name: 'Produto' });
+
+  await search.fill('Stormbreaker');
+  await expect(page.getByRole('option', { name: /Stormbreaker/ })).toBeVisible();
+  await search.press('ArrowDown');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/productId=3/);
 
   await expect(page.getByRole('main').last()).toContainText('Ana S');
 });

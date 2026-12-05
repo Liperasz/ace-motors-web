@@ -133,9 +133,70 @@ describe('ReviewsPage', () => {
     vi.useRealTimers();
     harness.detectChanges();
 
-    element().querySelectorAll<HTMLButtonElement>('[data-option]')[0].click();
+    element().querySelectorAll<HTMLElement>('[data-option]')[0].click();
 
     await vi.waitFor(() => expect(router.url).toBe('/admin/avaliacoes?productId=7'));
+  });
+
+  it('works as a combobox: arrows highlight an option and Enter chooses it', async () => {
+    await open();
+    const router = TestBed.inject(Router);
+
+    await type('moto');
+    httpMock
+      .expectOne((r) => r.url === apiUrl('/products'))
+      .flush({
+        content: [product(7, 'Moto X'), product(8, 'Moto Y')],
+        page: { size: 20, number: 0, totalElements: 2, totalPages: 1 },
+      });
+    vi.useRealTimers();
+    harness.detectChanges();
+
+    const input = element().querySelector<HTMLInputElement>('#reviews-product')!;
+    const press = (key: string) => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      harness.detectChanges();
+    };
+
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(element().querySelectorAll('[role="listbox"] [role="option"]').length).toBe(2);
+
+    // desce duas vezes e sobe uma: fica na primeira opção
+    press('ArrowDown');
+    press('ArrowDown');
+    press('ArrowUp');
+
+    const active = input.getAttribute('aria-activedescendant')!;
+
+    expect(element().querySelector(`#${active}`)?.textContent?.trim()).toBe('Moto X');
+    expect(element().querySelector(`#${active}`)?.getAttribute('aria-selected')).toBe('true');
+
+    press('Enter');
+
+    await vi.waitFor(() => expect(router.url).toBe('/admin/avaliacoes?productId=7'));
+  });
+
+  it('closes the list with Escape', async () => {
+    await open();
+
+    await type('moto');
+    httpMock
+      .expectOne((r) => r.url === apiUrl('/products'))
+      .flush({
+        content: [product(7, 'Moto X')],
+        page: { size: 20, number: 0, totalElements: 1, totalPages: 1 },
+      });
+    vi.useRealTimers();
+    harness.detectChanges();
+
+    const input = element().querySelector<HTMLInputElement>('#reviews-product')!;
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    harness.detectChanges();
+
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(element().querySelectorAll('[role="option"]').length).toBe(0);
   });
 
   it('removes a review with the reason and reloads the list', async () => {

@@ -13,6 +13,7 @@
   } @else {
     <div class="field reviews__picker">
       <label for="reviews-product">Produto</label>
+      <!-- combobox (padrão ARIA): as setas andam pela lista, Enter escolhe e Esc fecha -->
       <input
         id="reviews-product"
         class="input"
@@ -20,20 +21,37 @@
         type="search"
         autocomplete="off"
         placeholder="Busque pelo nome"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="reviews-product-options"
+        [attr.aria-expanded]="options().length > 0"
+        [attr.aria-activedescendant]="activeIndex() >= 0 ? optionId(activeIndex()) : null"
         [formControl]="search"
+        (keydown)="onSearchKey($event)"
       />
 
-      @if (options().length > 0) {
-        <ul class="reviews__options">
-          @for (option of options(); track option.id) {
-            <li>
-              <button class="reviews__option" type="button" data-option (click)="choose(option)">
-                {{ option.name }}
-              </button>
-            </li>
-          }
-        </ul>
-      }
+      <ul
+        id="reviews-product-options"
+        class="reviews__options"
+        role="listbox"
+        aria-label="Produtos encontrados"
+        [hidden]="options().length === 0"
+      >
+        @for (option of options(); track option.id; let index = $index) {
+          <li
+            class="reviews__option"
+            role="option"
+            data-option
+            [id]="optionId(index)"
+            [class.reviews__option--active]="index === activeIndex()"
+            [attr.aria-selected]="index === activeIndex()"
+            (mousedown)="$event.preventDefault()"
+            (click)="choose(option)"
+          >
+            {{ option.name }}
+          </li>
+        }
+      </ul>
     </div>
 
     <p class="reviews__hint">Escolha um produto para ver as avaliações dele.</p>
