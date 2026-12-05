@@ -22,15 +22,16 @@ describe('PhoneService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists every phone unwrapped from the page', async () => {
-    const result = firstValueFrom(service.list());
-
-    httpMock.expectOne(`${apiUrl('/me/phones')}?size=2000`).flush({
+  it('lists one page sorted by id', async () => {
+    const result = firstValueFrom(service.list(1, 10));
+    const body = {
       content: [phone],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
-    });
+      page: { size: 10, number: 1, totalElements: 11, totalPages: 2 },
+    };
 
-    expect(await result).toEqual([phone]);
+    httpMock.expectOne(`${apiUrl('/me/phones')}?page=1&size=10&sort=id,asc`).flush(body);
+
+    expect(await result).toEqual(body);
   });
 
   it('creates a phone with POST /me/phones', async () => {
