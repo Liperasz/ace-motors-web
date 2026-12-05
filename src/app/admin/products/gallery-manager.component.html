@@ -1,0 +1,141 @@
+<div class="gallery">
+  @if (ordered().length === 0) {
+    <p class="gallery__empty">Este produto ainda não tem imagens.</p>
+  } @else {
+    <ul
+      class="gallery__grid"
+      cdkDropList
+      cdkDropListOrientation="mixed"
+      (cdkDropListDropped)="drop($event)"
+    >
+      @for (
+        image of ordered();
+        track image.id;
+        let index = $index;
+        let first = $first;
+        let last = $last
+      ) {
+        <li class="gallery__item" cdkDrag [cdkDragDisabled]="busy()" [attr.data-image]="image.id">
+          <img
+            class="gallery__thumb"
+            [src]="url(image)"
+            [alt]="image.altText ?? ''"
+            draggable="false"
+            cdkDragHandle
+          />
+
+          @if (first) {
+            <span class="gallery__cover">Capa</span>
+          }
+
+          <div class="gallery__actions">
+            <button
+              class="button button--ghost"
+              type="button"
+              data-left
+              aria-label="Mover para a esquerda"
+              [disabled]="first || busy()"
+              (click)="move(index, -1)"
+            >
+              ←
+            </button>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-right
+              aria-label="Mover para a direita"
+              [disabled]="last || busy()"
+              (click)="move(index, 1)"
+            >
+              →
+            </button>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-remove
+              [attr.aria-label]="'Excluir imagem ' + (index + 1)"
+              [disabled]="busy() || uploading()"
+              (click)="remove(image)"
+            >
+              Excluir
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <div
+    class="gallery__drop"
+    [class.gallery__drop--active]="dragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    <p>Arraste imagens WebP até 5 MB para cá ou</p>
+    <label class="button button--ghost gallery__pick">
+      Escolher imagens
+      <input
+        class="gallery__input"
+        type="file"
+        accept="image/webp"
+        multiple
+        data-file-input
+        (change)="choose($event)"
+      />
+    </label>
+  </div>
+
+  @if (refusals().length > 0) {
+    <ul class="gallery__refusals" role="alert">
+      @for (refusal of refusals(); track refusal) {
+        <li>{{ refusal }}</li>
+      }
+    </ul>
+  }
+
+  @if (pending().length > 0) {
+    <ul class="gallery__pending">
+      @for (item of pending(); track item.id) {
+        <li class="gallery__pending-item" data-pending>
+          <span class="gallery__file">{{ item.file.name }}</span>
+          <input
+            class="input"
+            type="text"
+            data-alt
+            placeholder="Texto alternativo (opcional)"
+            aria-label="Texto alternativo de {{ item.file.name }}"
+            [attr.maxlength]="altMax"
+            [value]="item.altText"
+            [disabled]="uploading()"
+            (input)="setAltText(item.id, $any($event.target).value)"
+          />
+          <button
+            class="button button--ghost"
+            type="button"
+            [disabled]="uploading()"
+            (click)="discard(item.id)"
+          >
+            Descartar
+          </button>
+        </li>
+      }
+    </ul>
+
+    <div class="gallery__send">
+      <button
+        class="button"
+        type="button"
+        data-upload
+        [disabled]="uploading() || busy()"
+        (click)="upload()"
+      >
+        Enviar imagens
+      </button>
+
+      @if (progress(); as current) {
+        <span role="status">Enviando {{ current.current }} de {{ current.total }}…</span>
+      }
+    </div>
+  }
+</div>

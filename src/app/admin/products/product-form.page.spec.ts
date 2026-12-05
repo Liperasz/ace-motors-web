@@ -123,6 +123,20 @@ describe('ProductFormPage', () => {
     element().querySelector<HTMLButtonElement>('[data-save]')!.click();
   }
 
+  it('does not show the gallery when creating', async () => {
+    await open('/admin/produtos/novo');
+
+    expect(element().querySelector('am-gallery-manager')).toBeNull();
+  });
+
+  it('shows the gallery with the loaded images when editing', async () => {
+    const image = { id: 9, url: '/files/a.webp', altText: null, position: 1 };
+
+    await open('/admin/produtos/7', { ...existing, images: [image] });
+
+    expect(element().querySelectorAll('am-gallery-manager [data-image]').length).toBe(1);
+  });
+
   it('creates with exactly the ProductRequest fields, type plus technologies and specs in order', async () => {
     await open('/admin/produtos/novo');
     const router = TestBed.inject(Router);

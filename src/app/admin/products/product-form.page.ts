@@ -11,7 +11,7 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { Category, Product } from '../../catalog/catalog.models';
+import { Category, Product, ProductImage } from '../../catalog/catalog.models';
 import { CategoryService } from '../../catalog/category.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/confirm/confirm.service';
@@ -22,6 +22,7 @@ import { ProductRequest } from '../admin.models';
 import { CategoryAdminService } from '../categories/category-admin.service';
 import { HasUnsavedChanges } from '../shared/unsaved-changes.guard';
 import { AdminProductService } from './admin-product.service';
+import { GalleryManagerComponent } from './gallery-manager.component';
 import { createSpecRow, SPEC_MAX_ROWS, SpecEditorComponent } from './spec-editor.component';
 
 const NAME_MAX = 150;
@@ -48,7 +49,13 @@ function wholeNumber(control: AbstractControl): ValidationErrors | null {
 /** Formulário de produto do painel: dados, categorias e ficha técnica (cadastro e edição). */
 @Component({
   selector: 'am-product-form-page',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, SpecEditorComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    FieldErrorComponent,
+    SpecEditorComponent,
+    GalleryManagerComponent,
+  ],
   templateUrl: './product-form.page.html',
   styleUrl: './product-form.page.scss',
 })
@@ -72,6 +79,7 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
   protected readonly types = signal<Category[]>([]);
   protected readonly technologies = signal<Category[]>([]);
   protected readonly loading = signal(false);
+  protected readonly product = signal<Product | null>(null);
   protected readonly busy = signal(false);
   protected readonly canRemove = computed(() =>
     this.authService.hasPermission('ROLE_REMOVE_PRODUCT'),
@@ -217,7 +225,13 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
     });
   }
 
+  protected updateImages(images: ProductImage[]): void {
+    this.product.update((current) => (current ? { ...current, images } : current));
+  }
+
   private fill(product: Product): void {
+    this.product.set(product);
+
     const type = product.categories.find((category) => category.group === 'VEHICLE_TYPE');
     const technologyIds = product.categories
       .filter((category) => category.group === 'TECHNOLOGY')
