@@ -1,21 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { apiUrl } from '../core/api/api-url';
 import { Phone, PhoneRequest } from './account.models';
-
-const MAX_PAGE_SIZE = 2000;
 
 /** Telefones salvos do cliente logado. */
 @Injectable({ providedIn: 'root' })
 export class PhoneService {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Phone[]> {
-    return this.http
-      .get<Page<Phone>>(`${apiUrl('/me/phones')}?size=${MAX_PAGE_SIZE}`)
-      .pipe(map((response) => response.content));
+  list(page: number, size = 10): Observable<Page<Phone>> {
+    return this.http.get<Page<Phone>>(
+      `${apiUrl('/me/phones')}?page=${page}&size=${size}&sort=id,asc`,
+    );
   }
 
   create(body: PhoneRequest): Observable<Phone> {

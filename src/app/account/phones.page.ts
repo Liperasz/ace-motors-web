@@ -10,6 +10,8 @@ import { Phone } from './account.models';
 import { PhoneService } from './phone.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
+const PAGE_SIZE = 10;
+
 /** Mostra só os dígitos como `(11) 98765-4321`; devolve o texto original se o tamanho for estranho. */
 export function formatPhone(number: string): string {
   const digits = number.replace(/\D/g, '');
@@ -45,6 +47,8 @@ export class PhonesPage implements OnInit {
   protected readonly loaded = signal(false);
   protected readonly saving = signal(false);
   protected readonly removing = signal(false);
+  protected readonly hasMore = signal(false);
+  protected readonly loading = signal(false);
   protected readonly messages = signal<string[]>([]);
 
   // `'new'` abre o formulário de criação; um número abre a edição daquele telefone
@@ -52,14 +56,34 @@ export class PhonesPage implements OnInit {
 
   protected readonly format = formatPhone;
 
+  private nextPage = 0;
+
   ngOnInit(): void {
-    this.phoneService.list().subscribe({
-      next: (phones) => {
-        this.phones.set(phones);
+    this.loadMore();
+  }
+
+  protected loadMore(): void {
+    if (this.loading()) {
+      return;
+    }
+
+    this.loading.set(true);
+
+    this.phoneService.list(this.nextPage, PAGE_SIZE).subscribe({
+      next: (page) => {
+        // ignora o que já está na tela (um telefone criado com a lista incompleta)
+        this.phones.update((current) => [
+          ...current,
+          ...page.content.filter((phone) => !current.some((entry) => entry.id === phone.id)),
+        ]);
+        this.hasMore.set(page.page.number + 1 < page.page.totalPages);
+        this.nextPage++;
         this.loaded.set(true);
+        this.loading.set(false);
       },
       error: (error) => {
         this.loaded.set(true);
+        this.loading.set(false);
         this.errorHandler.handle(error);
       },
     });
@@ -105,7 +129,9 @@ export class PhonesPage implements OnInit {
       this.phones.update((phones) =>
         phones.some((phone) => phone.id === saved.id)
           ? phones.map((phone) => (phone.id === saved.id ? saved : phone))
-          : [...phones, saved],
+          : this.hasMore()
+            ? phones // entra na ordem certa quando a página dele for carregada
+            : [...phones, saved],
       );
       this.editing.set(null);
     } catch (error) {
@@ -135,7 +161,16 @@ export class PhonesPage implements OnInit {
 
     try {
       await firstValueFrom(this.phoneService.remove(phone.id));
-      this.phones.update((phones) => phones.filter((entry) => entry.id !== phone.id));
+
+      if (this.hasMore()) {
+        // sem isso os itens depois da remoção deslocam e a próxima página pularia um
+        this.phones.set([]);
+        this.nextPage = 0;
+        this.loading.set(false);
+        this.loadMore();
+      } else {
+        this.phones.update((phones) => phones.filter((entry) => entry.id !== phone.id));
+      }
     } catch (error) {
       this.errorHandler.handle(error);
     } finally {
