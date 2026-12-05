@@ -16,27 +16,29 @@
       <small class="reviews__count">{{ total() | i18nPlural: countLabels }}</small>
     </h2>
 
-    @for (review of items(); track review.id) {
-      <article class="review">
-        <p class="review__author">
-          <span
-            class="review__stars gold-text"
-            [attr.aria-label]="review.rating + ' de 5 estrelas'"
-          >
-            @for (star of stars; track star) {
-              @if (star <= review.rating) {
-                <span aria-hidden="true">★</span>
+    <div class="reviews__list">
+      @for (review of items(); track review.id) {
+        <article class="review">
+          <p class="review__author">
+            <span
+              class="review__stars gold-text"
+              [attr.aria-label]="review.rating + ' de 5 estrelas'"
+            >
+              @for (star of stars; track star) {
+                @if (star <= review.rating) {
+                  <span aria-hidden="true">★</span>
+                }
               }
-            }
-          </span>
-          <b>{{ review.clientName }}</b>
-        </p>
+            </span>
+            <b>{{ review.clientName }}</b>
+          </p>
 
-        @if (review.comment) {
-          <p class="review__comment">{{ review.comment }}</p>
-        }
-      </article>
-    }
+          @if (review.comment) {
+            <p class="review__comment">{{ review.comment }}</p>
+          }
+        </article>
+      }
+    </div>
 
     @if (hasMore()) {
       <button class="reviews__more" type="button" [disabled]="loading()" (click)="loadMore()">

@@ -1,32 +1,64 @@
 @if (product(); as product) {
-  <am-stage [src]="cover(product)" [alt]="product.name" size="hero" [lightUp]="true">
-    <div stageTitle class="hero">
-      <h1 class="hero__name">{{ shortName(product) }}</h1>
-      <div class="gold-rule"></div>
+  <div #page class="vehicle" [class.vehicle--lit]="!reduced">
+    <am-stage
+      class="vehicle__hero"
+      [class.stage--arrived]="arrived"
+      [src]="cover(product)"
+      [alt]="product.name"
+      size="hero"
+      [lightUp]="true"
+      morphName="vehicle-stage"
+    >
+      <div stageTitle class="hero">
+        <h1 class="hero__name" [attr.aria-label]="shortName(product)">
+          @for (word of nameLetters(product); track $index) {
+            <span class="hero__word" aria-hidden="true">
+              @for (letter of word; track letter.order) {
+                <span class="hero__letter" [style.--order]="letter.order">{{ letter.char }}</span>
+              }
+            </span>
+          }
+        </h1>
+        <span class="gold-rule hero__rule" aria-hidden="true"></span>
 
-      @if (product.description) {
-        <p class="hero__tagline">{{ product.description }}</p>
-      }
-    </div>
-  </am-stage>
+        @if (product.description) {
+          <p class="hero__tagline">{{ product.description }}</p>
+        }
 
-  @if (product.specs?.length) {
-    <am-spec-band [specs]="product.specs!" />
-  }
+        @if (kinds(product); as labels) {
+          @if (labels.length > 0) {
+            <p class="hero__kinds">
+              @for (label of labels; track label) {
+                <span>{{ label }}</span>
+              }
+            </p>
+          }
+        }
+      </div>
+    </am-stage>
 
-  @if (gallery(product); as images) {
-    @if (images.length > 0) {
-      <am-gallery [images]="images" [name]="product.name" />
+    @if (product.specs?.length) {
+      <am-spec-band [specs]="product.specs!" />
     }
-  }
 
-  @if (product.longDescription || product.description) {
-    <section class="editorial">
-      <p>{{ product.longDescription ?? product.description }}</p>
-    </section>
-  }
+    @if (gallery(product); as images) {
+      @if (images.length > 0) {
+        <am-gallery [images]="images" [name]="product.name" />
+      }
+    }
 
-  <am-reviews [productId]="product.id" />
+    @if (product.longDescription || product.description) {
+      <section class="editorial" aria-label="Sobre o veículo">
+        <p class="editorial__text">
+          @for (word of editorialWords(product); track $index) {
+            <span class="editorial__word">{{ $last ? word : word + ' ' }}</span>
+          }
+        </p>
+      </section>
+    }
+
+    <am-reviews [productId]="product.id" />
+  </div>
 
   <am-buy-bar [product]="product" />
 } @else if (failed()) {

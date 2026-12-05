@@ -1,30 +1,40 @@
 @if (visible()) {
   <div class="buy-bar">
-    <span class="buy-bar__name">{{ product().name }}</span>
+    <div class="buy-bar__identity">
+      <span class="buy-bar__name">{{ product().name }}</span>
+      <span class="buy-bar__price price gold-text">
+        {{ product().price | currency: 'BRL' : 'symbol' : '1.0-0' }}
+      </span>
+    </div>
 
-    <span class="buy-bar__price gold-text">
-      {{ product().price | currency: 'BRL' : 'symbol' : '1.0-0' }}
-    </span>
+    <div class="buy-bar__actions">
+      <button
+        class="button button--ghost buy-bar__favorite"
+        type="button"
+        data-favorite
+        [attr.aria-pressed]="favorited()"
+        [disabled]="favoriting()"
+        (click)="toggleFavorite()"
+      >
+        <svg class="buy-bar__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" />
+        </svg>
+        <span class="buy-bar__favorite-label">{{ favorited() ? 'Guardado' : 'Guardar' }}</span>
+      </button>
 
-    <button
-      class="buy-bar__button buy-bar__button--ghost"
-      type="button"
-      data-favorite
-      [attr.aria-pressed]="favorited()"
-      [disabled]="favoriting()"
-      (click)="toggleFavorite()"
-    >
-      {{ favorited() ? 'Guardado' : 'Guardar' }}
-    </button>
-
-    <button
-      class="buy-bar__button"
-      type="button"
-      data-add
-      [disabled]="soldOut() || adding()"
-      (click)="add()"
-    >
-      {{ soldOut() ? 'Esgotado' : 'Adicionar ao carrinho' }}
-    </button>
+      <button
+        class="button buy-bar__add"
+        type="button"
+        data-add
+        [disabled]="soldOut() || adding()"
+        (click)="add()"
+      >
+        @if (soldOut()) {
+          Esgotado
+        } @else {
+          <span>Adicionar<span class="buy-bar__extra"> ao carrinho</span></span>
+        }
+      </button>
+    </div>
   </div>
 }

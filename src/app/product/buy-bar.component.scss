@@ -1,54 +1,141 @@
+// barra de compra presa ao pé da tela; sobe junto com a luz do herói
 :host {
   position: sticky;
   bottom: 0;
   z-index: 10;
   display: block;
+  animation: bar-rise var(--dur-4) var(--ease-out) 1.4s both;
 }
 
 .buy-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
   align-items: center;
-  padding: 0.875rem clamp(1rem, 4vw, 3rem);
-  background: rgba(10, 25, 48, 0.95);
-  border-top: 1px solid var(--gold-line);
-  font-size: 14px;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  min-height: 4.75rem;
+  padding: var(--space-2xs) var(--gutter);
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--hairline-strong) 20%,
+      var(--gold-line) 50%,
+      var(--hairline-strong) 80%,
+      transparent
+    )
+    1;
+  background: rgb(14 14 14 / 0.86);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.buy-bar__identity {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-m);
+  min-width: 0;
+}
+
+.buy-bar__name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .buy-bar__price {
-  margin-left: auto;
-  font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--step-2);
+  white-space: nowrap;
 }
 
-.buy-bar__button {
-  padding: 0.7rem 1.4rem;
-  border: 1px solid var(--gold-line);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: 0.03em;
-  cursor: pointer;
+.buy-bar__actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+}
 
-  &:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
+.buy-bar__favorite,
+.buy-bar__add {
+  min-height: 3rem;
+}
 
-  &--ghost {
-    background: transparent;
-    color: var(--paper);
+.buy-bar__favorite {
+  padding: 0 1.5rem;
+}
+
+// o marcador de página se preenche de ouro quando o veículo está guardado
+.buy-bar__mark {
+  width: 1rem;
+  height: 1rem;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  transition: fill var(--dur-2) var(--ease-out);
+
+  [aria-pressed='true'] > & {
+    fill: var(--gold-line);
+    stroke: var(--gold-line);
   }
 }
 
-@media (max-width: 480px) {
+@keyframes bar-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+// tablet: o nome sai, ficam preço e ações
+@media (max-width: 1023px) {
   .buy-bar__name {
     display: none;
   }
+}
 
-  .buy-bar__button {
+@media (max-width: 767px) {
+  .buy-bar {
+    min-height: 4.25rem;
+  }
+
+  .buy-bar__price {
+    font-size: var(--step-1);
+  }
+
+  .buy-bar__add {
+    padding: 0 1.25rem;
+  }
+}
+
+// celular: guardar vira só o marcador, e o botão principal ocupa o resto
+@media (max-width: 479px) {
+  .buy-bar__actions {
     flex: 1;
+    justify-content: flex-end;
+  }
+
+  .buy-bar__favorite {
+    width: 3rem;
+    padding: 0;
+  }
+
+  .buy-bar__favorite-label,
+  .buy-bar__extra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .buy-bar__add {
+    flex: 1;
+    max-width: 14rem;
+    padding: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
   }
 }
