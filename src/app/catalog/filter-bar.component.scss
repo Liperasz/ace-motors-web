@@ -281,7 +281,7 @@
   }
 }
 
-// tablet e celular: busca numa linha, filtros numa faixa que rola de lado, contagem no fim
+// tablet e celular: busca numa linha, filtros logo abaixo e a contagem ao lado da busca
 @media (max-width: 1023px) {
   .bar {
     flex-wrap: wrap;
@@ -294,17 +294,13 @@
     min-width: 0;
   }
 
+  // os filtros quebram de linha em vez de rolar: nenhum gatilho fica cortado nem escondido
   .bar__filters {
     flex: 1 1 100%;
+    flex-wrap: wrap;
     order: 3;
     min-width: 0;
-    gap: var(--space-m);
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    gap: 0 var(--space-m);
   }
 
   .bar__count {
