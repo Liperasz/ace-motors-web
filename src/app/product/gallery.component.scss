@@ -5,10 +5,10 @@
   padding: var(--space-2xl) var(--gutter) 0;
 }
 
-// a primeira imagem ocupa duas linhas e duas colunas; as outras se alinham ao lado
+// quatro imagens: a primeira é uma faixa larga no topo (duas linhas) e as três outras se alinham embaixo
 .gallery {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: clamp(9rem, 5rem + 11vw, 17rem);
   gap: 1px;
   border: 1px solid var(--hairline);
@@ -20,8 +20,9 @@
   }
 }
 
+// duas imagens: lado a lado, sem faixa de destaque
 .gallery--pair {
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
 }
 
 .gallery__item {
@@ -51,7 +52,13 @@
 }
 
 .gallery__item--lead {
+  grid-column: 1 / -1;
   grid-row: span 2;
+}
+
+.gallery--pair .gallery__item--lead {
+  grid-column: auto;
+  grid-row: auto;
 }
 
 // a imagem entra por uma cortina que sobe, e o zoom assenta em seguida
@@ -73,12 +80,14 @@
   }
 }
 
+// no celular as quatro imagens formam uma grade 2 × 2 exata, sem faixa de destaque
 @media (max-width: 640px) {
   .gallery {
     grid-template-columns: 1fr 1fr;
   }
 
   .gallery__item--lead {
-    grid-column: span 2;
+    grid-column: auto;
+    grid-row: auto;
   }
 }

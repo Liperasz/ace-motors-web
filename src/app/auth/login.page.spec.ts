@@ -18,6 +18,7 @@ describe('LoginPage', () => {
         provideRouter([
           { path: 'entrar', component: LoginPage },
           { path: 'colecao', children: [] },
+          { path: 'verificar-email', children: [] },
           { path: '', children: [] },
         ]),
         { provide: AuthService, useValue: { login } },
@@ -106,6 +107,23 @@ describe('LoginPage', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('sends an unverified account to the code screen with the same email', async () => {
+    login.mockRejectedValue(
+      new HttpErrorResponse({
+        status: 403,
+        error: [
+          { userMessage: 'Confirme o seu e-mail antes de entrar. Enviamos um código para ele.' },
+        ],
+      }),
+    );
+
+    await submit();
+
+    expect(TestBed.inject(Router).url).toBe(
+      '/verificar-email?email=ana@email.com&redirect=%2Fcolecao',
+    );
   });
 
   it('does not submit an invalid form', async () => {

@@ -11,6 +11,7 @@ Aqui ficam as alterações que a API `ace-motors` precisa receber para o site co
 | 05 | [Histórico de status do pedido para o cliente](05-client-order-status-history.md) | Feita (API) |
 | 06 | [Grupos de categoria e filtro por várias categorias](06-category-groups-and-multi-filter.md) | Feita (API) |
 | 07 | [Itens que o cliente ainda pode avaliar](07-reviewable-order-items.md) | Feita (API) |
+| 08 | [Confirmação de e-mail no cadastro](08-email-verification.md) | Feita (API) |
 
 Situações possíveis: Proposta → Combinada → Feita (API) → Utilizada (web).
 

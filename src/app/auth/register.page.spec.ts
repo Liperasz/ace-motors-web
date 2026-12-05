@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { RegisterPage } from './register.page';
+import { VerifyEmailPage } from './verify-email.page';
 
 describe('RegisterPage', () => {
   let harness: RouterTestingHarness;
@@ -17,6 +18,7 @@ describe('RegisterPage', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'cadastro', component: RegisterPage },
+          { path: 'verificar-email', component: VerifyEmailPage },
           { path: 'colecao', children: [] },
           { path: '', children: [] },
         ]),
@@ -41,7 +43,7 @@ describe('RegisterPage', () => {
 
   const valid = ['Ana Souza', 'ana@email.com', 'senha12345', 'senha12345'];
 
-  it('registers, signs in and follows the redirect param', async () => {
+  it('sends the code and hands off to verification keeping the redirect param', async () => {
     fill(valid);
 
     const register = http.expectOne((request) => request.url.endsWith('/auth/register'));
@@ -53,19 +55,14 @@ describe('RegisterPage', () => {
     });
     register.flush(null, { status: 201, statusText: 'Created' });
 
-    const token = await vi.waitFor(() =>
-      http.expectOne((request) => request.url.endsWith('/oauth/token')),
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).toBe(
+        '/verificar-email?email=ana@email.com&redirect=%2Fcolecao',
+      ),
     );
 
-    token.flush({ access_token: 'jwt' });
-
-    const profile = await vi.waitFor(() =>
-      http.expectOne((request) => request.url.endsWith('/me')),
-    );
-
-    profile.flush({ id: 1, name: 'Ana Souza', email: 'ana@email.com' });
-
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/colecao'));
+    // sem login automático: a conta ainda não está confirmada
+    http.expectNone((request) => request.url.endsWith('/oauth/token'));
   });
 
   it('shows the api message on 409', async () => {

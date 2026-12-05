@@ -1,0 +1,15 @@
+// o reenvio é um botão com aparência de link, então zera o visual padrão do navegador
+.resend {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--paper-muted);
+    cursor: default;
+  }
+}
