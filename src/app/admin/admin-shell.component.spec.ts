@@ -41,6 +41,13 @@ describe('admin shell', () => {
     expect(text).not.toContain('Administradores');
   });
 
+  it('leaves the main landmark to the site layout', async () => {
+    const fixture = TestBed.createComponent(AdminShellComponent);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('main')).toBeNull();
+  });
+
   it('redirects /admin to the first visible section', () => {
     const redirect = () => TestBed.runInInjectionContext(() => adminHomeRedirect());
 
