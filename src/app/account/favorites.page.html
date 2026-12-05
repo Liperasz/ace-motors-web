@@ -22,7 +22,7 @@
             class="link-button favorites__remove"
             type="button"
             data-remove
-            [disabled]="removing()"
+            [disabled]="removing() || loading()"
             (click)="remove(favorite)"
           >
             Remover

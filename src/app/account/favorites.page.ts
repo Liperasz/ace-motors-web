@@ -86,12 +86,19 @@ export class FavoritesPage implements OnInit {
 
     const size = Math.min(PAGE_SIZE * this.nextPage, MAX_PAGE_SIZE);
 
+    // trava o "Carregar mais" até a recarga voltar, senão a mesma página entraria duas vezes
+    this.loading.set(true);
+
     this.favoriteService.list(0, size).subscribe({
       next: (page) => {
         this.favorites.set(page.content);
         this.hasMore.set(page.page.number + 1 < page.page.totalPages);
+        this.loading.set(false);
       },
-      error: (error) => this.errorHandler.handle(error),
+      error: (error) => {
+        this.loading.set(false);
+        this.errorHandler.handle(error);
+      },
     });
   }
 }

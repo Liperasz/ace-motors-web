@@ -3,7 +3,7 @@ import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { Favorite } from './account.models';
 import { FavoriteService } from './favorite.service';
@@ -109,5 +109,38 @@ describe('FavoritesPage', () => {
     TestBed.tick();
 
     expect(favoriteService.list).toHaveBeenLastCalledWith(0, 12);
+  });
+
+  it('locks "Carregar mais" until the refetch after a removal comes back', async () => {
+    const second = { ...FAVORITE, id: 3, product: { ...FAVORITE.product, id: 10, name: 'Ace RS' } };
+    const refetch = new Subject<Page<Favorite>>();
+    favoriteService.list
+      .mockReturnValueOnce(of(pageOf([FAVORITE, second], 0, 2)))
+      .mockReturnValueOnce(refetch);
+    await render();
+
+    (element.querySelector('[data-remove]') as HTMLButtonElement).click();
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+
+    expect((element.querySelector('[data-more]') as HTMLButtonElement).disabled).toBe(true);
+
+    refetch.next(pageOf([second], 0, 2));
+    TestBed.tick();
+
+    expect((element.querySelector('[data-more]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('locks removal while a page is loading', async () => {
+    const next = new Subject<Page<Favorite>>();
+    favoriteService.list
+      .mockReturnValueOnce(of(pageOf([FAVORITE], 0, 2)))
+      .mockReturnValueOnce(next);
+    await render();
+
+    (element.querySelector('[data-more]') as HTMLButtonElement).click();
+    TestBed.tick();
+
+    expect((element.querySelector('[data-remove]') as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -166,7 +166,6 @@ export class PhonesPage implements OnInit {
         // sem isso os itens depois da remoção deslocam e a próxima página pularia um
         this.phones.set([]);
         this.nextPage = 0;
-        this.loading.set(false);
         this.loadMore();
       } else {
         this.phones.update((phones) => phones.filter((entry) => entry.id !== phone.id));
