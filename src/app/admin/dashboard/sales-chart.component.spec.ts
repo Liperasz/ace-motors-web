@@ -108,7 +108,7 @@ describe('SalesChartComponent', () => {
 
   it('renders a visually hidden table with the same data', () => {
     const fixture = create();
-    const table = fixture.nativeElement.querySelector('table.visually-hidden') as HTMLElement;
+    const table = fixture.nativeElement.querySelector('.visually-hidden table') as HTMLElement;
     const cells = Array.from(table.querySelectorAll('tbody td')).map((cell) =>
       cell.textContent?.trim(),
     );
