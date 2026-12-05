@@ -15,9 +15,11 @@ import {
   tap,
 } from 'rxjs';
 import { Page } from '../../core/api/api.models';
+import { imageUrl } from '../../core/api/api-url';
 import { AuthService } from '../../core/auth/auth.service';
 import { Category, Product, ProductStatus } from '../../catalog/catalog.models';
 import { CategoryService } from '../../catalog/category.service';
+import { coverOf as productCover } from '../../catalog/product.service';
 import { ErrorHandlerService } from '../../core/errors/error-handler.service';
 import { PRODUCT_STATUS_LABELS } from '../admin.models';
 import { CellDirective } from '../shared/cell.directive';
@@ -142,10 +144,9 @@ export class ProductsPage implements OnInit {
     return PRODUCT_STATUS_LABELS[status];
   }
 
+  // o caminho da imagem é relativo à api, então precisa do endereço dela (senão o navegador pede ao próprio site)
   protected coverOf(product: Product): string | null {
-    const [cover] = [...product.images].sort((a, b) => a.position - b.position);
-
-    return cover?.url ?? null;
+    return imageUrl(productCover(product));
   }
 
   protected async changeStatus(product: Product): Promise<void> {

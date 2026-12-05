@@ -96,6 +96,22 @@ describe('ProductsPage', () => {
     expect(rows[1].textContent).toContain('—');
   });
 
+  it('loads the cover thumbnail from the api, not from the site', async () => {
+    const withPhoto = {
+      ...product(1, 'ACTIVE'),
+      images: [
+        { id: 2, url: '/uploads/products/back.webp', altText: null, position: 1 },
+        { id: 1, url: '/uploads/products/front.webp', altText: null, position: 0 },
+      ],
+    };
+
+    await load('/admin/produtos', [withPhoto]);
+
+    const thumb = element().querySelector<HTMLImageElement>('.products__thumb')!;
+
+    expect(thumb.getAttribute('src')).toBe(apiUrl('/uploads/products/front.webp'));
+  });
+
   it('writes the status filter to the URL and requests the list with it', async () => {
     await load();
     const router = TestBed.inject(Router);
