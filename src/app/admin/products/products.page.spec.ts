@@ -142,6 +142,12 @@ describe('ProductsPage', () => {
     );
   });
 
+  it('ignores a non-numeric type or technology in a hand-edited URL', async () => {
+    await load('/admin/produtos?type=abc&technology=2');
+
+    expect(requestedUrl).toBe(`${apiUrl('/products')}?categoryId=2&sort=name&page=0&size=20`);
+  });
+
   it('changes the status through the dialog offering the other two statuses', async () => {
     await load();
 

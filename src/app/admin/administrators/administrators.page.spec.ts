@@ -167,6 +167,37 @@ describe('AdministratorsPage', () => {
     );
   });
 
+  it('goes back one page when deactivating empties the current one', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/administradores?page=1');
+    const emptyPage = {
+      content: [],
+      page: { size: 20, number: 1, totalElements: 20, totalPages: 1 },
+    };
+
+    await vi.waitFor(() =>
+      httpMock
+        .expectOne((r) => r.url === apiUrl('/administrators'))
+        .flush({ ...emptyPage, content: [administrator(2)] }),
+    );
+    await navigation;
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+
+    rowAt(0).querySelector<HTMLButtonElement>('[data-deactivate]')!.click();
+    await confirmDialog();
+    await vi.waitFor(() => httpMock.expectOne(apiUrl('/administrators/2')).flush(null));
+    await vi.waitFor(() =>
+      httpMock.expectOne((r) => r.url === apiUrl('/administrators')).flush(emptyPage),
+    );
+    await vi.waitFor(() => {
+      const request = httpMock.expectOne((r) => r.url === apiUrl('/administrators'));
+
+      expect(request.request.params.get('page')).toBe('0');
+      request.flush(pageOf(rows));
+    });
+  });
+
   it('does not deactivate when the confirmation is cancelled', async () => {
     await load();
 

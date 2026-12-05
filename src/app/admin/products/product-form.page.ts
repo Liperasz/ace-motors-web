@@ -75,7 +75,12 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
   protected readonly descriptionMax = DESCRIPTION_MAX;
   protected readonly longDescriptionMax = LONG_DESCRIPTION_MAX;
 
-  protected readonly productId = Number(this.route.snapshot.paramMap.get('id')) || null;
+  // id presente mas inválido (texto ou zero) não pode cair no modo de cadastro
+  private readonly rawId = this.route.snapshot.paramMap.get('id');
+  private readonly invalidId =
+    this.rawId !== null && !(Number.isInteger(Number(this.rawId)) && Number(this.rawId) > 0);
+
+  protected readonly productId = this.rawId !== null ? Number(this.rawId) || null : null;
   protected readonly types = signal<Category[]>([]);
   protected readonly technologies = signal<Category[]>([]);
   protected readonly loading = signal(false);
@@ -114,6 +119,12 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
   });
 
   ngOnInit(): void {
+    if (this.invalidId) {
+      void this.router.navigate(['/pagina-nao-encontrada'], { replaceUrl: true });
+
+      return;
+    }
+
     this.categoryService.types().subscribe((types) => this.types.set(types));
     this.categoryService
       .technologies()

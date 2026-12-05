@@ -218,7 +218,9 @@ export class ProductsPage implements OnInit {
     const query = readListQuery(this.route);
     const categoryIds = [query['type'], query['technology']]
       .filter((id) => id !== undefined)
-      .map(Number);
+      .map(Number)
+      // URL editada à mão pode trazer texto, que viraria NaN
+      .filter((id) => Number.isFinite(id));
 
     this.loading.set(true);
 

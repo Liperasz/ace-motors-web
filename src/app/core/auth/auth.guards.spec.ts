@@ -118,4 +118,17 @@ describe('auth guards', () => {
 
     expect(run(allPermissionsGuard, data)).toBe(true);
   });
+
+  it('denies allPermissionsGuard when the route has no roles', () => {
+    user('ADMINISTRATOR');
+
+    expect(
+      router.serializeUrl(run(allPermissionsGuard, {}) as ReturnType<Router['parseUrl']>),
+    ).toBe('/nao-autorizado');
+    expect(
+      router.serializeUrl(
+        run(allPermissionsGuard, { roles: [] }) as ReturnType<Router['parseUrl']>,
+      ),
+    ).toBe('/nao-autorizado');
+  });
 });

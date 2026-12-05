@@ -9,7 +9,7 @@ export interface StatusDialogData {
   title: string;
   options: { value: string; label: string }[];
   current?: string;
-  /** Envia a mudança; o diálogo só fecha se o `Observable` completar sem erro. */
+  /** Envia a mudança; o diálogo fecha no primeiro valor emitido e continua aberto, com a mensagem, se houver erro. */
   submit?: (result: StatusDialogResult) => Observable<unknown>;
 }
 

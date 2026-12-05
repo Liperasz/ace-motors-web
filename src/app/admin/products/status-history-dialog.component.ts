@@ -26,7 +26,7 @@ export interface StatusHistoryDialogData {
 
     @if (changes.length > 0) {
       <ol class="history__list">
-        @for (change of changes; track change.updateTime) {
+        @for (change of changes; track $index) {
           <li class="history__item">
             <p class="history__change">{{ describe(change) }}</p>
             <p class="history__meta">

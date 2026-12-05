@@ -56,7 +56,8 @@ export const allPermissionsGuard: CanActivateFn = (route) => {
   const router = inject(Router);
   const roles: string[] = route.data['roles'] ?? [];
 
-  if (roles.every((role) => authService.hasPermission(role))) {
+  // sem papéis configurados, nega (every em lista vazia seria true)
+  if (roles.length > 0 && roles.every((role) => authService.hasPermission(role))) {
     return true;
   }
 

@@ -1,6 +1,16 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { ProductImage } from '../../catalog/catalog.models';
 import { imageUrl } from '../../core/api/api-url';
@@ -33,6 +43,7 @@ export class GalleryManagerComponent {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(ErrorHandlerService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly productId = input.required<number>();
   readonly images = input.required<ProductImage[]>();
@@ -51,6 +62,12 @@ export class GalleryManagerComponent {
   protected readonly uploading = computed(() => this.progress() !== null);
 
   private nextPendingId = 0;
+  private destroyed = false;
+
+  constructor() {
+    // evita emitir `changed` depois que o componente saiu da tela
+    this.destroyRef.onDestroy(() => (this.destroyed = true));
+  }
 
   protected url(image: ProductImage): string | null {
     return imageUrl(image.url);
@@ -105,9 +122,17 @@ export class GalleryManagerComponent {
           ),
         );
 
+        if (this.destroyed) {
+          return;
+        }
+
         this.discard(item.id);
         this.changed.emit([...this.ordered(), image]);
       } catch (error) {
+        if (this.destroyed) {
+          return;
+        }
+
         this.reportUploadError(error);
 
         // o que falhou e o restante continuam na fila para tentar de novo
@@ -136,18 +161,21 @@ export class GalleryManagerComponent {
 
     this.busy.set(true);
 
-    this.productService.removeImage(this.productId(), image.id).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.changed.emit(
-          this.renumber(this.ordered().filter((current) => current.id !== image.id)),
-        );
-      },
-      error: (error) => {
-        this.busy.set(false);
-        this.errorHandler.handle(error);
-      },
-    });
+    this.productService
+      .removeImage(this.productId(), image.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.changed.emit(
+            this.renumber(this.ordered().filter((current) => current.id !== image.id)),
+          );
+        },
+        error: (error) => {
+          this.busy.set(false);
+          this.errorHandler.handle(error);
+        },
+      });
   }
 
   protected move(index: number, offset: number): void {
@@ -161,7 +189,7 @@ export class GalleryManagerComponent {
   private relocate(from: number, to: number): void {
     const previous = this.ordered();
 
-    if (this.busy() || to < 0 || to >= previous.length || from === to) {
+    if (this.busy() || this.uploading() || to < 0 || to >= previous.length || from === to) {
       return;
     }
 
@@ -178,6 +206,7 @@ export class GalleryManagerComponent {
         this.productId(),
         next.map((image) => image.id),
       )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.busy.set(false);

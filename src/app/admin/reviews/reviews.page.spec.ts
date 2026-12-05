@@ -203,4 +203,43 @@ describe('ReviewsPage', () => {
       request.flush(reviewsOf([review(2)], 3));
     });
   });
+
+  it('goes back one page when the reloaded page is empty', async () => {
+    const router = TestBed.inject(Router);
+
+    await open('/admin/avaliacoes?productId=7&page=1');
+
+    httpMock.expectOne(apiUrl('/products/7')).flush(product(7, 'Moto X'));
+    httpMock
+      .expectOne((r) => r.url === apiUrl('/products/7/reviews'))
+      .flush({
+        productId: 7,
+        averageRating: 4,
+        reviews: { content: [], page: { size: 20, number: 1, totalElements: 20, totalPages: 1 } },
+      });
+
+    await vi.waitFor(() => {
+      const request = httpMock.expectOne((r) => r.url === apiUrl('/products/7/reviews'));
+
+      expect(request.request.params.get('page')).toBe('0');
+      request.flush(reviewsOf([review(1)]));
+    });
+    expect(router.url).toBe('/admin/avaliacoes?productId=7');
+  });
+
+  it('clears the list when the fetch fails', async () => {
+    await openWithProduct();
+
+    expect(element().querySelector('[data-review]')).not.toBeNull();
+
+    TestBed.inject(Router).navigateByUrl('/admin/avaliacoes?productId=7&page=1');
+    await vi.waitFor(() =>
+      httpMock
+        .expectOne((r) => r.url === apiUrl('/products/7/reviews'))
+        .flush({}, { status: 500, statusText: 'Server Error' }),
+    );
+    harness.detectChanges();
+
+    expect(element().querySelector('[data-review]')).toBeNull();
+  });
 });

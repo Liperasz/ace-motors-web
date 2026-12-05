@@ -173,7 +173,6 @@ export const ADMIN_ROUTES: Routes = [
             (module) => module.AdministratorFormPage,
           ),
       },
-      // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },
 ];

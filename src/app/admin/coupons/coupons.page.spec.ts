@@ -86,6 +86,9 @@ describe('CouponsPage', () => {
     await load('/admin/cupons', [
       coupon(1),
       coupon(2, { type: 'FIXED_VALUE', value: 500000.5, active: false }),
+      coupon(3, { type: 'FIXED_VALUE', value: 500000 }),
+      coupon(4, { type: 'FIXED_VALUE', value: 49.9 }),
+      coupon(5, { value: 10.5 }),
     ]);
 
     const rows = element().querySelectorAll('tbody tr');
@@ -99,6 +102,9 @@ describe('CouponsPage', () => {
     expect(first).toContain('3 de 50');
     expect(second).toContain('Valor fixo');
     expect(second).toMatch(/R\$\s?500\.000,50/);
+    expect(rows[2].textContent).toMatch(/R\$\s?500\.000(?!,)/);
+    expect(rows[3].textContent).toMatch(/R\$\s?49,90/);
+    expect(rows[4].textContent).toContain('10,5%');
     expect(rows[0].querySelector('[data-toggle]')!.getAttribute('aria-checked')).toBe('true');
     expect(rows[1].querySelector('[data-toggle]')!.getAttribute('aria-checked')).toBe('false');
   });

@@ -151,6 +151,11 @@ export class AdministratorsPage implements OnInit {
       this.administrators.set(page.content);
       this.page.set(page.page);
       this.loading.set(false);
+
+      // desativou o último da página e ela ficou vazia, então volta uma página
+      if (page.content.length === 0 && page.page.number > 0) {
+        this.goToPage(page.page.number - 1);
+      }
     });
   }
 

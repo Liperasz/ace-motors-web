@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, formatNumber } from '@angular/common';
 import { Component, computed, DestroyRef, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -39,7 +39,8 @@ export class CouponsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly currency = new CurrencyPipe(inject(LOCALE_ID));
+  private readonly locale = inject(LOCALE_ID);
+  private readonly currency = new CurrencyPipe(this.locale);
 
   protected readonly canRegister = computed(() =>
     this.authService.hasPermission('ROLE_REGISTER_COUPON'),
@@ -155,13 +156,15 @@ export class CouponsPage implements OnInit {
     this.togglingIds.update((ids) => ids.filter((item) => item !== id));
   }
 
-  // cupom é o único valor em reais que mostra os centavos
+  // cupom é o único valor em reais que mostra os centavos, e só quando existem
   private formatValue(coupon: Coupon): string {
     if (coupon.type === 'PERCENTAGE') {
-      return `${coupon.value}%`;
+      return `${formatNumber(coupon.value, this.locale, '1.0-2')}%`;
     }
 
-    return this.currency.transform(coupon.value, 'BRL', 'symbol', '1.2-2') ?? '';
+    const digits = Number.isInteger(coupon.value) ? '1.0-0' : '1.2-2';
+
+    return this.currency.transform(coupon.value, 'BRL', 'symbol', digits) ?? '';
   }
 
   private applyFilters(): void {

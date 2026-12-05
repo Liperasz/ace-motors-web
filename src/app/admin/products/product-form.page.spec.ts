@@ -54,6 +54,7 @@ describe('ProductFormPage', () => {
             canDeactivate: [unsavedChangesGuard],
           },
           { path: 'admin/produtos', component: ProductFormPage },
+          { path: 'pagina-nao-encontrada', component: ProductFormPage },
         ]),
         {
           provide: AuthService,
@@ -122,6 +123,17 @@ describe('ProductFormPage', () => {
   function save() {
     element().querySelector<HTMLButtonElement>('[data-save]')!.click();
   }
+
+  it('treats a non-numeric or zero id as not found instead of create mode', async () => {
+    harness = await RouterTestingHarness.create();
+
+    for (const id of ['abc', '0']) {
+      await harness.navigateByUrl(`/admin/produtos/${id}`);
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/pagina-nao-encontrada'));
+
+      httpMock.expectNone((request) => request.method === 'POST');
+    }
+  });
 
   it('keeps save disabled while the product is loading', async () => {
     harness = await RouterTestingHarness.create();

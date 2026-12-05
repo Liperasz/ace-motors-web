@@ -15,7 +15,12 @@
         let first = $first;
         let last = $last
       ) {
-        <li class="gallery__item" cdkDrag [cdkDragDisabled]="busy()" [attr.data-image]="image.id">
+        <li
+          class="gallery__item"
+          cdkDrag
+          [cdkDragDisabled]="busy() || uploading()"
+          [attr.data-image]="image.id"
+        >
           <img
             class="gallery__thumb"
             [src]="url(image)"
@@ -34,7 +39,7 @@
               type="button"
               data-left
               aria-label="Mover para a esquerda"
-              [disabled]="first || busy()"
+              [disabled]="first || busy() || uploading()"
               (click)="move(index, -1)"
             >
               ←
@@ -44,7 +49,7 @@
               type="button"
               data-right
               aria-label="Mover para a direita"
-              [disabled]="last || busy()"
+              [disabled]="last || busy() || uploading()"
               (click)="move(index, 1)"
             >
               →

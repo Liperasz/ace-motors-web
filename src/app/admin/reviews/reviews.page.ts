@@ -4,11 +4,10 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import {
   catchError,
   debounceTime,
-  EMPTY,
+  firstValueFrom,
   forkJoin,
   map,
   merge,
@@ -83,6 +82,13 @@ export class ReviewsPage implements OnInit {
         this.reviews.set(reviews?.reviews.content ?? []);
         this.page.set(reviews?.reviews.page ?? null);
         this.loading.set(false);
+
+        // removeu a última avaliação de uma página que não é a primeira, então volta uma página
+        const number = reviews?.reviews.page.number ?? 0;
+
+        if (reviews && reviews.reviews.content.length === 0 && number > 0) {
+          this.goToPage(number - 1);
+        }
       });
   }
 
@@ -153,7 +159,8 @@ export class ReviewsPage implements OnInit {
         this.loading.set(false);
         this.errorHandler.handle(error);
 
-        return EMPTY;
+        // limpa o que estava na tela para não mostrar dados de outra busca
+        return of({ product: null, reviews: null });
       }),
     );
   }
