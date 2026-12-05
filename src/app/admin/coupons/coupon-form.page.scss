@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.coupon-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 60rem;
+}
+
+.coupon-form__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.coupon-form__title {
+  margin: 0;
+}
+
+.coupon-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.coupon-form__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.coupon-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-m);
+}
+
+.coupon-form__usage {
+  max-width: 12rem;
+}
+
+.coupon-form__delete {
+  margin-left: auto;
+  border-color: var(--danger);
+  color: var(--danger-text);
+}

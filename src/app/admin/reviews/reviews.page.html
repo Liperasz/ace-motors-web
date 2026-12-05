@@ -1,0 +1,87 @@
+<section class="reviews">
+  <header class="reviews__header">
+    <h1 class="page-title reviews__title">Avaliações</h1>
+  </header>
+
+  @if (product(); as selected) {
+    <div class="panel reviews__selected" data-product>
+      <p class="reviews__name">{{ selected.name }}</p>
+      <button class="button button--ghost" type="button" (click)="clearProduct()">
+        Trocar produto
+      </button>
+    </div>
+  } @else {
+    <div class="field reviews__picker">
+      <label for="reviews-product">Produto</label>
+      <input
+        id="reviews-product"
+        class="input"
+        name="product"
+        type="search"
+        autocomplete="off"
+        placeholder="Busque pelo nome"
+        [formControl]="search"
+      />
+
+      @if (options().length > 0) {
+        <ul class="reviews__options">
+          @for (option of options(); track option.id) {
+            <li>
+              <button class="reviews__option" type="button" data-option (click)="choose(option)">
+                {{ option.name }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <p class="reviews__hint">Escolha um produto para ver as avaliações dele.</p>
+  }
+
+  @if (product()) {
+    <div class="reviews__list" [attr.aria-busy]="loading()">
+      @for (review of reviews(); track review.id) {
+        <article class="panel review" data-review>
+          <header class="review__header">
+            <b>{{ review.clientName }}</b>
+            <span
+              class="review__stars gold-text"
+              [attr.aria-label]="review.rating + ' de 5 estrelas'"
+            >
+              @for (star of stars; track star) {
+                @if (star <= review.rating) {
+                  <span aria-hidden="true">★</span>
+                }
+              }
+            </span>
+            <time class="review__date">{{ review.createdAt | date: 'dd/MM/yyyy' }}</time>
+          </header>
+
+          @if (review.comment) {
+            <p class="review__comment">{{ review.comment }}</p>
+          }
+
+          @if (canModerate()) {
+            <button
+              class="button button--ghost review__remove"
+              type="button"
+              data-remove
+              (click)="remove(review)"
+            >
+              Remover
+            </button>
+          }
+        </article>
+      } @empty {
+        @if (!loading()) {
+          <p class="reviews__hint">Este produto ainda não tem avaliações.</p>
+        }
+      }
+    </div>
+
+    @if (page(); as pageInfo) {
+      <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+    }
+  }
+</section>

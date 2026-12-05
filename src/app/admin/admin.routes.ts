@@ -100,6 +100,37 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./orders/order-detail.page').then((module) => module.OrderDetailPage),
       },
+      {
+        path: 'cupons',
+        title: 'Cupons',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_COUPON'] },
+        loadComponent: () => import('./coupons/coupons.page').then((module) => module.CouponsPage),
+      },
+      {
+        path: 'cupons/novo',
+        title: 'Novo cupom',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_COUPON'] },
+        loadComponent: () =>
+          import('./coupons/coupon-form.page').then((module) => module.CouponFormPage),
+      },
+      {
+        path: 'cupons/:id',
+        title: 'Editar cupom',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_COUPON'] },
+        loadComponent: () =>
+          import('./coupons/coupon-form.page').then((module) => module.CouponFormPage),
+      },
+      {
+        path: 'avaliacoes',
+        title: 'Avaliações',
+        // qualquer administrador vê a moderação, então não há permissionGuard aqui
+        loadComponent: () => import('./reviews/reviews.page').then((module) => module.ReviewsPage),
+      },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },
