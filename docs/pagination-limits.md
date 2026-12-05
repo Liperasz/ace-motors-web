@@ -38,7 +38,7 @@ isso, os itens seguintes subiriam uma posição e a próxima página pularia um.
 
 | Tela / funcionalidade | Código | Como funciona |
 | --- | --- | --- |
-| Corredor da vitrine (home) | `catalog/product.service.ts` (`showcase`), `showcase/home.page.ts` | Uma página por tipo de veículo, em paralelo: os 10 mais caros (`sort=price,desc`). A vitrine não baixa mais o catálogo inteiro. |
+| Corredor da vitrine (home) | `catalog/product.service.ts` (`all`), `showcase/home.page.ts` | `fetchAllPages`: o corredor mostra todos os produtos, como pede o spec (seção 6.1), inclusive os sem tipo de veículo. |
 | Categorias do catálogo (filtros, formulário de produto, filtro do admin) | `catalog/category.service.ts` | `fetchAllPages`, uma vez por sessão. As sem ordem de exibição vão para o fim (ajuste feito sobre a lista completa). |
 | Favoritos | `account/favorite.service.ts`, `account/favorites.page.ts` | Página: 12 por vez, mais novos primeiro. Mapa de ids do coração: `fetchAllPages`, independente da página mostrada. |
 | Endereços do cliente | `account/address.service.ts`, `addresses.page.ts`, `checkout/checkout.page.ts` | 10 por vez, "Carregar mais" na conta e no checkout. |
