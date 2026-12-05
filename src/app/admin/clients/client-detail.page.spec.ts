@@ -127,7 +127,7 @@ describe('ClientDetailPage', () => {
     expect(text).toContain('ana@exemplo.com');
     expect(text).toContain('05/03/2026');
     expect(text).toContain('Rua das Flores');
-    expect(text).toContain('81987654321');
+    expect(text).toContain('(81) 98765-4321');
     expect(items[0].textContent).toContain('por Bia');
     expect(items[1].textContent).toContain('por Caio');
     expect(items[1].textContent).toContain('Fraude');

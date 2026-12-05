@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ErrorHandlerService } from '../../core/errors/error-handler.service';
 import { CLIENT_STATUS_LABELS, Client, ClientStatus, ClientStatusChange } from '../admin.models';
 import { StatusDialogComponent, StatusDialogData } from '../shared/status-dialog.component';
+import { formatPhone } from '../../shared/phone';
 import { ClientAdminService } from './client-admin.service';
 
 const PAGE_SIZE = 20;
@@ -40,6 +41,7 @@ export class ClientDetailPage implements OnInit {
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly statusLabels = CLIENT_STATUS_LABELS;
+  protected readonly format = formatPhone;
   protected readonly canBlock = computed(() => this.authService.hasPermission('ROLE_BLOCK_CLIENT'));
 
   protected readonly client = signal<Client | null>(null);

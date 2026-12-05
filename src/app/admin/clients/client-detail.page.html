@@ -95,7 +95,7 @@
         <h2 id="client-phones-title" class="client__heading">Telefones</h2>
 
         @for (phone of phones().items; track phone.id) {
-          <p class="client__entry">{{ phone.number }}</p>
+          <p class="client__entry">{{ format(phone.number) }}</p>
         } @empty {
           <p class="client__empty">Nenhum telefone cadastrado.</p>
         }
