@@ -123,6 +123,44 @@ describe('ProductFormPage', () => {
     element().querySelector<HTMLButtonElement>('[data-save]')!.click();
   }
 
+  it('keeps save disabled while the product is loading', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/produtos/7');
+
+    await vi.waitFor(() => {
+      const request = httpMock.match(`${apiUrl('/categories')}?size=2000`);
+
+      expect(request.length).toBeGreaterThan(0);
+      request.forEach((item) => item.flush(categories));
+    });
+    await vi.waitFor(() => expect(httpMock.match(apiUrl('/products/7')).length).toBe(1));
+    harness.detectChanges();
+
+    expect(element().querySelector<HTMLButtonElement>('[data-save]')!.disabled).toBe(true);
+    void navigation;
+  });
+
+  it('keeps save disabled after a failed load', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/produtos/7');
+
+    await vi.waitFor(() => {
+      const request = httpMock.match(`${apiUrl('/categories')}?size=2000`);
+
+      expect(request.length).toBeGreaterThan(0);
+      request.forEach((item) => item.flush(categories));
+    });
+    await vi.waitFor(() =>
+      httpMock
+        .expectOne(apiUrl('/products/7'))
+        .flush(null, { status: 500, statusText: 'Server Error' }),
+    );
+    await navigation;
+    harness.detectChanges();
+
+    expect(element().querySelector<HTMLButtonElement>('[data-save]')!.disabled).toBe(true);
+  });
+
   it('does not show the gallery when creating', async () => {
     await open('/admin/produtos/novo');
 

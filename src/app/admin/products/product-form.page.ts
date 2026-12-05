@@ -79,6 +79,7 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
   protected readonly types = signal<Category[]>([]);
   protected readonly technologies = signal<Category[]>([]);
   protected readonly loading = signal(false);
+  protected readonly loadFailed = signal(false);
   protected readonly product = signal<Product | null>(null);
   protected readonly busy = signal(false);
   protected readonly canRemove = computed(() =>
@@ -147,7 +148,7 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
   protected save(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid || this.busy()) {
+    if (this.form.invalid || this.busy() || this.loading() || this.loadFailed()) {
       return;
     }
 
@@ -220,6 +221,7 @@ export class ProductFormPage implements OnInit, HasUnsavedChanges {
       },
       error: (error) => {
         this.loading.set(false);
+        this.loadFailed.set(true);
         this.errorHandler.handle(error);
       },
     });

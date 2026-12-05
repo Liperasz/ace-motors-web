@@ -284,6 +284,42 @@ describe('CategoryFormPage', () => {
     expect(element().querySelector('[data-delete]')).toBeNull();
   });
 
+  it('keeps save disabled while the category and template are loading', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/categorias/5');
+
+    await vi.waitFor(() => httpMock.expectOne(apiUrl('/categories/5')).flush(vehicleType));
+    await vi.waitFor(() =>
+      expect(httpMock.match(apiUrl('/categories/5/spec-template')).length).toBe(0),
+    );
+    harness.detectChanges();
+
+    const button = () => element().querySelector<HTMLButtonElement>('[data-save]')!;
+
+    expect(button().disabled).toBe(true);
+    button().click();
+    expect(httpMock.match(apiUrl('/categories/5')).length).toBe(0);
+
+    await navigation;
+  });
+
+  it('keeps save disabled after a failed load', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/categorias/5');
+
+    await vi.waitFor(() => httpMock.expectOne(apiUrl('/categories/5')).flush(vehicleType));
+    await vi.waitFor(() =>
+      httpMock
+        .expectOne(apiUrl('/categories/5/spec-template'))
+        .flush(null, { status: 500, statusText: 'Server Error' }),
+    );
+    await navigation;
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+
+    expect(element().querySelector<HTMLButtonElement>('[data-save]')!.disabled).toBe(true);
+  });
+
   it('flags unsaved changes', async () => {
     await open('/admin/categorias/nova');
 

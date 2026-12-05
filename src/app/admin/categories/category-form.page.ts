@@ -51,6 +51,7 @@ export class CategoryFormPage implements OnInit, HasUnsavedChanges {
 
   protected readonly categoryId = Number(this.route.snapshot.paramMap.get('id')) || null;
   protected readonly loading = signal(false);
+  protected readonly loadFailed = signal(false);
   protected readonly busy = signal(false);
   protected readonly errors = signal<string[]>([]);
   protected readonly canRemove = computed(() =>
@@ -94,7 +95,7 @@ export class CategoryFormPage implements OnInit, HasUnsavedChanges {
   protected save(): void {
     this.form.markAllAsTouched();
 
-    if (this.form.invalid || this.busy()) {
+    if (this.form.invalid || this.busy() || this.loading() || this.loadFailed()) {
       return;
     }
 
@@ -176,6 +177,7 @@ export class CategoryFormPage implements OnInit, HasUnsavedChanges {
         },
         error: (error) => {
           this.loading.set(false);
+          this.loadFailed.set(true);
           this.errorHandler.handle(error);
         },
       });

@@ -164,7 +164,14 @@
     }
 
     <div class="form-actions">
-      <button class="button" type="submit" data-save [disabled]="busy()">Salvar produto</button>
+      <button
+        class="button"
+        type="submit"
+        data-save
+        [disabled]="busy() || loading() || loadFailed()"
+      >
+        Salvar produto
+      </button>
       <a class="button button--ghost" routerLink="/admin/produtos">Voltar</a>
 
       @if (productId !== null && canRemove()) {

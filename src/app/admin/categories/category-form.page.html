@@ -98,7 +98,14 @@
     }
 
     <div class="form-actions">
-      <button class="button" type="submit" data-save [disabled]="busy()">Salvar categoria</button>
+      <button
+        class="button"
+        type="submit"
+        data-save
+        [disabled]="busy() || loading() || loadFailed()"
+      >
+        Salvar categoria
+      </button>
       <a class="button button--ghost" routerLink="/admin/categorias">Voltar</a>
 
       @if (categoryId !== null && canRemove()) {
