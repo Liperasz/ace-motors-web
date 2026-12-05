@@ -45,8 +45,30 @@ Estas são as rotas da aplicação. As rotas de compra (`/carrinho`, `/finalizar
 - `/conta/telefones`: telefones de contato.
 - `/conta/pagamentos`: formas de pagamento salvas.
 - `/conta/favoritos`: veículos marcados como favoritos.
+- `/admin/painel`: painel de vendas, com gráficos e exportação em PDF.
+- `/admin/pedidos`: lista de pedidos.
+- `/admin/pedidos/:id`: detalhe de um pedido.
+- `/admin/produtos`: lista de produtos.
+- `/admin/produtos/novo`: cadastro de um novo produto.
+- `/admin/produtos/:id`: edição de um produto.
+- `/admin/categorias`: lista de categorias.
+- `/admin/categorias/nova`: cadastro de uma nova categoria.
+- `/admin/categorias/:id`: edição de uma categoria.
+- `/admin/clientes`: busca de clientes.
+- `/admin/clientes/:id`: dados de um cliente.
+- `/admin/cupons`: lista de cupons.
+- `/admin/cupons/novo`: cadastro de um novo cupom.
+- `/admin/cupons/:id`: edição de um cupom.
+- `/admin/avaliacoes`: moderação de avaliações.
+- `/admin/administradores`: lista de administradores.
+- `/admin/administradores/novo`: cadastro de um novo administrador. Exige as permissões de super administrador e de cadastro de administrador.
+- `/admin/administradores/:id`: edição de um administrador. Também exige as duas permissões.
 - `/nao-autorizado`: aviso de área reservada.
 - `/pagina-nao-encontrada`: página de caminho inexistente. Qualquer endereço desconhecido cai aqui.
+
+## Painel administrativo
+
+Só administradores entram na área `/admin`. Cada administrador vê apenas as seções e as ações liberadas pelas suas permissões, que chegam no token como papéis `ROLE_*`. Uma seção que exige uma permissão que o administrador não tem não aparece no menu, e a rota dela também fica bloqueada. Ao abrir `/admin`, o administrador vai direto para a primeira seção que ele pode ver.
 
 ## Testes
 
