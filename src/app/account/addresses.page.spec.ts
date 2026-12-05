@@ -17,6 +17,10 @@ const ADDRESS: Address = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
+function pageOf(content: Address[], number = 0, totalPages = 1) {
+  return { content, page: { size: 10, number, totalElements: content.length, totalPages } };
+}
+
 describe('AddressesPage', () => {
   const addressService = { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const confirmService = { ask: vi.fn() };
@@ -24,7 +28,7 @@ describe('AddressesPage', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    addressService.list.mockReturnValue(of([ADDRESS]));
+    addressService.list.mockReturnValue(of(pageOf([ADDRESS])));
     addressService.remove.mockReturnValue(of(undefined));
 
     TestBed.configureTestingModule({
@@ -54,8 +58,23 @@ describe('AddressesPage', () => {
     expect(element.querySelector('[data-address]')?.textContent).toContain('Rua das Flores, 100');
   });
 
+  it('loads the next page when "Carregar mais" is clicked', async () => {
+    const second = { ...ADDRESS, id: 9, street: 'Rua Nova' };
+
+    addressService.list.mockReturnValueOnce(of(pageOf([ADDRESS], 0, 2)));
+    addressService.list.mockReturnValueOnce(of(pageOf([second], 1, 2)));
+    await render();
+
+    (element.querySelector('[data-more]') as HTMLButtonElement).click();
+    TestBed.tick();
+
+    expect(addressService.list).toHaveBeenLastCalledWith(1, 10);
+    expect(element.querySelectorAll('[data-address]').length).toBe(2);
+    expect(element.querySelector('[data-more]')).toBeNull();
+  });
+
   it('shows the empty state', async () => {
-    addressService.list.mockReturnValue(of([]));
+    addressService.list.mockReturnValue(of(pageOf([])));
     await render();
 
     expect(element.textContent).toContain('Nenhum endereço salvo ainda.');

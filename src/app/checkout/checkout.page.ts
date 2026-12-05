@@ -32,6 +32,7 @@ import { StepperComponent } from './stepper.component';
 
 const STEP_LABELS = ['Endereço', 'Cupom', 'Revisão', 'Pagamento'];
 const ADDRESS_STEP = 0;
+const ADDRESS_PAGE_SIZE = 10;
 const COUPON_STEP = 1;
 const REVIEW_STEP = 2;
 const PAYMENT_STEP = 3;
@@ -78,6 +79,8 @@ export class CheckoutPage implements OnInit {
   protected readonly addresses = signal<Address[]>([]);
   protected readonly selectedAddressId = signal<number | null>(null);
   protected readonly addingAddress = signal(false);
+  protected readonly hasMoreAddresses = signal(false);
+  protected readonly loadingAddresses = signal(false);
   protected readonly coupon = signal<CouponValidation | null>(null);
   protected readonly couponError = signal<string | null>(null);
   protected readonly applying = signal(false);
@@ -99,6 +102,8 @@ export class CheckoutPage implements OnInit {
   });
   protected readonly discount = computed(() => this.coupon()?.discount ?? 0);
   protected readonly total = computed(() => this.coupon()?.total ?? this.subtotal());
+  private nextAddressPage = 0;
+
   protected readonly selectedAddress = computed(
     () => this.addresses().find((address) => address.id === this.selectedAddressId()) ?? null,
   );
@@ -114,9 +119,31 @@ export class CheckoutPage implements OnInit {
       error: (error) => this.errorHandler.handle(error),
     });
 
-    this.addressService.list().subscribe({
-      next: (addresses) => this.addresses.set(addresses),
-      error: (error) => this.errorHandler.handle(error),
+    this.loadMoreAddresses();
+  }
+
+  protected loadMoreAddresses(): void {
+    if (this.loadingAddresses()) {
+      return;
+    }
+
+    this.loadingAddresses.set(true);
+
+    this.addressService.list(this.nextAddressPage, ADDRESS_PAGE_SIZE).subscribe({
+      next: (page) => {
+        // um endereço criado agora pode já estar na lista: não duplica
+        this.addresses.update((current) => [
+          ...current,
+          ...page.content.filter((address) => !current.some((entry) => entry.id === address.id)),
+        ]);
+        this.hasMoreAddresses.set(page.page.number + 1 < page.page.totalPages);
+        this.nextAddressPage++;
+        this.loadingAddresses.set(false);
+      },
+      error: (error) => {
+        this.loadingAddresses.set(false);
+        this.errorHandler.handle(error);
+      },
     });
   }
 

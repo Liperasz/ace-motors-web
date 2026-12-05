@@ -7,6 +7,8 @@ import { Address } from './account.models';
 import { AddressService } from './address.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
+const PAGE_SIZE = 10;
+
 @Component({
   selector: 'am-addresses-page',
   imports: [AddressFormComponent, PageHeadingComponent],
@@ -21,18 +23,40 @@ export class AddressesPage implements OnInit {
   protected readonly addresses = signal<Address[]>([]);
   protected readonly loaded = signal(false);
   protected readonly removing = signal(false);
+  protected readonly hasMore = signal(false);
+  protected readonly loading = signal(false);
+
+  private nextPage = 0;
 
   // `'new'` abre o formulário de criação; um número abre a edição daquele endereço
   protected readonly editing = signal<'new' | number | null>(null);
 
   ngOnInit(): void {
-    this.addressService.list().subscribe({
-      next: (addresses) => {
-        this.addresses.set(addresses);
+    this.loadMore();
+  }
+
+  protected loadMore(): void {
+    if (this.loading()) {
+      return;
+    }
+
+    this.loading.set(true);
+
+    this.addressService.list(this.nextPage, PAGE_SIZE).subscribe({
+      next: (page) => {
+        // um endereço salvo agora pode já estar na lista: não duplica
+        this.addresses.update((current) => [
+          ...current,
+          ...page.content.filter((address) => !current.some((entry) => entry.id === address.id)),
+        ]);
+        this.hasMore.set(page.page.number + 1 < page.page.totalPages);
+        this.nextPage++;
         this.loaded.set(true);
+        this.loading.set(false);
       },
       error: (error) => {
         this.loaded.set(true);
+        this.loading.set(false);
         this.errorHandler.handle(error);
       },
     });

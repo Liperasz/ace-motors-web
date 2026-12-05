@@ -1,21 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { apiUrl } from '../core/api/api-url';
 import { Address, AddressRequest } from './account.models';
-
-const MAX_PAGE_SIZE = 2000;
 
 /** Endereços salvos do cliente logado. */
 @Injectable({ providedIn: 'root' })
 export class AddressService {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Address[]> {
-    return this.http
-      .get<Page<Address>>(`${apiUrl('/me/addresses')}?size=${MAX_PAGE_SIZE}`)
-      .pipe(map((response) => response.content));
+  list(page = 0, size = 10): Observable<Page<Address>> {
+    return this.http.get<Page<Address>>(
+      `${apiUrl('/me/addresses')}?page=${page}&size=${size}&sort=id,asc`,
+    );
   }
 
   create(body: AddressRequest): Observable<Address> {
