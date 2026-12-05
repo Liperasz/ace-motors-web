@@ -12,6 +12,7 @@ Aqui ficam as alterações que a API `ace-motors` precisa receber para o site co
 | 06 | [Grupos de categoria e filtro por várias categorias](06-category-groups-and-multi-filter.md) | Feita (API) |
 | 07 | [Itens que o cliente ainda pode avaliar](07-reviewable-order-items.md) | Feita (API) |
 | 08 | [Confirmação de e-mail no cadastro](08-email-verification.md) | Feita (API) |
+| 09 | [Código do erro no 403 do login](09-error-code-in-token-403.md) | Proposta |
 
 Situações possíveis: Proposta → Combinada → Feita (API) → Utilizada (web).
 
