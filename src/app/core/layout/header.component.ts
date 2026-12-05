@@ -167,11 +167,13 @@ export class HeaderComponent {
         0.3,
       )
       .fromTo(
-        panel.querySelectorAll('.menu__pool, .menu__symbol'),
+        panel.querySelector('.menu__pool'),
         { opacity: 0 },
         { opacity: 1, duration: 1.2 },
         0.7,
       )
+      // o símbolo fica apagado como no CSS: só acende até a opacidade dele
+      .from(panel.querySelector('.menu__symbol'), { opacity: 0, y: 16, duration: 1.2 }, 0.8)
       .fromTo(
         panel.querySelectorAll('.mask-line > span'),
         { yPercent: 110 },
