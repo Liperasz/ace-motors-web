@@ -46,18 +46,6 @@ export class VitrineGridComponent {
     markVehicleMorph();
   }
 
-  // a luz da vitrine se inclina na direção do cursor (só variáveis CSS, sem re-render)
-  protected onPointerMove(event: PointerEvent): void {
-    if (event.pointerType !== 'mouse') {
-      return;
-    }
-
-    const tile = event.currentTarget as HTMLElement;
-    const bounds = tile.getBoundingClientRect();
-
-    tile.style.setProperty('--light-x', ((event.clientX - bounds.left) / bounds.width).toFixed(3));
-  }
-
   // tipo e tecnologia, na ordem em que aparecem na vitrine
   private subtitleOf(product: VitrineItem): string[] {
     if (!product.categories) {

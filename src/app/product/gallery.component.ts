@@ -83,7 +83,7 @@ const SWIPE_PX = 50;
     </div>
   `,
   styles: `
-    // o visualizador é o palco escuro em tela cheia, com a penumbra azul do teto
+    // o visualizador é um fundo escuro liso em tela cheia: as fotos trazem o próprio estúdio
     .viewer {
       display: grid;
       grid-template-rows: auto 1fr auto;
@@ -91,9 +91,7 @@ const SWIPE_PX = 50;
       width: 100vw;
       height: 100svh;
       padding: var(--space-s) var(--gutter) var(--space-m);
-      background:
-        radial-gradient(60% 50% at 50% 0%, rgb(10 25 48 / 0.9), transparent 75%),
-        rgb(12 12 12 / 0.97);
+      background: rgb(12 12 12 / 0.97);
       color: var(--paper);
       touch-action: pan-y;
       animation: viewer-in var(--dur-3) var(--ease-out) both;
