@@ -96,3 +96,65 @@ export function slotLook(
     near: 1 - first,
   };
 }
+
+// a roda do mouse anda um veículo por gesto: acumula até o limiar e trava até a roda silenciar
+export const WHEEL_THRESHOLD = 60;
+export const WHEEL_QUIET_MS = 250;
+
+/** Estado do gesto da roda: deslocamento acumulado e a trava que dura até a roda silenciar. */
+export interface WheelGate {
+  accumulated: number;
+  locked: boolean;
+}
+
+export interface WheelOutcome {
+  /** Veículos a andar neste evento: -1, 0 ou 1. */
+  step: -1 | 0 | 1;
+  /** Se o corredor consumiu o evento (false: deixa a página rolar). */
+  consume: boolean;
+}
+
+/**
+ * Decide o que um evento de roda vertical faz. Nas pontas o evento passa para a página,
+ * para ela poder rolar até o trilho e o rodapé; dentro da trava o evento é engolido.
+ */
+export function wheelStep(
+  gate: WheelGate,
+  deltaY: number,
+  index: number,
+  count: number,
+): WheelOutcome {
+  const direction = Math.sign(deltaY);
+  const atEnd = (direction < 0 && index <= 0) || (direction > 0 && index >= count - 1);
+
+  if (direction === 0) {
+    return { step: 0, consume: false };
+  }
+
+  if (gate.locked) {
+    // a inércia que sobra depois de um passo não rola a página nem anda de novo
+    return { step: 0, consume: true };
+  }
+
+  if (atEnd) {
+    gate.accumulated = 0;
+
+    return { step: 0, consume: false };
+  }
+
+  // inverter o sentido recomeça a conta
+  if (Math.sign(gate.accumulated) !== direction) {
+    gate.accumulated = 0;
+  }
+
+  gate.accumulated += deltaY;
+
+  if (Math.abs(gate.accumulated) < WHEEL_THRESHOLD) {
+    return { step: 0, consume: true };
+  }
+
+  gate.accumulated = 0;
+  gate.locked = true;
+
+  return { step: direction as -1 | 1, consume: true };
+}

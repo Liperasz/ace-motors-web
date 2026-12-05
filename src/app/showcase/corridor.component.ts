@@ -27,6 +27,9 @@ import {
   slotLook,
   stepSpring,
   throwTarget,
+  WHEEL_QUIET_MS,
+  WheelGate,
+  wheelStep,
 } from './corridor-motion';
 
 const BRAND_PREFIX = /^Ace\s+/i;
@@ -93,6 +96,8 @@ export class CorridorComponent {
   private drag: Drag | null = null;
   private suppressClick = false;
   private wheelTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly wheelGate: WheelGate = { accumulated: 0, locked: false };
+  private wheelQuietTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -132,6 +137,7 @@ export class CorridorComponent {
     destroyRef.onDestroy(() => {
       cancelAnimationFrame(this.frame);
       clearTimeout(this.wheelTimer);
+      clearTimeout(this.wheelQuietTimer);
     });
   }
 
@@ -291,7 +297,13 @@ export class CorridorComponent {
   protected onWheel(event: WheelEvent): void {
     const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
 
-    if (!horizontal || this.width === 0) {
+    if (this.width === 0) {
+      return;
+    }
+
+    if (!horizontal) {
+      this.onVerticalWheel(event);
+
       return;
     }
 
@@ -308,6 +320,29 @@ export class CorridorComponent {
 
     clearTimeout(this.wheelTimer);
     this.wheelTimer = setTimeout(() => this.travelTo(this.index()), WHEEL_SETTLE_MS);
+  }
+
+  // roda do mouse: um veículo por gesto; nas pontas o evento segue para a página rolar
+  private onVerticalWheel(event: WheelEvent): void {
+    const count = this.items().length;
+    const outcome = wheelStep(this.wheelGate, event.deltaY, this.index(), count);
+
+    if (!outcome.consume) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // a trava só solta quando a roda fica quieta, então uma rajada vira um só passo
+    clearTimeout(this.wheelQuietTimer);
+    this.wheelQuietTimer = setTimeout(() => {
+      this.wheelGate.locked = false;
+      this.wheelGate.accumulated = 0;
+    }, WHEEL_QUIET_MS);
+
+    if (outcome.step !== 0) {
+      this.step(outcome.step);
+    }
   }
 
   private travelTo(index: number): void {

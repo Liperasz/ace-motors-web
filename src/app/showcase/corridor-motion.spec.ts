@@ -1,4 +1,11 @@
-import { dragPosition, slotLook, stepSpring, throwTarget } from './corridor-motion';
+import {
+  WheelGate,
+  dragPosition,
+  slotLook,
+  stepSpring,
+  throwTarget,
+  wheelStep,
+} from './corridor-motion';
 
 describe('corridor motion', () => {
   it('settles the spring exactly on the target without overshooting', () => {
@@ -37,5 +44,45 @@ describe('corridor motion', () => {
     expect(neighbour.scale).toBeCloseTo(0.56);
     expect(neighbour.near).toBe(0);
     expect(far.opacity).toBeCloseTo(0);
+  });
+});
+
+describe('corridor wheel gesture', () => {
+  const fresh = (): WheelGate => ({ accumulated: 0, locked: false });
+
+  it('accumulates small deltas and steps once the threshold is reached', () => {
+    const gate = fresh();
+
+    expect(wheelStep(gate, 25, 2, 5)).toEqual({ step: 0, consume: true });
+    expect(wheelStep(gate, 25, 2, 5)).toEqual({ step: 0, consume: true });
+    expect(wheelStep(gate, 25, 2, 5)).toEqual({ step: 1, consume: true });
+    expect(gate.locked).toBe(true);
+  });
+
+  it('steps backwards on a negative delta and restarts the count when the direction flips', () => {
+    const gate = fresh();
+
+    wheelStep(gate, 40, 2, 5);
+
+    expect(wheelStep(gate, -40, 2, 5)).toEqual({ step: 0, consume: true });
+    expect(wheelStep(gate, -40, 2, 5)).toEqual({ step: -1, consume: true });
+  });
+
+  it('swallows the rest of a burst while locked, so one burst is one vehicle', () => {
+    const gate = fresh();
+
+    expect(wheelStep(gate, 100, 2, 5).step).toBe(1);
+    expect(wheelStep(gate, 100, 3, 5)).toEqual({ step: 0, consume: true });
+    expect(wheelStep(gate, 100, 3, 5)).toEqual({ step: 0, consume: true });
+
+    gate.locked = false;
+
+    expect(wheelStep(gate, 100, 3, 5).step).toBe(1);
+  });
+
+  it('lets the event through at the first and last vehicle', () => {
+    expect(wheelStep(fresh(), 100, 4, 5)).toEqual({ step: 0, consume: false });
+    expect(wheelStep(fresh(), -100, 0, 5)).toEqual({ step: 0, consume: false });
+    expect(wheelStep(fresh(), -100, 4, 5).step).toBe(-1);
   });
 });
