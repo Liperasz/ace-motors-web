@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map, of, switchMap } from 'rxjs';
+import { Product } from '../catalog/catalog.models';
 import { CategoryService } from '../catalog/category.service';
 import { ProductService } from '../catalog/product.service';
 import { CategoryRailComponent } from './category-rail.component';
@@ -127,11 +128,21 @@ export class HomePage {
   protected load(): void {
     this.status.set('loading');
 
-    forkJoin([this.productService.all(), this.categoryService.groups()])
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    // uma página limitada por tipo, em paralelo: a vitrine não baixa o catálogo inteiro
+    this.categoryService
+      .groups()
+      .pipe(
+        switchMap((groups) =>
+          (groups.types.length > 0
+            ? forkJoin(groups.types.map((type) => this.productService.showcase(type.id)))
+            : of([] as Product[][])
+          ).pipe(map((pages) => ({ types: groups.types, products: pages.flat() }))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: ([products, groups]) => {
-          const corridor = buildCorridor(products, groups.types);
+        next: ({ products, types }) => {
+          const corridor = buildCorridor(products, types);
 
           this.corridor.set(corridor);
           this.index.set(corridor.startIndex);
