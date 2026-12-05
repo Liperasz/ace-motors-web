@@ -64,7 +64,7 @@
       <section class="panel" aria-labelledby="client-addresses-title">
         <h2 id="client-addresses-title" class="client__heading">Endereços</h2>
 
-        @for (address of addresses(); track address.id) {
+        @for (address of addresses().items; track address.id) {
           <p class="client__entry">
             {{ address.street }}, {{ address.number }}
             @if (address.complement) {
@@ -77,15 +77,39 @@
         } @empty {
           <p class="client__empty">Nenhum endereço cadastrado.</p>
         }
+
+        @if (addresses().hasMore) {
+          <button
+            class="button button--ghost"
+            type="button"
+            data-more="addresses"
+            [disabled]="addresses().loading"
+            (click)="loadMoreAddresses()"
+          >
+            {{ addresses().loading ? 'Carregando...' : 'Carregar mais' }}
+          </button>
+        }
       </section>
 
       <section class="panel" aria-labelledby="client-phones-title">
         <h2 id="client-phones-title" class="client__heading">Telefones</h2>
 
-        @for (phone of phones(); track phone.id) {
+        @for (phone of phones().items; track phone.id) {
           <p class="client__entry">{{ phone.number }}</p>
         } @empty {
           <p class="client__empty">Nenhum telefone cadastrado.</p>
+        }
+
+        @if (phones().hasMore) {
+          <button
+            class="button button--ghost"
+            type="button"
+            data-more="phones"
+            [disabled]="phones().loading"
+            (click)="loadMorePhones()"
+          >
+            {{ phones().loading ? 'Carregando...' : 'Carregar mais' }}
+          </button>
         }
       </section>
     </div>
@@ -93,9 +117,9 @@
     <section class="panel" aria-labelledby="client-history-title">
       <h2 id="client-history-title" class="client__heading">Histórico de status</h2>
 
-      @if (history().length > 0) {
+      @if (history().items.length > 0) {
         <ol class="client__history" data-history>
-          @for (change of history(); track change.id) {
+          @for (change of history().items; track change.id) {
             <li class="client__change">
               <p>{{ describe(change) }}</p>
               <p class="client__meta">
@@ -110,6 +134,18 @@
             </li>
           }
         </ol>
+
+        @if (history().hasMore) {
+          <button
+            class="button button--ghost"
+            type="button"
+            data-more="history"
+            [disabled]="history().loading"
+            (click)="loadMoreHistory()"
+          >
+            {{ history().loading ? 'Carregando...' : 'Carregar mais' }}
+          </button>
+        }
       } @else {
         <p class="client__empty">Nenhuma mudança registrada.</p>
       }
