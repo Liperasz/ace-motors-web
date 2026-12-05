@@ -110,6 +110,14 @@
 
 // variáveis que a página pode mexer: --beam-strength, --beam-shift, --pool-strength, --pool-spread, --vehicle-lift
 
+// com foto, feixe e poça somem: a iluminação vem do próprio render; sem foto (símbolo), o site ilumina
+:host(.stage--photo) {
+  .stage__beam,
+  .stage__pool {
+    display: none;
+  }
+}
+
 // acender a luz: a lâmpada estala, o feixe desce, o chão esquenta, o veículo surge e o título sobe
 :host(.stage--light-up) {
   .stage__lamp {

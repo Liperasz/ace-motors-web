@@ -5,10 +5,12 @@
   display: block;
 }
 
+// a foto já traz o próprio estúdio (fundo, spot e reflexo): a máscara dissolve as bordas no fundo
 .vehicle__hero {
   --stage-hero-height: max(30rem, calc(100svh - var(--header-height) - var(--buy-bar-height)));
+  --render-mask: radial-gradient(ellipse 64% 70% at 50% 50%, #000 60%, transparent 100%);
 
-  background: radial-gradient(70% 70% at 50% 0%, rgb(10 25 48 / 0.85), transparent 75%);
+  background: none;
 }
 
 .hero {

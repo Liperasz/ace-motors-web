@@ -12,14 +12,8 @@
   (pointercancel)="onPointerUp($event)"
   (wheel)="onWheel($event)"
 >
-  <div class="corridor__penumbra" aria-hidden="true"></div>
   <div #bays class="corridor__bays" aria-hidden="true"></div>
   <div class="corridor__floor" aria-hidden="true"></div>
-
-  <div #beam class="corridor__beam" aria-hidden="true">
-    <div class="corridor__lamp"></div>
-    <div class="corridor__cone"></div>
-  </div>
 
   @for (item of items(); track item.id; let position = $index) {
     <div
@@ -34,8 +28,6 @@
       (click)="onSlotClick(position, item)"
     >
       <div class="slot__body">
-        <div class="slot__pool"></div>
-
         @if (vehicleUrl(item); as url) {
           <img
             class="slot__image"
@@ -46,7 +38,6 @@
             decoding="async"
             draggable="false"
           />
-          <img class="slot__reflection" [src]="url" alt="" loading="lazy" draggable="false" />
         } @else {
           <img
             class="slot__symbol"

@@ -79,7 +79,6 @@ export class CorridorComponent {
   private readonly router = inject(Router);
   private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
   private readonly bays = viewChild<ElementRef<HTMLElement>>('bays');
-  private readonly beam = viewChild<ElementRef<HTMLElement>>('beam');
   private readonly progress = viewChild<ElementRef<HTMLElement>>('progress');
   private readonly slots = viewChildren<ElementRef<HTMLElement>>('slot');
 
@@ -411,16 +410,7 @@ export class CorridorComponent {
       element.style.visibility = '';
       element.style.transform = `translate3d(${distance * spacing}px, ${-lift}px, 0) scale(${look.scale})`;
       element.style.opacity = String(look.opacity);
-      element.style.setProperty('--near', look.near.toFixed(3));
     });
-
-    // o feixe fica fixo e enfraquece no meio da viagem, entre um veículo e outro
-    const between = Math.abs(position - Math.round(position));
-    const beam = this.beam()?.nativeElement;
-
-    if (beam) {
-      beam.style.opacity = String(1 - between * 0.9);
-    }
 
     // as colunas do fundo andam mais devagar que os veículos: é isso que dá profundidade
     const bays = this.bays()?.nativeElement;
