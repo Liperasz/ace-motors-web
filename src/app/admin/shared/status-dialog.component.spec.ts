@@ -1,6 +1,8 @@
+import type { Mock } from 'vitest';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import {
   StatusDialogComponent,
   StatusDialogData,
@@ -47,12 +49,12 @@ describe('StatusDialogComponent', () => {
     TestBed.tick();
   }
 
-  it('cannot be submitted without notes', async () => {
-    submitButton().click();
-    TestBed.tick();
-
+  it('cannot be submitted without notes', () => {
     let closed = false;
     ref.closed.subscribe(() => (closed = true));
+
+    submitButton().click();
+    TestBed.tick();
 
     expect(closed).toBe(false);
     expect(document.querySelector('.cdk-dialog-container')).not.toBeNull();
@@ -74,5 +76,51 @@ describe('StatusDialogComponent', () => {
     TestBed.tick();
 
     expect(document.querySelector('[role="alert"]')?.textContent).toContain('Transição inválida.');
+  });
+
+  describe('with a submit callback', () => {
+    let submit: Mock<NonNullable<StatusDialogData['submit']>>;
+
+    beforeEach(() => {
+      ref.close();
+      submit = vi.fn<NonNullable<StatusDialogData['submit']>>();
+      ref = TestBed.inject(Dialog).open<
+        StatusDialogResult | undefined,
+        StatusDialogData,
+        StatusDialogComponent
+      >(StatusDialogComponent, { data: { ...data, submit } });
+      TestBed.tick();
+    });
+
+    it('stays open and shows the API message when the request fails', () => {
+      submit.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({ status: 400, error: [{ userMessage: 'Transição inválida.' }] }),
+        ),
+      );
+      let closed = false;
+      ref.closed.subscribe(() => (closed = true));
+
+      type('Motivo');
+      submitButton().click();
+      TestBed.tick();
+
+      expect(closed).toBe(false);
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+        'Transição inválida.',
+      );
+      expect(submitButton().disabled).toBe(false);
+    });
+
+    it('closes with the result once the request succeeds', async () => {
+      submit.mockReturnValue(of(null));
+      const result = firstValueFrom(ref.closed);
+
+      type('Motivo');
+      submitButton().click();
+
+      expect(await result).toEqual({ status: 'CANCELLED', notes: 'Motivo' });
+    });
   });
 });

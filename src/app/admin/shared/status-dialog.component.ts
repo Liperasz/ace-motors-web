@@ -1,12 +1,16 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ErrorHandlerService } from '../../core/errors/error-handler.service';
 import { FieldErrorComponent } from '../../shared/field-error/field-error.component';
 
 export interface StatusDialogData {
   title: string;
   options: { value: string; label: string }[];
   current?: string;
+  /** Envia a mudança; o diálogo só fecha se o `Observable` completar sem erro. */
+  submit?: (result: StatusDialogResult) => Observable<unknown>;
 }
 
 export interface StatusDialogResult {
@@ -49,8 +53,17 @@ const NOTES_MAX_LENGTH = 255;
     }
 
     <div class="status-dialog__actions">
-      <button class="button button--ghost" type="button" (click)="dialogRef.close()">Voltar</button>
-      <button class="button" type="button" data-submit (click)="submit()">Confirmar</button>
+      <button
+        class="button button--ghost"
+        type="button"
+        [disabled]="busy()"
+        (click)="dialogRef.close()"
+      >
+        Voltar
+      </button>
+      <button class="button" type="button" data-submit [disabled]="busy()" (click)="submit()">
+        Confirmar
+      </button>
     </div>
   `,
   styles: `
@@ -99,7 +112,10 @@ export class StatusDialogComponent {
     inject<DialogRef<StatusDialogResult | undefined, StatusDialogComponent>>(DialogRef);
 
   protected readonly notesMaxLength = NOTES_MAX_LENGTH;
+  private readonly errorHandler = inject(ErrorHandlerService);
+
   protected readonly error = signal('');
+  protected readonly busy = signal(false);
   protected readonly status = new FormControl(this.initialStatus(), { nonNullable: true });
   protected readonly notes = new FormControl('', {
     nonNullable: true,
@@ -112,13 +128,30 @@ export class StatusDialogComponent {
   }
 
   protected submit(): void {
-    if (this.notes.invalid || this.notes.value.trim() === '') {
+    if (this.busy() || this.notes.invalid || this.notes.value.trim() === '') {
       this.notes.markAsTouched();
 
       return;
     }
 
-    this.dialogRef.close({ status: this.status.value, notes: this.notes.value.trim() });
+    const result = { status: this.status.value, notes: this.notes.value.trim() };
+
+    if (!this.data.submit) {
+      this.dialogRef.close(result);
+
+      return;
+    }
+
+    this.error.set('');
+    this.busy.set(true);
+
+    this.data.submit(result).subscribe({
+      next: () => this.dialogRef.close(result),
+      error: (failure) => {
+        this.busy.set(false);
+        this.error.set(this.errorHandler.messages(failure).join(' '));
+      },
+    });
   }
 
   private initialStatus(): string {

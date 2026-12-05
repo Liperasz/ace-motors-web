@@ -31,4 +31,24 @@ export class DataTableComponent<T> {
   protected readonly templates = computed(
     () => new Map(this.cells().map((cell) => [cell.key(), cell.template])),
   );
+
+  protected onClick(event: Event, row: T): void {
+    // cliques em botões e links dentro da célula pertencem a eles, não à linha
+    const interactive = (event.target as HTMLElement).closest('button, a, input, select, textarea');
+
+    if (!this.clickable() || interactive) {
+      return;
+    }
+
+    this.rowClick.emit(row);
+  }
+
+  protected onEnter(event: Event, row: T): void {
+    // o Enter só abre a linha quando ela mesma tem o foco
+    if (!this.clickable() || event.target !== event.currentTarget) {
+      return;
+    }
+
+    this.rowClick.emit(row);
+  }
 }

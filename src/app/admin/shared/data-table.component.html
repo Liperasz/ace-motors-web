@@ -15,8 +15,8 @@
         <tr
           [class.clickable]="clickable()"
           [attr.tabindex]="clickable() ? 0 : null"
-          (click)="rowClick.emit(row)"
-          (keydown.enter)="rowClick.emit(row)"
+          (click)="onClick($event, row)"
+          (keydown.enter)="onEnter($event, row)"
         >
           @for (column of columns(); track column.key) {
             <td [class.end]="column.align === 'end'">
