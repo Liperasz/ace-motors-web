@@ -42,15 +42,15 @@ describe('FavoriteService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists every favorite unwrapped from the page', async () => {
-    const result = firstValueFrom(service.list());
+  it('requests one page of favorites, newest first', async () => {
+    const result = firstValueFrom(service.list(1, 12));
 
-    httpMock.expectOne(`${apiUrl('/me/favorites')}?size=2000`).flush({
+    httpMock.expectOne(`${apiUrl('/me/favorites')}?page=1&size=12&sort=createdAt,desc`).flush({
       content: [favorite],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 12, number: 1, totalElements: 13, totalPages: 2 },
     });
 
-    expect(await result).toEqual([favorite]);
+    expect((await result).content).toEqual([favorite]);
   });
 
   it('adds a favorite by product id with POST /me/favorites', async () => {
@@ -74,16 +74,24 @@ describe('FavoriteService', () => {
     await result;
   });
 
-  it('caches the product ids on first load only', () => {
+  it('builds the id map from every page, once', () => {
     service.ensureLoaded();
     service.ensureLoaded();
 
-    httpMock.expectOne(`${apiUrl('/me/favorites')}?size=2000`).flush({
+    const url = (page: number) =>
+      `${apiUrl('/me/favorites')}?page=${page}&size=2000&sort=createdAt,desc`;
+
+    httpMock.expectOne(url(0)).flush({
       content: [favorite],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 2000, number: 0, totalElements: 2, totalPages: 2 },
+    });
+    httpMock.expectOne(url(1)).flush({
+      content: [{ ...favorite, id: 3, product: { ...summary, id: 10 } }],
+      page: { size: 2000, number: 1, totalElements: 2, totalPages: 2 },
     });
 
     expect(service.ids().get(9)).toBe(2);
+    expect(service.ids().get(10)).toBe(3);
   });
 
   it('keeps the ids in step with add and remove', () => {

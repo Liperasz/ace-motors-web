@@ -30,6 +30,18 @@
         </li>
       }
     </ul>
+
+    @if (hasMore()) {
+      <button
+        class="button button--ghost favorites__more"
+        type="button"
+        data-more
+        [disabled]="loading()"
+        (click)="loadMore()"
+      >
+        Carregar mais
+      </button>
+    }
   } @else if (loaded()) {
     <div class="empty-state">
       <p>Você ainda não guardou nenhum veículo.</p>
