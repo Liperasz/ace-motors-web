@@ -34,7 +34,7 @@ import {
 const NAME_DEBOUNCE_MS = 300;
 
 // tamanho máximo de página da API: traz o histórico inteiro de uma vez
-const HISTORY_SIZE = 2000;
+const HISTORY_SIZE = 20;
 
 const STATUSES = Object.keys(PRODUCT_STATUS_LABELS) as ProductStatus[];
 
@@ -182,6 +182,11 @@ export class ProductsPage implements OnInit {
           data: {
             title: `Histórico de ${product.name}`,
             changes: history.content,
+            totalPages: history.page.totalPages,
+            loadPage: (page) =>
+              this.productService
+                .history(product.id, page, HISTORY_SIZE)
+                .pipe(tap({ error: (error) => this.errorHandler.handle(error) })),
             labels: PRODUCT_STATUS_LABELS,
           },
         });
