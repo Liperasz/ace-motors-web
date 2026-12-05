@@ -29,11 +29,10 @@
   }
 }
 
-// a miniatura do palco ganha proporção de vitrine
+// a miniatura do palco ganha proporção de vitrine (a moldura vem do próprio palco)
 .cart__item .cart__cover {
   width: 8rem;
   height: 5.5rem;
-  border: 1px solid var(--hairline-paper);
 }
 
 .cart__info,

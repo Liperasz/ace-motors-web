@@ -28,25 +28,28 @@
       (click)="onSlotClick(position, item)"
     >
       <div class="slot__body">
-        @if (vehicleUrl(item); as url) {
-          <img
-            class="slot__image"
-            [src]="url"
-            [alt]="position === index() ? item.name : ''"
-            [style.view-transition-name]="position === index() ? 'vehicle-stage' : null"
-            [attr.loading]="position === introIndex() ? 'eager' : 'lazy'"
-            decoding="async"
-            draggable="false"
-          />
-        } @else {
-          <img
-            class="slot__symbol"
-            src="/brand/11-symbol-only-dark.svg"
-            alt=""
-            draggable="false"
-            [style.view-transition-name]="position === index() ? 'vehicle-stage' : null"
-          />
-        }
+        <div
+          class="slot__window vitrine"
+          [style.view-transition-name]="position === index() ? 'vehicle-stage' : null"
+        >
+          @if (vehicleUrl(item); as url) {
+            <img
+              class="vitrine__photo"
+              [src]="url"
+              [alt]="position === index() ? item.name : ''"
+              [attr.loading]="position === introIndex() ? 'eager' : 'lazy'"
+              decoding="async"
+              draggable="false"
+            />
+          } @else {
+            <img
+              class="slot__symbol"
+              src="/brand/11-symbol-only-dark.svg"
+              alt=""
+              draggable="false"
+            />
+          }
+        </div>
       </div>
     </div>
   }
