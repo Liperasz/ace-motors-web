@@ -1,0 +1,145 @@
+<section class="order">
+  <a class="order__back" routerLink="/admin/pedidos">&larr; Pedidos</a>
+
+  @if (order(); as current) {
+    <header class="order__header">
+      <h1 class="page-title order__title">Pedido nº {{ current.id }}</h1>
+
+      @if (canChange() && targets().length > 0) {
+        <button class="button" type="button" data-action="status" (click)="changeStatus(current)">
+          Alterar status
+        </button>
+      }
+    </header>
+
+    <section class="panel" aria-labelledby="order-data-title">
+      <h2 id="order-data-title" class="order__heading">Dados</h2>
+
+      <dl class="order__facts">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="status" [attr.data-status]="current.status">
+              {{ statusLabels[current.status] }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Cliente</dt>
+          <dd>
+            <a data-client-link [routerLink]="['/admin/clientes', current.clientId]">
+              {{ current.clientName }}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>Criado em</dt>
+          <dd>{{ current.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        @if (deadline(); as limit) {
+          <div>
+            <dt>Prazo para pagar</dt>
+            <dd>{{ limit | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+        @if (current.deliveryAddress) {
+          <div>
+            <dt>Entrega</dt>
+            <dd>{{ current.deliveryAddress }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="order-items-title">
+      <h2 id="order-items-title" class="order__heading">Itens</h2>
+
+      <ul class="order__items">
+        @for (item of current.items; track item.id) {
+          <li class="order__item">
+            <span>{{ item.productName }}</span>
+            <span class="order__meta">
+              {{ item.quantity }} × {{ item.unitPrice | currency: 'BRL' : 'symbol' : '1.0-0' }}
+            </span>
+            <span>{{ item.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+          </li>
+        }
+      </ul>
+
+      <dl class="order__totals">
+        <div>
+          <dt>Subtotal</dt>
+          <dd>{{ current.subtotal | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+        </div>
+        @if (current.couponCode) {
+          <div>
+            <dt>Cupom {{ current.couponCode }}</dt>
+            <dd>− {{ current.discount | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+          </div>
+        }
+        <div class="order__total">
+          <dt>Total</dt>
+          <dd>{{ current.total | currency: 'BRL' : 'symbol' : '1.0-0' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (canSeePayments()) {
+      <section class="panel" aria-labelledby="order-payments-title" data-payments>
+        <h2 id="order-payments-title" class="order__heading">Pagamentos</h2>
+
+        @for (payment of payments(); track payment.id) {
+          <div class="order__payment">
+            <span>{{ payment.method === 'PIX' ? 'PIX' : 'Cartão' }}</span>
+            <span class="status" [attr.data-status]="payment.status">
+              {{ paymentStatusLabels[payment.status] }}
+            </span>
+            <span>{{ payment.amount | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+            <span class="order__meta">{{ payment.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            @if (payment.method === 'PIX' && payment.transactionCode) {
+              <code class="order__code">{{ payment.transactionCode }}</code>
+            }
+            @if (canConfirm(payment)) {
+              <button
+                class="button"
+                type="button"
+                data-action="confirm-payment"
+                [disabled]="busy()"
+                (click)="confirmPayment(payment)"
+              >
+                Confirmar recebimento
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="order__empty">Nenhum pagamento registrado.</p>
+        }
+      </section>
+    }
+
+    <section class="panel" aria-labelledby="order-history-title">
+      <h2 id="order-history-title" class="order__heading">Histórico de status</h2>
+
+      @if (history().length > 0) {
+        <ol class="order__history" data-history>
+          @for (change of history(); track change.id) {
+            <li class="order__change">
+              <p>{{ describe(change) }}</p>
+              <p class="order__meta">
+                {{ change.updateTime | date: 'dd/MM/yyyy HH:mm' }}
+                @if (change.changedByName) {
+                  · por {{ change.changedByName }}
+                }
+              </p>
+              @if (change.notes) {
+                <p>{{ change.notes }}</p>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="order__empty">Nenhuma mudança registrada.</p>
+      }
+    </section>
+  }
+</section>

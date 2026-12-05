@@ -85,6 +85,21 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./clients/client-detail.page').then((module) => module.ClientDetailPage),
       },
+      {
+        path: 'pedidos',
+        title: 'Pedidos',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_ORDER'] },
+        loadComponent: () => import('./orders/orders.page').then((module) => module.OrdersPage),
+      },
+      {
+        path: 'pedidos/:id',
+        title: 'Pedido',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_ORDER'] },
+        loadComponent: () =>
+          import('./orders/order-detail.page').then((module) => module.OrderDetailPage),
+      },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },
