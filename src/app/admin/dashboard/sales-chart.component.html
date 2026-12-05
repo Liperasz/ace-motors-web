@@ -17,24 +17,27 @@
   </ul>
 }
 
-<table class="visually-hidden">
-  <caption>
-    {{
-      ariaLabel()
-    }}
-  </caption>
-  <thead>
-    <tr>
-      <th scope="col">Item</th>
-      <th scope="col">Total</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (label of labels(); track $index) {
+<!-- a div esconde a tabela: no Firefox o recorte aplicado direto na <table> deixa a legenda e as células vazarem -->
+<div class="visually-hidden">
+  <table>
+    <caption>
+      {{
+        ariaLabel()
+      }}
+    </caption>
+    <thead>
       <tr>
-        <td>{{ label }}</td>
-        <td>{{ values()[$index] | currency: 'BRL' : 'symbol' : '1.0-0' }}</td>
+        <th scope="col">Item</th>
+        <th scope="col">Total</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @for (label of labels(); track $index) {
+        <tr>
+          <td>{{ label }}</td>
+          <td>{{ values()[$index] | currency: 'BRL' : 'symbol' : '1.0-0' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
