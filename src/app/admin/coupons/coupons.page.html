@@ -1,0 +1,66 @@
+<section class="coupons">
+  <header class="coupons__header">
+    <h1 class="page-title coupons__title">Cupons</h1>
+
+    @if (canRegister()) {
+      <a class="button" data-new routerLink="/admin/cupons/novo">Novo cupom</a>
+    }
+  </header>
+
+  <form class="coupons__filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="coupons-code">Código</label>
+      <input id="coupons-code" class="input" name="code" type="search" formControlName="code" />
+    </div>
+
+    <div class="field">
+      <label for="coupons-active">Situação</label>
+      <select id="coupons-active" class="input" name="active" formControlName="active">
+        <option value="">Todos</option>
+        <option value="true">Ativos</option>
+        <option value="false">Inativos</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="coupons-valid-on">Válido em</label>
+      <input
+        id="coupons-valid-on"
+        class="input"
+        name="validOn"
+        type="date"
+        formControlName="validOn"
+      />
+    </div>
+  </form>
+
+  @for (message of errors(); track message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <am-data-table
+    [columns]="columns"
+    [rows]="coupons()"
+    [loading]="loading()"
+    [clickable]="canRegister()"
+    emptyText="Nenhum cupom encontrado."
+    (rowClick)="open($event)"
+  >
+    <ng-template amCell="active" let-coupon>
+      <button
+        class="coupons__toggle"
+        type="button"
+        role="switch"
+        data-toggle
+        [attr.aria-checked]="coupon.active"
+        [attr.aria-label]="'Ativo: ' + coupon.code"
+        [disabled]="!canRegister() || isToggling(coupon)"
+        (click)="toggle(coupon)"
+      ></button>
+    </ng-template>
+  </am-data-table>
+
+  @if (page(); as pageInfo) {
+    <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+  }
+</section>

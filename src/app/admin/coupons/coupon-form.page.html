@@ -1,0 +1,161 @@
+<section class="coupon-form">
+  <header class="coupon-form__header">
+    <h1 class="page-title coupon-form__title">
+      {{ couponId === null ? 'Novo cupom' : 'Editar cupom' }}
+    </h1>
+  </header>
+
+  <form class="coupon-form__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="panel coupon-form__panel">
+      <div class="field">
+        <label for="coupon-code">Código</label>
+        <input
+          id="coupon-code"
+          class="input"
+          name="code"
+          type="text"
+          maxlength="30"
+          formControlName="code"
+          (blur)="uppercaseCode()"
+        />
+        <am-field-error [control]="form.controls.code" error="required" text="Informe o código." />
+        <am-field-error
+          [control]="form.controls.code"
+          error="pattern"
+          text="Use de 3 a 30 letras, números, hífen ou sublinhado."
+        />
+      </div>
+
+      <div class="coupon-form__row">
+        <div class="field">
+          <label for="coupon-type">Tipo</label>
+          <select id="coupon-type" class="input" name="type" formControlName="type">
+            @for (type of types; track type) {
+              <option [value]="type">{{ typeLabels[type] }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="coupon-value">
+            {{ form.controls.type.value === 'PERCENTAGE' ? 'Valor (%)' : 'Valor (R$)' }}
+          </label>
+          <input
+            id="coupon-value"
+            class="input"
+            name="value"
+            type="number"
+            step="0.01"
+            min="0"
+            formControlName="value"
+          />
+          <am-field-error
+            [control]="form.controls.value"
+            error="required"
+            text="Informe o valor."
+          />
+          <am-field-error
+            [control]="form.controls.value"
+            error="positive"
+            text="O valor precisa ser maior que zero."
+          />
+          <am-field-error
+            [control]="form.controls.value"
+            error="percentageMax"
+            text="O percentual não pode passar de 100."
+          />
+        </div>
+      </div>
+
+      <div class="coupon-form__row">
+        <div class="field">
+          <label for="coupon-start">Início</label>
+          <input
+            id="coupon-start"
+            class="input"
+            name="startDate"
+            type="date"
+            formControlName="startDate"
+          />
+          <am-field-error
+            [control]="form.controls.startDate"
+            error="required"
+            text="Informe o início."
+          />
+        </div>
+
+        <div class="field">
+          <label for="coupon-expiration">Validade</label>
+          <input
+            id="coupon-expiration"
+            class="input"
+            name="expirationDate"
+            type="date"
+            formControlName="expirationDate"
+          />
+          <am-field-error
+            [control]="form.controls.expirationDate"
+            error="required"
+            text="Informe a validade."
+          />
+          <am-field-error
+            [control]="form.controls.expirationDate"
+            error="beforeStart"
+            text="A validade não pode ser antes do início."
+          />
+        </div>
+      </div>
+
+      <div class="field coupon-form__usage">
+        <label for="coupon-usage">Limite de usos</label>
+        <input
+          id="coupon-usage"
+          class="input"
+          name="maxUsage"
+          type="number"
+          step="1"
+          min="1"
+          formControlName="maxUsage"
+        />
+        <am-field-error
+          [control]="form.controls.maxUsage"
+          error="required"
+          text="Informe o limite de usos."
+        />
+        <am-field-error
+          [control]="form.controls.maxUsage"
+          error="min"
+          text="O limite de usos precisa ser maior que zero."
+        />
+      </div>
+    </div>
+
+    @for (message of errors(); track message) {
+      <p class="form-error" role="alert" data-error>{{ message }}</p>
+    }
+
+    <div class="form-actions">
+      <button
+        class="button"
+        type="submit"
+        data-save
+        [disabled]="busy() || loading() || loadFailed()"
+      >
+        Salvar cupom
+      </button>
+      <a class="button button--ghost" routerLink="/admin/cupons">Voltar</a>
+
+      @if (couponId !== null && canRemove()) {
+        <button
+          class="button button--ghost coupon-form__delete"
+          type="button"
+          data-delete
+          [disabled]="busy()"
+          (click)="remove()"
+        >
+          Excluir cupom
+        </button>
+      }
+    </div>
+  </form>
+</section>

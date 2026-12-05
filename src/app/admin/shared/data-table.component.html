@@ -1,0 +1,38 @@
+<div class="table" [class.table--loading]="loading()" [attr.aria-busy]="loading()">
+  <table>
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [style.width]="column.width" [class.end]="column.align === 'end'">
+            {{ column.header }}
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr
+          [class.clickable]="clickable()"
+          [attr.tabindex]="clickable() ? 0 : null"
+          (click)="onClick($event, row)"
+          (keydown.enter)="onEnter($event, row)"
+        >
+          @for (column of columns(); track column.key) {
+            <td [class.end]="column.align === 'end'">
+              @if (templates().get(column.key); as template) {
+                <ng-container *ngTemplateOutlet="template; context: { $implicit: row }" />
+              } @else {
+                {{ column.cell(row) }}
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (rows().length === 0 && !loading()) {
+    <p class="table__empty">{{ emptyText() }}</p>
+  }
+</div>

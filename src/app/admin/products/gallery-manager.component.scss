@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.gallery__empty {
+  margin: 0;
+  color: var(--paper-faint);
+}
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border: 1px solid var(--hairline);
+  background: var(--ink);
+}
+
+.gallery__thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  cursor: grab;
+}
+
+.gallery__cover {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  padding: 0 var(--space-xs);
+  background: var(--ink);
+  border: 1px solid var(--hairline);
+}
+
+.gallery__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.gallery__drop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-s);
+  border: 1px dashed var(--hairline);
+  transition: border-color var(--dur-2) var(--ease-out);
+
+  p {
+    margin: 0;
+  }
+}
+
+.gallery__drop--active {
+  border-color: var(--paper);
+}
+
+.gallery__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.gallery__pick:focus-within {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.gallery__refusals {
+  margin: 0;
+  padding-left: var(--space-s);
+}
+
+.gallery__pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery__pending-item {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr auto;
+  gap: var(--space-s);
+  align-items: center;
+}
+
+.gallery__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery__send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+}
+
+// o item arrastado e o espaço que ele deixa
+.cdk-drag-preview {
+  box-sizing: border-box;
+  background: var(--ink-raised);
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.5);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+@media (max-width: 767px) {
+  .gallery__pending-item {
+    grid-template-columns: 1fr;
+  }
+}

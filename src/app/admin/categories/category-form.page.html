@@ -1,0 +1,124 @@
+<section class="category-form">
+  <header class="category-form__header">
+    <h1 class="page-title category-form__title">
+      {{ categoryId === null ? 'Nova categoria' : 'Editar categoria' }}
+    </h1>
+  </header>
+
+  <form class="category-form__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="panel category-form__panel">
+      <div class="field">
+        <label for="category-name">Nome</label>
+        <input
+          id="category-name"
+          class="input"
+          name="name"
+          type="text"
+          [maxlength]="nameMax"
+          formControlName="name"
+        />
+        <am-field-error [control]="form.controls.name" error="required" text="Informe o nome." />
+        <am-field-error
+          [control]="form.controls.name"
+          error="minlength"
+          text="O nome precisa ter pelo menos 2 caracteres."
+        />
+      </div>
+
+      <div class="field">
+        <label for="category-description">Descrição</label>
+        <textarea
+          id="category-description"
+          class="input"
+          name="description"
+          rows="3"
+          [maxlength]="descriptionMax"
+          formControlName="description"
+        ></textarea>
+        <small class="category-form__counter">
+          {{ form.controls.description.value.length }} / {{ descriptionMax }}
+        </small>
+      </div>
+
+      <fieldset class="category-form__group">
+        <legend>Grupo</legend>
+
+        <label class="category-form__option">
+          <input type="radio" name="group" value="VEHICLE_TYPE" formControlName="group" />
+          Tipo de veículo
+        </label>
+        <label class="category-form__option">
+          <input type="radio" name="group" value="TECHNOLOGY" formControlName="group" />
+          Tecnologia
+        </label>
+
+        <am-field-error [control]="form.controls.group" error="required" text="Escolha o grupo." />
+
+        @if (categoryId !== null) {
+          <small class="category-form__hint">O grupo não pode ser alterado depois de criada.</small>
+        }
+      </fieldset>
+
+      <div class="field category-form__order">
+        <label for="category-order">Ordem</label>
+        <input
+          id="category-order"
+          class="input"
+          name="displayOrder"
+          type="number"
+          step="1"
+          min="0"
+          formControlName="displayOrder"
+        />
+        <am-field-error
+          [control]="form.controls.displayOrder"
+          error="min"
+          text="A ordem não pode ser negativa."
+        />
+        <am-field-error
+          [control]="form.controls.displayOrder"
+          error="whole"
+          text="Use um número inteiro."
+        />
+      </div>
+    </div>
+
+    @if (showTemplate()) {
+      <div class="panel category-form__panel" data-template>
+        <h2 class="category-form__subtitle">Modelo da ficha técnica</h2>
+        <p class="category-form__hint">
+          Rótulos sugeridos ao cadastrar um produto deste tipo, na ordem em que aparecem.
+        </p>
+        <am-template-editor [formArray]="template" />
+      </div>
+    }
+
+    @for (message of errors(); track message) {
+      <p class="form-error" role="alert" data-error>{{ message }}</p>
+    }
+
+    <div class="form-actions">
+      <button
+        class="button"
+        type="submit"
+        data-save
+        [disabled]="busy() || loading() || loadFailed()"
+      >
+        Salvar categoria
+      </button>
+      <a class="button button--ghost" routerLink="/admin/categorias">Voltar</a>
+
+      @if (categoryId !== null && canRemove()) {
+        <button
+          class="button button--ghost category-form__delete"
+          type="button"
+          data-delete
+          [disabled]="busy()"
+          (click)="remove()"
+        >
+          Excluir categoria
+        </button>
+      }
+    </div>
+  </form>
+</section>

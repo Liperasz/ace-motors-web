@@ -1,0 +1,95 @@
+<div class="spec-editor">
+  <ul class="spec-editor__list" cdkDropList (cdkDropListDropped)="drop($event)">
+    @for (row of rows(); track row; let index = $index; let last = $last) {
+      <li class="spec-editor__row" data-row cdkDrag [formGroup]="row">
+        <span
+          class="spec-editor__handle"
+          cdkDragHandle
+          aria-hidden="true"
+          title="Arrastar para reordenar"
+        >
+          ⋮⋮
+        </span>
+
+        <div class="field spec-editor__cell">
+          <label [attr.for]="'spec-label-' + index">Rótulo</label>
+          <input
+            class="input"
+            data-label
+            type="text"
+            [id]="'spec-label-' + index"
+            [maxlength]="labelMax"
+            formControlName="label"
+          />
+        </div>
+
+        <div class="field spec-editor__cell">
+          <label [attr.for]="'spec-value-' + index">Valor</label>
+          <input
+            class="input"
+            data-value
+            type="text"
+            [id]="'spec-value-' + index"
+            [maxlength]="valueMax"
+            formControlName="value"
+          />
+        </div>
+
+        <div class="spec-editor__actions">
+          <button
+            class="button button--ghost"
+            type="button"
+            data-up
+            aria-label="Subir linha"
+            [disabled]="index === 0"
+            (click)="move(index, -1)"
+          >
+            ↑
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-down
+            aria-label="Descer linha"
+            [disabled]="last"
+            (click)="move(index, 1)"
+          >
+            ↓
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-remove
+            aria-label="Remover linha"
+            (click)="remove(index)"
+          >
+            Remover
+          </button>
+        </div>
+
+        <am-field-error
+          class="spec-editor__error"
+          [control]="row"
+          error="incomplete"
+          text="Preencha o rótulo e o valor, ou deixe a linha vazia."
+        />
+      </li>
+    }
+  </ul>
+
+  <div class="spec-editor__footer">
+    <button
+      class="button button--ghost"
+      type="button"
+      data-add
+      [disabled]="rows().length >= maxRows"
+      (click)="add()"
+    >
+      Adicionar linha
+    </button>
+
+    @if (rows().length >= maxRows) {
+      <p class="form-notice" role="status">Limite de {{ maxRows }} linhas.</p>
+    }
+  </div>
+</div>

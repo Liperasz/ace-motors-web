@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.orders__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orders__title {
+  margin: 0;
+}
+
+.orders__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-s);
+}

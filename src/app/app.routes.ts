@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, clientGuard } from './core/auth/auth.guards';
+import { adminGuard, authGuard, clientGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -64,6 +64,11 @@ export const routes: Routes = [
     path: 'conta',
     canActivate: [authGuard],
     loadChildren: () => import('./account/account.routes').then((module) => module.ACCOUNT_ROUTES),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./admin/admin.routes').then((module) => module.ADMIN_ROUTES),
   },
   {
     path: 'nao-autorizado',

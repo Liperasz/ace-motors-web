@@ -9,7 +9,13 @@ import {
   RouterStateSnapshot,
 } from '@angular/router';
 import { Profile } from './auth.models';
-import { adminGuard, authGuard, clientGuard, permissionGuard } from './auth.guards';
+import {
+  adminGuard,
+  allPermissionsGuard,
+  authGuard,
+  clientGuard,
+  permissionGuard,
+} from './auth.guards';
 import { AuthService } from './auth.service';
 
 function run(guard: typeof authGuard, data: Record<string, unknown> = {}, url = '/pedidos') {
@@ -96,5 +102,33 @@ describe('auth guards', () => {
     authorities.set(['ROLE_REGISTER_PRODUCT']);
 
     expect(run(permissionGuard, data)).toBe(true);
+  });
+
+  it('allows allPermissionsGuard only when the user has every route role', () => {
+    user('ADMINISTRATOR');
+    const data = { roles: ['ROLE_SUPER_ADMINISTRATOR', 'ROLE_REGISTER_ADMINISTRATOR'] };
+
+    authorities.set(['ROLE_SUPER_ADMINISTRATOR']);
+
+    expect(
+      router.serializeUrl(run(allPermissionsGuard, data) as ReturnType<Router['parseUrl']>),
+    ).toBe('/nao-autorizado');
+
+    authorities.set(['ROLE_SUPER_ADMINISTRATOR', 'ROLE_REGISTER_ADMINISTRATOR']);
+
+    expect(run(allPermissionsGuard, data)).toBe(true);
+  });
+
+  it('denies allPermissionsGuard when the route has no roles', () => {
+    user('ADMINISTRATOR');
+
+    expect(
+      router.serializeUrl(run(allPermissionsGuard, {}) as ReturnType<Router['parseUrl']>),
+    ).toBe('/nao-autorizado');
+    expect(
+      router.serializeUrl(
+        run(allPermissionsGuard, { roles: [] }) as ReturnType<Router['parseUrl']>,
+      ),
+    ).toBe('/nao-autorizado');
   });
 });

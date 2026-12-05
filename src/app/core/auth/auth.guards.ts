@@ -49,3 +49,17 @@ export const permissionGuard: CanActivateFn = (route) => {
 
   return router.createUrlTree([FORBIDDEN_PATH]);
 };
+
+/** Exige todas as permissões listadas em `data.roles` da rota (ao contrário do `permissionGuard`). */
+export const allPermissionsGuard: CanActivateFn = (route) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  const roles: string[] = route.data['roles'] ?? [];
+
+  // sem papéis configurados, nega (every em lista vazia seria true)
+  if (roles.length > 0 && roles.every((role) => authService.hasPermission(role))) {
+    return true;
+  }
+
+  return router.createUrlTree([FORBIDDEN_PATH]);
+};

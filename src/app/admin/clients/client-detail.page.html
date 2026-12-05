@@ -1,0 +1,118 @@
+<section class="client">
+  <a class="client__back" routerLink="/admin/clientes">&larr; Clientes</a>
+
+  @if (client(); as current) {
+    <header class="client__header">
+      <h1 class="page-title client__title">{{ current.name }}</h1>
+
+      @if (canBlock() && current.status !== 'INACTIVE') {
+        <button class="button" type="button" data-action="status" (click)="changeStatus(current)">
+          {{ blockLabel(current) }}
+        </button>
+      }
+    </header>
+
+    <section class="panel" aria-labelledby="client-data-title">
+      <h2 id="client-data-title" class="client__heading">Dados</h2>
+
+      <dl class="client__facts">
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ current.email }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="status" [attr.data-status]="current.status">
+              {{ statusLabels[current.status] }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Cliente desde</dt>
+          <dd>{{ current.createdAt | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        @if (current.deactivatedAt) {
+          <div>
+            <dt>Desativado em</dt>
+            <dd>{{ current.deactivatedAt | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        }
+        @if (current.anonymizedAt) {
+          <div>
+            <dt>Anonimizado em</dt>
+            <dd>{{ current.anonymizedAt | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (current.status === 'INACTIVE') {
+        <p class="client__notice">Conta desativada pelo cliente.</p>
+      }
+
+      <a
+        class="button button--ghost"
+        data-orders-link
+        [routerLink]="['/admin/pedidos']"
+        [queryParams]="{ clientId: current.id }"
+      >
+        Pedidos deste cliente
+      </a>
+    </section>
+
+    <div class="client__columns">
+      <section class="panel" aria-labelledby="client-addresses-title">
+        <h2 id="client-addresses-title" class="client__heading">Endereços</h2>
+
+        @for (address of addresses(); track address.id) {
+          <p class="client__entry">
+            {{ address.street }}, {{ address.number }}
+            @if (address.complement) {
+              · {{ address.complement }}
+            }
+            <br />
+            {{ address.neighborhood }} · {{ address.city }}/{{ address.state }} · CEP
+            {{ address.zipCode }}
+          </p>
+        } @empty {
+          <p class="client__empty">Nenhum endereço cadastrado.</p>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="client-phones-title">
+        <h2 id="client-phones-title" class="client__heading">Telefones</h2>
+
+        @for (phone of phones(); track phone.id) {
+          <p class="client__entry">{{ phone.number }}</p>
+        } @empty {
+          <p class="client__empty">Nenhum telefone cadastrado.</p>
+        }
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="client-history-title">
+      <h2 id="client-history-title" class="client__heading">Histórico de status</h2>
+
+      @if (history().length > 0) {
+        <ol class="client__history" data-history>
+          @for (change of history(); track change.id) {
+            <li class="client__change">
+              <p>{{ describe(change) }}</p>
+              <p class="client__meta">
+                {{ change.updateTime | date: 'dd/MM/yyyy HH:mm' }}
+                @if (change.changedByName) {
+                  · por {{ change.changedByName }}
+                }
+              </p>
+              @if (change.notes) {
+                <p>{{ change.notes }}</p>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="client__empty">Nenhuma mudança registrada.</p>
+      }
+    </section>
+  }
+</section>

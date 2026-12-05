@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.administrators {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.administrators__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.administrators__title {
+  margin: 0;
+}
+
+.administrators__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  justify-content: flex-end;
+}
+
+.administrators__danger {
+  border-color: var(--danger);
+  color: var(--danger-text);
+}

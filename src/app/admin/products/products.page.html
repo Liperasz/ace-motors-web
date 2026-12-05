@@ -1,0 +1,110 @@
+<section class="products">
+  <header class="products__header">
+    <h1 class="page-title products__title">Produtos</h1>
+
+    @if (canRegister()) {
+      <a class="button" routerLink="/admin/produtos/novo">Novo produto</a>
+    }
+  </header>
+
+  <form class="products__filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="products-name">Nome</label>
+      <input id="products-name" class="input" name="name" type="search" formControlName="name" />
+    </div>
+
+    <div class="field">
+      <label for="products-type">Tipo</label>
+      <select id="products-type" class="input" name="type" formControlName="type">
+        <option value="">Todos</option>
+        @for (type of types(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="products-technology">Tecnologia</label>
+      <select id="products-technology" class="input" name="technology" formControlName="technology">
+        <option value="">Todas</option>
+        @for (technology of technologies(); track technology.id) {
+          <option [value]="technology.id">{{ technology.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="products-status">Status</label>
+      <select id="products-status" class="input" name="status" formControlName="status">
+        <option value="">Todos</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+  </form>
+
+  <am-data-table
+    [columns]="columns"
+    [rows]="products()"
+    [loading]="loading()"
+    [clickable]="true"
+    emptyText="Nenhum produto encontrado."
+    (rowClick)="edit($event)"
+  >
+    <ng-template amCell="thumbnail" let-product>
+      @if (coverOf(product); as cover) {
+        <img class="products__thumb" [src]="cover" alt="" width="48" height="48" />
+      } @else {
+        <img
+          class="products__thumb products__thumb--symbol"
+          src="/brand/11-symbol-only-dark.svg"
+          alt=""
+          width="48"
+          height="48"
+        />
+      }
+    </ng-template>
+
+    <ng-template amCell="price" let-product>
+      {{ product.price | currency: 'BRL' : 'symbol' : '1.0-0' }}
+    </ng-template>
+
+    <ng-template amCell="status" let-product>
+      <span class="status" [attr.data-status]="product.status">
+        {{ labelOf(product.status) }}
+      </span>
+    </ng-template>
+
+    <ng-template amCell="actions" let-product>
+      <div class="products__actions">
+        <a class="button button--ghost" [routerLink]="['/admin/produtos', product.id]">Editar</a>
+
+        @if (canRegister()) {
+          <button
+            class="button button--ghost"
+            type="button"
+            data-action="status"
+            [disabled]="busyId() === product.id"
+            (click)="changeStatus(product)"
+          >
+            Status
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-action="history"
+            [disabled]="busyId() === product.id"
+            (click)="showHistory(product)"
+          >
+            Histórico
+          </button>
+        }
+      </div>
+    </ng-template>
+  </am-data-table>
+
+  @if (page(); as pageInfo) {
+    <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+  }
+</section>
