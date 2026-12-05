@@ -24,7 +24,9 @@
         <a class="footer__link" routerLink="/entrar">Entrar</a>
         <a class="footer__link" routerLink="/cadastro">Criar conta</a>
       }
-      <a class="footer__link" routerLink="/carrinho">Carrinho</a>
+      @if (authService.profile()?.userType !== 'ADMINISTRATOR') {
+        <a class="footer__link" routerLink="/carrinho">Carrinho</a>
+      }
     </nav>
 
     <div class="footer__column">

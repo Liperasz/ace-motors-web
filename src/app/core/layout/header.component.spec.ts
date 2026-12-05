@@ -97,6 +97,18 @@ describe('HeaderComponent', () => {
     expect(element.querySelector('.menu')).toBeNull();
   });
 
+  it('leaves the cart out for an administrator, inline and in the overlay', async () => {
+    profile.set({ name: 'Administrador', userType: 'ADMINISTRATOR' });
+    await render(false);
+
+    expect(element.querySelector('a[href="/carrinho"]')).toBeNull();
+
+    profile.set({ name: 'Ana', userType: 'CLIENT' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('a[href="/carrinho"]')).toBeTruthy();
+  });
+
   it('keeps the inline navigation above the breakpoint', async () => {
     await render(false);
 

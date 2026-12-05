@@ -47,6 +47,14 @@ describe('FooterComponent', () => {
     expect(element.querySelector('a[href="/entrar"]')).toBeNull();
   });
 
+  it('leaves the cart out for an administrator', async () => {
+    profile.set({ userType: 'ADMINISTRATOR' });
+    const element = await render();
+
+    expect(element.querySelector('a[href="/conta"]')).toBeTruthy();
+    expect(element.querySelector('a[href="/carrinho"]')).toBeNull();
+  });
+
   it('scrolls back to the top', async () => {
     const element = await render();
 
