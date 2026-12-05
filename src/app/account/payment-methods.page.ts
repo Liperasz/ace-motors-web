@@ -16,6 +16,8 @@ import { PaymentMethod, SavedPaymentMethod } from './account.models';
 import { PaymentMethodService } from './payment-method.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 
+const PAGE_SIZE = 10;
+
 const TYPE_LABELS: Record<PaymentMethod, string> = {
   CREDIT_CARD: 'Cartão de crédito',
   DEBIT_CARD: 'Cartão de débito',
@@ -51,11 +53,15 @@ export class PaymentMethodsPage implements OnInit {
 
   protected readonly methods = signal<SavedPaymentMethod[]>([]);
   protected readonly loaded = signal(false);
+  protected readonly hasMore = signal(false);
+  protected readonly loading = signal(false);
   protected readonly adding = signal(false);
   protected readonly renamingId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly removing = signal(false);
   protected readonly messages = signal<string[]>([]);
+
+  private nextPage = 0;
 
   constructor() {
     // cartão valida o número (Luhn); a chave PIX só tem limite de tamanho
@@ -72,13 +78,31 @@ export class PaymentMethodsPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.paymentMethodService.list().subscribe({
-      next: (methods) => {
-        this.methods.set(methods);
+    this.loadMore();
+  }
+
+  protected loadMore(): void {
+    if (this.loading()) {
+      return;
+    }
+
+    this.loading.set(true);
+
+    this.paymentMethodService.listPage(this.nextPage, PAGE_SIZE).subscribe({
+      next: (page) => {
+        // uma forma salva agora pode já estar na lista: não duplica
+        this.methods.update((current) => [
+          ...current,
+          ...page.content.filter((method) => !current.some((entry) => entry.id === method.id)),
+        ]);
+        this.hasMore.set(page.page.number + 1 < page.page.totalPages);
+        this.nextPage++;
         this.loaded.set(true);
+        this.loading.set(false);
       },
       error: (error) => {
         this.loaded.set(true);
+        this.loading.set(false);
         this.errorHandler.handle(error);
       },
     });
@@ -194,7 +218,15 @@ export class PaymentMethodsPage implements OnInit {
 
     try {
       await firstValueFrom(this.paymentMethodService.remove(method.id));
-      this.methods.update((methods) => methods.filter((entry) => entry.id !== method.id));
+
+      if (this.hasMore()) {
+        // os itens seguintes deslocam uma posição: recarrega para a próxima página não pular um
+        this.methods.set([]);
+        this.nextPage = 0;
+        this.loadMore();
+      } else {
+        this.methods.update((methods) => methods.filter((entry) => entry.id !== method.id));
+      }
     } catch (error) {
       this.errorHandler.handle(error);
     } finally {

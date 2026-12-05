@@ -50,19 +50,11 @@ function payment(status: string, method = 'PIX') {
 }
 
 function pageOf(content: unknown[]) {
-  return { content, page: { size: 2000, number: 0, totalElements: content.length, totalPages: 1 } };
+  return { content, page: { size: 20, number: 0, totalElements: content.length, totalPages: 1 } };
 }
 
+// a API devolve o mais recente primeiro
 const HISTORY = [
-  {
-    id: 1,
-    previousStatus: null,
-    newStatus: 'AWAITING_PAYMENT',
-    changedById: null,
-    changedByName: null,
-    notes: null,
-    updateTime: '2026-03-05T12:00:00Z',
-  },
   {
     id: 2,
     previousStatus: 'AWAITING_PAYMENT',
@@ -71,6 +63,15 @@ const HISTORY = [
     changedByName: 'Caio',
     notes: 'PIX conferido',
     updateTime: '2026-03-05T13:00:00Z',
+  },
+  {
+    id: 1,
+    previousStatus: null,
+    newStatus: 'AWAITING_PAYMENT',
+    changedById: null,
+    changedByName: null,
+    notes: null,
+    updateTime: '2026-03-05T12:00:00Z',
   },
 ];
 
@@ -108,11 +109,11 @@ describe('OrderDetailPage', () => {
   function answerAll(status: string, payments: unknown[] = [payment('PENDING')]) {
     httpMock.expectOne(apiUrl('/orders/9')).flush(order(status));
     httpMock
-      .expectOne(`${apiUrl('/orders/9/status-history')}?page=0&size=2000`)
+      .expectOne(`${apiUrl('/orders/9/status-history')}?page=0&size=20`)
       .flush(pageOf(HISTORY));
 
     if (authorities().includes('ROLE_SEARCH_PAYMENT')) {
-      httpMock.expectOne((r) => r.url === apiUrl('/orders/9/payments')).flush(pageOf(payments));
+      httpMock.expectOne(`${apiUrl('/orders/9/payments')}?page=0&size=20`).flush(pageOf(payments));
     }
   }
 
@@ -250,5 +251,39 @@ describe('OrderDetailPage', () => {
     await load('PAID', [payment('APPROVED')]);
 
     expect(element().querySelector('[data-action="confirm-payment"]')).toBeNull();
+  });
+
+  it('loads more history and payments pages on demand', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/pedidos/9');
+    const more = (n: number) => ({
+      page: { size: 20, number: n, totalElements: 40, totalPages: 2 },
+    });
+
+    await vi.waitFor(() => {
+      httpMock.expectOne(apiUrl('/orders/9')).flush(order('PAID'));
+      httpMock
+        .expectOne(`${apiUrl('/orders/9/status-history')}?page=0&size=20`)
+        .flush({ content: HISTORY, ...more(0) });
+      httpMock
+        .expectOne(`${apiUrl('/orders/9/payments')}?page=0&size=20`)
+        .flush({ content: [payment('APPROVED')], ...more(0) });
+    });
+    await navigation;
+    harness.detectChanges();
+
+    element().querySelector<HTMLButtonElement>('[data-action="more-history"]')!.click();
+    httpMock
+      .expectOne(`${apiUrl('/orders/9/status-history')}?page=1&size=20`)
+      .flush({ content: HISTORY.map((change) => ({ ...change, id: change.id + 10 })), ...more(1) });
+    element().querySelector<HTMLButtonElement>('[data-action="more-payments"]')!.click();
+    httpMock
+      .expectOne(`${apiUrl('/orders/9/payments')}?page=1&size=20`)
+      .flush({ content: [payment('APPROVED')], ...more(1) });
+    harness.detectChanges();
+
+    expect(element().querySelectorAll('[data-history] li').length).toBe(HISTORY.length * 2);
+    expect(element().querySelector('[data-action="more-history"]')).toBeNull();
+    expect(element().querySelector('[data-action="more-payments"]')).toBeNull();
   });
 });

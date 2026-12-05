@@ -13,14 +13,18 @@ const METHOD: SavedPaymentMethod = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
+function pageOf(content: SavedPaymentMethod[], number: number, totalPages: number) {
+  return { content, page: { size: 10, number, totalElements: 11, totalPages } };
+}
+
 describe('PaymentMethodsPage', () => {
-  const service = { list: vi.fn(), create: vi.fn(), rename: vi.fn(), remove: vi.fn() };
+  const service = { listPage: vi.fn(), create: vi.fn(), rename: vi.fn(), remove: vi.fn() };
   const confirmService = { ask: vi.fn() };
   let element: HTMLElement;
 
   beforeEach(() => {
     vi.resetAllMocks();
-    service.list.mockReturnValue(of([METHOD]));
+    service.listPage.mockReturnValue(of(pageOf([METHOD], 0, 1)));
     service.remove.mockReturnValue(of(undefined));
 
     TestBed.configureTestingModule({
@@ -116,5 +120,40 @@ describe('PaymentMethodsPage', () => {
 
     expect(confirmService.ask).toHaveBeenCalled();
     expect(service.remove).not.toHaveBeenCalled();
+  });
+
+  it('pages with "Carregar mais"', async () => {
+    service.listPage
+      .mockReturnValueOnce(of(pageOf([METHOD], 0, 2)))
+      .mockReturnValueOnce(of(pageOf([{ ...METHOD, id: 4, nickname: 'Segundo' }], 1, 2)));
+    await render();
+
+    expect(service.listPage).toHaveBeenLastCalledWith(0, 10);
+
+    (element.querySelector('[data-more]') as HTMLButtonElement).click();
+    TestBed.tick();
+
+    expect(service.listPage).toHaveBeenLastCalledWith(1, 10);
+    expect(element.querySelectorAll('[data-method]').length).toBe(2);
+    expect(element.querySelector('[data-more]')).toBeNull();
+  });
+
+  it('reloads from the first page after deleting while more pages remain', async () => {
+    const second = { ...METHOD, id: 4, nickname: 'Segundo' };
+
+    confirmService.ask.mockResolvedValue(true);
+    service.listPage
+      .mockReturnValueOnce(of(pageOf([METHOD], 0, 2)))
+      .mockReturnValueOnce(of(pageOf([second], 0, 1)));
+    await render();
+
+    (element.querySelector('[data-remove]') as HTMLButtonElement).click();
+    await settle();
+
+    // sem recarregar, a página 1 começaria depois do item que subiu e o pularia
+    expect(service.remove).toHaveBeenCalledWith(3);
+    expect(service.listPage).toHaveBeenLastCalledWith(0, 10);
+    expect(element.querySelectorAll('[data-method]').length).toBe(1);
+    expect(element.querySelector('[data-more]')).toBeNull();
   });
 });

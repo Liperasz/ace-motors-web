@@ -63,7 +63,7 @@ describe('BuyBarComponent', () => {
   }
 
   function flushFavorites(content: unknown[]): void {
-    httpMock.expectOne(`${apiUrl('/me/favorites')}?size=2000`).flush({
+    httpMock.expectOne(`${apiUrl('/me/favorites')}?page=0&size=2000&sort=createdAt,desc`).flush({
       content,
       page: { size: 2000, number: 0, totalElements: content.length, totalPages: 1 },
     });

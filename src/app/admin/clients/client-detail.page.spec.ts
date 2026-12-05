@@ -21,8 +21,8 @@ function client(status: string) {
   };
 }
 
-function pageOf(content: unknown[]) {
-  return { content, page: { size: 2000, number: 0, totalElements: content.length, totalPages: 1 } };
+function pageOf(content: unknown[], number = 0, totalPages = 1) {
+  return { content, page: { size: 20, number, totalElements: content.length, totalPages } };
 }
 
 const HISTORY = [
@@ -80,7 +80,7 @@ describe('ClientDetailPage', () => {
   // responde às quatro chamadas de abertura da página
   function answerAll(status: string, history: unknown[] = HISTORY) {
     httpMock.expectOne(apiUrl('/clients/7')).flush(client(status));
-    httpMock.expectOne(`${apiUrl('/clients/7/addresses')}?page=0&size=2000`).flush(
+    httpMock.expectOne(`${apiUrl('/clients/7/addresses')}?page=0&size=20`).flush(
       pageOf([
         {
           id: 1,
@@ -96,10 +96,10 @@ describe('ClientDetailPage', () => {
       ]),
     );
     httpMock
-      .expectOne(`${apiUrl('/clients/7/phones')}?page=0&size=2000`)
+      .expectOne(`${apiUrl('/clients/7/phones')}?page=0&size=20`)
       .flush(pageOf([{ id: 1, number: '81987654321', createdAt: '2026-01-01T00:00:00Z' }]));
     httpMock
-      .expectOne(`${apiUrl('/clients/7/status-history')}?page=0&size=2000`)
+      .expectOne(`${apiUrl('/clients/7/status-history')}?page=0&size=20`)
       .flush(pageOf(history));
   }
 
@@ -117,7 +117,7 @@ describe('ClientDetailPage', () => {
     return harness.routeNativeElement as HTMLElement;
   }
 
-  it('shows the data, addresses, phones and the history newest first', async () => {
+  it('shows the data, addresses, phones and the history in the order the API sends', async () => {
     await load();
 
     const text = element().textContent;
@@ -128,9 +128,81 @@ describe('ClientDetailPage', () => {
     expect(text).toContain('05/03/2026');
     expect(text).toContain('Rua das Flores');
     expect(text).toContain('81987654321');
-    expect(items[0].textContent).toContain('por Caio');
-    expect(items[0].textContent).toContain('Fraude');
-    expect(items[1].textContent).toContain('por Bia');
+    expect(items[0].textContent).toContain('por Bia');
+    expect(items[1].textContent).toContain('por Caio');
+    expect(items[1].textContent).toContain('Fraude');
+  });
+
+  it('loads the next page of each list on "Carregar mais"', async () => {
+    harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/admin/clientes/7');
+
+    await vi.waitFor(() => {
+      httpMock.expectOne(apiUrl('/clients/7')).flush(client('ACTIVE'));
+      httpMock
+        .expectOne(`${apiUrl('/clients/7/addresses')}?page=0&size=20`)
+        .flush(
+          pageOf(
+            [
+              {
+                id: 1,
+                street: 'Rua A',
+                number: '1',
+                neighborhood: 'B',
+                city: 'C',
+                state: 'PE',
+                zipCode: '1',
+              },
+            ],
+            0,
+            2,
+          ),
+        );
+      httpMock
+        .expectOne(`${apiUrl('/clients/7/phones')}?page=0&size=20`)
+        .flush(pageOf([{ id: 1, number: '111' }], 0, 2));
+      httpMock
+        .expectOne(`${apiUrl('/clients/7/status-history')}?page=0&size=20`)
+        .flush(pageOf(HISTORY, 0, 2));
+    });
+    await navigation;
+    harness.detectChanges();
+
+    element().querySelector<HTMLButtonElement>('[data-more="addresses"]')!.click();
+    httpMock
+      .expectOne(`${apiUrl('/clients/7/addresses')}?page=1&size=20`)
+      .flush(
+        pageOf(
+          [
+            {
+              id: 2,
+              street: 'Rua Nova',
+              number: '2',
+              neighborhood: 'B',
+              city: 'C',
+              state: 'PE',
+              zipCode: '2',
+            },
+          ],
+          1,
+          2,
+        ),
+      );
+    element().querySelector<HTMLButtonElement>('[data-more="phones"]')!.click();
+    httpMock
+      .expectOne(`${apiUrl('/clients/7/phones')}?page=1&size=20`)
+      .flush(pageOf([{ id: 2, number: '222' }], 1, 2));
+    element().querySelector<HTMLButtonElement>('[data-more="history"]')!.click();
+    httpMock
+      .expectOne(`${apiUrl('/clients/7/status-history')}?page=1&size=20`)
+      .flush(pageOf([{ ...HISTORY[0], id: 3, notes: 'Antiga' }], 1, 2));
+    harness.detectChanges();
+
+    expect(element().textContent).toContain('Rua A');
+    expect(element().textContent).toContain('Rua Nova');
+    expect(element().textContent).toContain('222');
+    expect(element().textContent).toContain('Antiga');
+    expect(element().querySelector('[data-more]')).toBeNull();
   });
 
   it('links the orders of the client with clientId', async () => {
@@ -171,7 +243,7 @@ describe('ClientDetailPage', () => {
     await vi.waitFor(() => {
       httpMock.expectOne(apiUrl('/clients/7')).flush(client('BLOCKED'));
       httpMock
-        .expectOne(`${apiUrl('/clients/7/status-history')}?page=0&size=2000`)
+        .expectOne(`${apiUrl('/clients/7/status-history')}?page=0&size=20`)
         .flush(pageOf(HISTORY));
     });
   });

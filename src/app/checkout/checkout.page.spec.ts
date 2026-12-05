@@ -81,6 +81,7 @@ describe('CheckoutPage', () => {
 
   async function render(
     items: CartItem[] = [item(1, 1000), item(2, 500), item(3, 900, 'OUT_OF_STOCK')],
+    addressPages = 1,
   ) {
     // deixa o efeito inicial do serviço rodar antes de a página carregar o carrinho
     TestBed.inject(CartService);
@@ -94,7 +95,10 @@ describe('CheckoutPage', () => {
     http.match(apiUrl('/me/cart')).forEach((request) => request.flush(cart(items)));
     http
       .expectOne((request) => request.url.startsWith(apiUrl('/me/addresses')))
-      .flush({ content: [ADDRESS] });
+      .flush({
+        content: [ADDRESS],
+        page: { size: 10, number: 0, totalElements: 1, totalPages: addressPages },
+      });
     harness.detectChanges();
   }
 
@@ -121,6 +125,23 @@ describe('CheckoutPage', () => {
     createdAt: new Date().toISOString(),
     status: 'AWAITING_PAYMENT',
   } as Order;
+
+  it('loads more addresses on demand', async () => {
+    await render(undefined, 2);
+
+    click('Carregar mais endereços');
+    const request = http.expectOne((r) => r.url.startsWith(apiUrl('/me/addresses')));
+
+    expect(request.request.url).toContain('page=1');
+    request.flush({
+      content: [{ ...ADDRESS, id: 99 }],
+      page: { size: 10, number: 1, totalElements: 2, totalPages: 2 },
+    });
+    TestBed.tick();
+
+    expect(element.querySelectorAll('input[type=radio]').length).toBe(2);
+    expect(element.textContent).not.toContain('Carregar mais endereços');
+  });
 
   it('sends the shown total and the selected cart item ids when confirming', async () => {
     await toReview();

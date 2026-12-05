@@ -32,6 +32,18 @@
                     </li>
                   }
                 </ul>
+
+                @if (hasMoreAddresses()) {
+                  <button
+                    class="link-button"
+                    type="button"
+                    data-more-addresses
+                    [disabled]="loadingAddresses()"
+                    (click)="loadMoreAddresses()"
+                  >
+                    Carregar mais endereços
+                  </button>
+                }
               }
 
               @if (addingAddress()) {

@@ -89,16 +89,16 @@ describe('OrderAdminService', () => {
     expect((await result).content).toEqual([change]);
   });
 
-  it('lists the payments of an order unwrapping the page', async () => {
+  it('lists the payments of an order paged with GET /orders/{id}/payments', async () => {
     const payment = { id: 9, orderId: 4, status: 'PENDING' } as Payment;
-    const result = firstValueFrom(service.payments(4));
+    const result = firstValueFrom(service.payments(4, 2));
 
-    httpMock.expectOne(`${apiUrl('/orders/4/payments')}?size=2000`).flush({
+    httpMock.expectOne(`${apiUrl('/orders/4/payments')}?page=2&size=20`).flush({
       content: [payment],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 20, number: 2, totalElements: 41, totalPages: 3 },
     });
 
-    expect(await result).toEqual([payment]);
+    expect((await result).content).toEqual([payment]);
   });
 
   it('confirms a PIX payment with POST /payments/{id}/confirm', async () => {

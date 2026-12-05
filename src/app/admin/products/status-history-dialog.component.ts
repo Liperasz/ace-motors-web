@@ -1,6 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { Page } from '../../core/api/api.models';
 
 export interface StatusHistoryChange {
   previousStatus: string | null;
@@ -15,6 +18,10 @@ export interface StatusHistoryDialogData {
   changes: StatusHistoryChange[];
   /** Rótulos de cada status, na língua da tela. */
   labels: Record<string, string>;
+  /** Total de páginas do histórico; a primeira já vem em `changes`. */
+  totalPages?: number;
+  /** Busca a página pedida (a partir da 1) quando o admin pede mais. */
+  loadPage?: (page: number) => Observable<Page<StatusHistoryChange>>;
 }
 
 /** Linha do tempo das mudanças de status, da mais recente para a mais antiga. */
@@ -24,9 +31,9 @@ export interface StatusHistoryDialogData {
   template: `
     <h2 class="history__title">{{ data.title }}</h2>
 
-    @if (changes.length > 0) {
+    @if (changes().length > 0) {
       <ol class="history__list">
-        @for (change of changes; track $index) {
+        @for (change of changes(); track $index) {
           <li class="history__item">
             <p class="history__change">{{ describe(change) }}</p>
             <p class="history__meta">
@@ -41,6 +48,17 @@ export interface StatusHistoryDialogData {
           </li>
         }
       </ol>
+      @if (hasMore()) {
+        <button
+          class="button button--ghost"
+          type="button"
+          data-action="load-more"
+          [disabled]="loading()"
+          (click)="loadMore()"
+        >
+          Carregar mais
+        </button>
+      }
     } @else {
       <p class="history__empty">Nenhuma mudança registrada.</p>
     }
@@ -122,10 +140,31 @@ export class StatusHistoryDialogComponent {
   protected readonly data = inject<StatusHistoryDialogData>(DIALOG_DATA);
   protected readonly dialogRef = inject<DialogRef<void, StatusHistoryDialogComponent>>(DialogRef);
 
-  // ordenando sem alterar a lista recebida
-  protected readonly changes = [...this.data.changes].sort(
-    (a, b) => Date.parse(b.updateTime) - Date.parse(a.updateTime),
-  );
+  // a API já devolve da mais recente para a mais antiga
+  protected readonly changes = signal<StatusHistoryChange[]>(this.data.changes);
+  protected readonly loading = signal(false);
+  private readonly nextPage = signal(1);
+
+  protected hasMore(): boolean {
+    return !!this.data.loadPage && this.nextPage() < (this.data.totalPages ?? 1);
+  }
+
+  protected loadMore(): void {
+    if (!this.data.loadPage || this.loading()) {
+      return;
+    }
+
+    this.loading.set(true);
+
+    this.data.loadPage(this.nextPage()).subscribe({
+      next: (page) => {
+        this.changes.update((current) => [...current, ...page.content]);
+        this.nextPage.update((n) => n + 1);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
 
   protected describe(change: StatusHistoryChange): string {
     const next = this.label(change.newStatus);

@@ -1,12 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { map, Observable, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { apiUrl } from '../core/api/api-url';
+import { fetchAllPages, MAX_PAGE_SIZE } from '../core/api/fetch-all-pages';
 import { AuthService } from '../core/auth/auth.service';
 import { Favorite } from './account.models';
-
-const MAX_PAGE_SIZE = 2000;
 
 /** Produtos favoritos do cliente logado, com os ids em cache para os botões de guardar. */
 @Injectable({ providedIn: 'root' })
@@ -40,16 +39,22 @@ export class FavoriteService {
 
     this.requested = true;
 
-    this.list().subscribe({ error: () => (this.requested = false) });
+    // o mapa de ids precisa estar completo, independente da página mostrada na conta
+    fetchAllPages((page) => this.fetchPage(page, MAX_PAGE_SIZE)).subscribe({
+      next: (favorites) =>
+        this.idsState.set(new Map(favorites.map((favorite) => [favorite.product.id, favorite.id]))),
+      error: () => (this.requested = false),
+    });
   }
 
-  list(): Observable<Favorite[]> {
-    return this.http.get<Page<Favorite>>(`${apiUrl('/me/favorites')}?size=${MAX_PAGE_SIZE}`).pipe(
-      map((response) => response.content),
-      tap((favorites) => {
-        this.requested = true;
-        this.idsState.set(new Map(favorites.map((favorite) => [favorite.product.id, favorite.id])));
-      }),
+  /** Uma página de favoritos, do mais recente para o mais antigo. */
+  list(page: number, size: number): Observable<Page<Favorite>> {
+    return this.fetchPage(page, size);
+  }
+
+  private fetchPage(page: number, size: number): Observable<Page<Favorite>> {
+    return this.http.get<Page<Favorite>>(
+      `${apiUrl('/me/favorites')}?page=${page}&size=${size}&sort=createdAt,desc`,
     );
   }
 

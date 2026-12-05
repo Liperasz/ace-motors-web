@@ -86,4 +86,16 @@
       }
     }
   </div>
+
+  @if (hasMore()) {
+    <button
+      class="button button--ghost"
+      type="button"
+      data-more
+      [disabled]="loading()"
+      (click)="loadMore()"
+    >
+      Carregar mais
+    </button>
+  }
 </div>
