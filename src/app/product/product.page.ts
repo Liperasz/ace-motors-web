@@ -140,8 +140,8 @@ export class ProductPage {
       const hero = page.querySelector('.vehicle__hero');
       const scrub = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
 
-      gsap.to(page.querySelectorAll('.stage__image, .stage__symbol'), {
-        yPercent: 14,
+      gsap.to(page.querySelector('.stage__vehicle'), {
+        yPercent: 8,
         ease: 'none',
         scrollTrigger: scrub,
       });

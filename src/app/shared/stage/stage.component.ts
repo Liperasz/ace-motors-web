@@ -4,7 +4,10 @@ import { MotionService } from '../../core/motion/motion.service';
 
 export type StageSize = 'hero' | 'tile' | 'thumb';
 
-/** Palco do veículo: feixe de luz branca, poça dourada no chão e o render (ou o símbolo, se não houver). */
+/**
+ * Palco do veículo. A foto já traz o estúdio (parede, spot e piso), então ela fica numa vitrine emoldurada
+ * embutida na parede escura do site; sem foto, o palco grande acende o próprio feixe sobre o símbolo.
+ */
 @Component({
   selector: 'am-stage',
   templateUrl: './stage.component.html',
@@ -16,6 +19,7 @@ export type StageSize = 'hero' | 'tile' | 'thumb';
     '[class.stage--thumb]': "size() === 'thumb'",
     '[class.stage--light-up]': 'lightingUp()',
     '[class.stage--photo]': 'hasPhoto()',
+    '[class.stage--framed]': 'framed()',
   },
 })
 export class StageComponent {
@@ -38,6 +42,9 @@ export class StageComponent {
 
   // com foto, o próprio render traz o estúdio (spot, chão, reflexo): o palco não põe luz por cima
   protected readonly hasPhoto = computed(() => this.vehicleUrl() !== null);
+
+  // cards e miniaturas são sempre vitrines (com ou sem foto); o palco grande só emoldura uma foto
+  protected readonly framed = computed(() => this.hasPhoto() || this.size() !== 'hero');
 
   protected readonly loading = computed(() => (this.size() === 'hero' ? 'eager' : 'lazy'));
 

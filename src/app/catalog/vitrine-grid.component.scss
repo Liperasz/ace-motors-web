@@ -8,8 +8,14 @@ $line: var(--hairline);
 
 // filetes de ouro entre as vitrines: cada uma desenha a própria borda direita e inferior
 .grid {
+  // a vitrine do card sai da largura da coluna (3:2), para a moldura ocupar o card de ponta a ponta em
+  // qualquer tela; o card largo soma a altura da legenda, para a moldura dele ocupar o card todo
+  --cols: 1;
+  --tile-stage: calc((100cqw / var(--cols) - 2 * var(--space-m)) / 1.5);
+  --tile-caption: 4.75rem;
+
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(var(--cols), 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -17,15 +23,15 @@ $line: var(--hairline);
   border-left: 1px solid $line;
 
   @container (min-width: 36rem) {
-    grid-template-columns: repeat(2, 1fr);
+    --cols: 2;
   }
 
   @container (min-width: 60rem) {
-    grid-template-columns: repeat(3, 1fr);
+    --cols: 3;
   }
 
   @container (min-width: 120rem) {
-    grid-template-columns: repeat(4, 1fr);
+    --cols: 4;
   }
 }
 
@@ -38,6 +44,36 @@ $line: var(--hairline);
   @container (min-width: 36rem) {
     &--double {
       grid-column: span 2;
+    }
+  }
+}
+
+// o card largo deita: a vitrine à esquerda e o nome com o preço ao lado, em vez de uma foto perdida no meio
+@container (min-width: 36rem) {
+  .tile--double {
+    .tile__link {
+      flex-direction: row;
+      gap: var(--space-l);
+    }
+
+    am-stage {
+      --stage-tile-height: calc(var(--tile-stage) + var(--tile-caption));
+
+      flex: none;
+      width: min(60%, calc((var(--tile-stage) + var(--tile-caption)) * 1.5));
+    }
+
+    .tile__caption {
+      flex: 1;
+      align-self: flex-end;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: 0;
+      padding-bottom: var(--space-xs);
+    }
+
+    .tile__price {
+      align-items: flex-start;
     }
   }
 }
@@ -76,13 +112,13 @@ $line: var(--hairline);
   }
 }
 
-// o veículo sobe um pouco no hover; a luz já vem da foto
+// todos os cards têm a mesma altura de vitrine; no hover a foto se aproxima dentro da moldura
 am-stage {
-  --stage-tile-height: clamp(13rem, 7rem + 11vw, 19rem);
+  --stage-tile-height: var(--tile-stage);
 
   .tile:hover &,
   .tile:focus-within & {
-    --vehicle-lift: -0.5rem;
+    --photo-zoom: 1.04;
   }
 }
 
@@ -137,19 +173,4 @@ am-stage {
   font-family: var(--font-text);
   font-size: var(--step--2);
   letter-spacing: 0.04em;
-}
-
-// a vitrine que entra na tela acende o próprio feixe logo depois de subir
-:host ::ng-deep .tile.reveal-armed:not(.reveal-play) .stage__beam::before {
-  opacity: 0;
-}
-
-:host ::ng-deep .tile.reveal-play .stage__beam::before {
-  animation: beam-on var(--dur-5) var(--ease-out) calc(var(--reveal-delay, 0ms) + 350ms) backwards;
-}
-
-@keyframes beam-on {
-  from {
-    opacity: 0;
-  }
 }

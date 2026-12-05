@@ -120,18 +120,26 @@ const SWIPE_PX = 50;
       min-height: 0;
     }
 
+    // a área da foto tem tamanho fixo, para a imagem medir a altura por ela e não passar das miniaturas
     .viewer__frame {
       display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      place-items: center;
       height: 100%;
       min-height: 0;
       overflow: hidden;
     }
 
+    // a foto ampliada também fica na vitrine: passe-partout e filete abraçam a imagem, qualquer que seja a proporção
     .viewer__image {
+      $out: calc(var(--frame-gap) + 1px);
+
       grid-area: 1 / 1;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      max-width: calc(100% - 2 * #{$out});
+      max-height: calc(100% - 2 * #{$out});
+      outline: 1px solid var(--frame-line);
+      outline-offset: var(--frame-gap);
+      box-shadow: 0 0 0 var(--frame-gap) var(--frame-mat);
       user-select: none;
     }
 
@@ -178,7 +186,7 @@ const SWIPE_PX = 50;
       position: relative;
       flex: none;
       width: 5.5rem;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 2;
       padding: 0;
       border: 0;
       background: var(--ink-raised);

@@ -1,0 +1,31 @@
+// vitrine embutida na parede: a foto preenche a janela, o passe-partout escuro e o filete dourado ficam por
+// fora (sombra e contorno), e o tamanho da janela é só o da foto, para o zoom não vazar sobre o passe-partout
+.vitrine {
+  position: relative;
+  margin: calc(var(--frame-gap) + 1px);
+  overflow: hidden;
+  outline: 1px solid var(--frame-line);
+  outline-offset: var(--frame-gap);
+  box-shadow: 0 0 0 var(--frame-gap) var(--frame-mat);
+  background: var(--frame-mat);
+
+  // o lintel faz sombra sobre a foto: é isso que dá a sensação de recuo na parede
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow:
+      inset 0 1.25rem 2rem -1.25rem rgb(0 0 0 / 0.7),
+      inset 0 0 0 1px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
+}
+
+// o carro fica um pouco abaixo do meio nas fotos; o corte preserva ele e o reflexo no piso
+.vitrine__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}

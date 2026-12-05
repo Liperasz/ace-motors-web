@@ -60,6 +60,21 @@ describe('StageComponent', () => {
     expect(images[0].getAttribute('src')).toBe('/brand/11-symbol-only-dark.svg');
   });
 
+  it('frames a photo as a vitrine and leaves the big empty stage unframed', async () => {
+    const withPhoto = create(true, '/uploads/products/x.webp');
+    await withPhoto.whenStable();
+
+    expect(withPhoto.nativeElement.querySelector('am-stage').classList).toContain('stage--framed');
+    expect(withPhoto.nativeElement.querySelector('.stage__window').classList).toContain('vitrine');
+
+    TestBed.resetTestingModule();
+
+    const empty = create(true, null);
+    await empty.whenStable();
+
+    expect(empty.nativeElement.querySelector('am-stage').classList).not.toContain('stage--framed');
+  });
+
   it('keeps the title visible when motion is reduced', async () => {
     const fixture = create(true, null);
     await fixture.whenStable();

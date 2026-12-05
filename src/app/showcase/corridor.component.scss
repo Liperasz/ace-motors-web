@@ -77,27 +77,26 @@
   cursor: zoom-in;
 }
 
+// a vaga mede a vitrine: ela cabe inteira (pela largura ou pela altura) e assenta sobre a linha do chão
 .slot__body {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  display: grid;
+  place-items: end center;
   height: 100%;
+  container-type: size;
 }
 
-.slot__image {
-  position: relative;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  mask-image: var(--render-mask);
+.slot__window {
+  $out: calc(var(--frame-gap) + 1px);
+
+  display: grid;
+  place-items: center;
+  width: min(calc(100cqw - 2 * #{$out}), calc((100cqh - 2 * #{$out}) * 1.5));
+  aspect-ratio: 3 / 2;
 }
 
 .slot__symbol {
-  position: relative;
-  align-self: center;
-  width: clamp(3.5rem, 26%, 9rem);
-  opacity: 0.4;
+  width: clamp(2.5rem, 18%, 6rem);
+  opacity: 0.3;
 }
 
 .corridor__arrow {
