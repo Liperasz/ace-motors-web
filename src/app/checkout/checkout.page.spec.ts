@@ -211,6 +211,36 @@ describe('CheckoutPage', () => {
     expect(router.url).toBe('/finalizar-compra');
   });
 
+  it('shows the api message and holds the coupon button for the Retry-After time on 429', async () => {
+    await render();
+    (element.querySelector('input[type=radio]') as HTMLInputElement).click();
+    TestBed.tick();
+    click('Continuar');
+    TestBed.tick();
+
+    const input = element.querySelector<HTMLInputElement>('#checkout-coupon-code')!;
+
+    input.value = 'ACE10';
+    input.dispatchEvent(new Event('input'));
+    click('Aplicar');
+    http
+      .expectOne((request) => request.url.startsWith(apiUrl('/me/coupons/validate')))
+      .flush([{ code: 'coupon.too-many-attempts', userMessage: 'Muitas consultas de cupom.' }], {
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: { 'Retry-After': '30' },
+      });
+    TestBed.tick();
+
+    const apply = Array.from(element.querySelectorAll<HTMLButtonElement>('button')).find((node) =>
+      node.textContent?.includes('Aplicar'),
+    )!;
+
+    expect(element.textContent).toContain('Muitas consultas de cupom.');
+    expect(apply.disabled).toBe(true);
+    expect(apply.textContent).toContain('Aplicar em 0:30');
+  });
+
   it('shows only the notice, with no stepper, for an inactive account', async () => {
     profile.set({ userType: 'CLIENT', status: 'INACTIVE' });
     TestBed.inject(CartService);

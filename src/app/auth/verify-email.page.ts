@@ -5,13 +5,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../core/api/api-url';
+import { Countdown, formatClock, retryAfterSeconds } from '../core/errors/countdown';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ToastService } from '../core/toast/toast.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { AuthLayoutComponent } from './auth-layout.component';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 
-// intervalo entre reenvios para a pessoa não clicar sem parar; a api não informa prazo
+// intervalo entre reenvios depois de um envio que deu certo; num 429 vale o prazo que a api mandar
 const RESEND_COOLDOWN_SECONDS = 60;
 
 @Component({
@@ -43,22 +44,22 @@ export class VerifyEmailPage {
   protected readonly submitting = signal(false);
   protected readonly resending = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly remainingSeconds = signal(0);
-  protected readonly cooling = computed(() => this.remainingSeconds() > 0);
-  protected readonly resendLabel = computed(() => {
-    const seconds = this.remainingSeconds();
-    const rest = String(seconds % 60).padStart(2, '0');
 
-    return seconds > 0
-      ? `Reenviar código em ${Math.floor(seconds / 60)}:${rest}`
-      : 'Reenviar código';
-  });
-
-  private timer: ReturnType<typeof setInterval> | undefined;
+  // cada botão tem a própria espera: a api limita códigos errados e reenvios separadamente (429)
+  protected readonly confirmWait = new Countdown(this.destroyRef);
+  protected readonly resendWait = new Countdown(this.destroyRef);
+  protected readonly confirmLabel = computed(() =>
+    this.confirmWait.active()
+      ? `Tente de novo em ${formatClock(this.confirmWait.remaining())}`
+      : 'Confirmar e-mail',
+  );
+  protected readonly resendLabel = computed(() =>
+    this.resendWait.active()
+      ? `Reenviar código em ${formatClock(this.resendWait.remaining())}`
+      : 'Reenviar código',
+  );
 
   constructor() {
-    this.destroyRef.onDestroy(() => clearInterval(this.timer));
-
     // quem cola o código do e-mail pode trazer espaço ou hífen ("123 456"); só os dígitos contam
     this.form.controls.code.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -72,7 +73,7 @@ export class VerifyEmailPage {
   }
 
   protected async submit(): Promise<void> {
-    if (this.submitting() || !this.email) {
+    if (this.submitting() || this.confirmWait.active() || !this.email) {
       return;
     }
 
@@ -98,13 +99,14 @@ export class VerifyEmailPage {
       await this.router.navigate(['/entrar'], { queryParams: { redirect: this.redirect } });
     } catch (error) {
       this.errorMessage.set(this.errorHandler.messages(error)[0]);
+      this.waitIfLimited(error, this.confirmWait);
     } finally {
       this.submitting.set(false);
     }
   }
 
   protected async resend(): Promise<void> {
-    if (this.cooling() || this.resending() || !this.email) {
+    if (this.resendWait.active() || this.resending() || !this.email) {
       return;
     }
 
@@ -118,25 +120,21 @@ export class VerifyEmailPage {
       );
 
       this.toastService.show('Enviamos um novo código para o seu e-mail.');
-      this.startCooldown(RESEND_COOLDOWN_SECONDS);
+      this.resendWait.start(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       this.errorMessage.set(this.errorHandler.messages(error)[0]);
+      this.waitIfLimited(error, this.resendWait);
     } finally {
       this.resending.set(false);
     }
   }
 
-  // conta os segundos uma vez por segundo, igual ao bloqueio da tela de login
-  private startCooldown(seconds: number): void {
-    clearInterval(this.timer);
-    this.remainingSeconds.set(seconds);
+  // num 429 a api diz quanto esperar (Retry-After); o botão fica travado por esse tempo
+  private waitIfLimited(error: unknown, wait: Countdown): void {
+    const seconds = retryAfterSeconds(error);
 
-    this.timer = setInterval(() => {
-      this.remainingSeconds.update((current) => current - 1);
-
-      if (this.remainingSeconds() <= 0) {
-        clearInterval(this.timer);
-      }
-    }, 1000);
+    if (seconds !== null) {
+      wait.start(seconds);
+    }
   }
 }

@@ -91,10 +91,10 @@
                 <button
                   class="button button--ghost"
                   type="button"
-                  [disabled]="applying()"
+                  [disabled]="applying() || couponWait.active()"
                   (click)="applyCoupon()"
                 >
-                  Aplicar
+                  {{ couponLabel() }}
                 </button>
               </div>
 
