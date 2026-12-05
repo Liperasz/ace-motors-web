@@ -72,7 +72,7 @@ export function clampIndex(index: number, count: number): number {
   return Math.min(Math.max(index, 0), Math.max(count - 1, 0));
 }
 
-/** Aparência de uma vaga a `distance` vagas do centro (escala, opacidade, subida e luz). */
+/** Aparência de uma vaga a `distance` vagas do centro (escala, opacidade e subida). */
 export function slotLook(
   distance: number,
   compact: boolean,
@@ -80,7 +80,6 @@ export function slotLook(
   scale: number;
   opacity: number;
   lift: number;
-  near: number;
 } {
   const far = Math.abs(distance);
   const first = Math.min(far, 1);
@@ -93,7 +92,6 @@ export function slotLook(
     scale: 1 - (1 - neighbourScale) * first - 0.14 * second,
     opacity: 1 - (1 - neighbourOpacity) * first - (neighbourOpacity - 0.14) * second - 0.14 * third,
     lift: first * 0.035 + second * 0.02,
-    near: 1 - first,
   };
 }
 
