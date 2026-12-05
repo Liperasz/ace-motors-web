@@ -1,7 +1,9 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { permissionGuard } from '../core/auth/auth.guards';
 import { visibleAdminSections } from './admin.models';
+import { unsavedChangesGuard } from './shared/unsaved-changes.guard';
 
 /** Destino de `/admin`: a primeira seção que o administrador pode ver. */
 export function adminHomeRedirect(): string {
@@ -24,6 +26,24 @@ export const ADMIN_ROUTES: Routes = [
         // qualquer administrador vê a lista, então não há permissionGuard aqui
         loadComponent: () =>
           import('./products/products.page').then((module) => module.ProductsPage),
+      },
+      {
+        path: 'produtos/novo',
+        title: 'Novo produto',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_PRODUCT'] },
+        loadComponent: () =>
+          import('./products/product-form.page').then((module) => module.ProductFormPage),
+      },
+      {
+        path: 'produtos/:id',
+        title: 'Editar produto',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_PRODUCT'] },
+        loadComponent: () =>
+          import('./products/product-form.page').then((module) => module.ProductFormPage),
       },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],

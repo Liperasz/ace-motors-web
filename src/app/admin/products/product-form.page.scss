@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 60rem;
+}
+
+.product-form__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-form__title {
+  margin: 0;
+}
+
+.product-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.product-form__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.product-form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-m);
+}
+
+.product-form__counter {
+  align-self: flex-end;
+  color: var(--paper-faint);
+}
+
+.product-form__subtitle {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.product-form__technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-2xs);
+    color: var(--paper-muted);
+    font-size: var(--step--1);
+  }
+}
+
+.product-form__technology {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  align-items: center;
+  cursor: pointer;
+}
+
+.product-form__delete {
+  margin-left: auto;
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
