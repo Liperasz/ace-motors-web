@@ -60,15 +60,19 @@ describe('ProductService', () => {
     await result;
   });
 
-  it('loads a bounded page of the priciest products of a type in the full format', async () => {
-    const result = firstValueFrom(service.showcase(5));
+  it('walks every page of products in the full format for the corridor', async () => {
+    const result = firstValueFrom(service.all());
 
-    httpMock.expectOne(`${apiUrl('/products')}?categoryId=5&size=10&sort=price,desc`).flush({
+    httpMock.expectOne(`${apiUrl('/products')}?page=0&size=2000`).flush({
       content: [product(1, [])],
-      page: { size: 10, number: 0, totalElements: 1, totalPages: 1 },
+      page: { size: 2000, number: 0, totalElements: 2, totalPages: 2 },
+    });
+    httpMock.expectOne(`${apiUrl('/products')}?page=1&size=2000`).flush({
+      content: [product(2, [])],
+      page: { size: 2000, number: 1, totalElements: 2, totalPages: 2 },
     });
 
-    expect((await result).map((item) => item.id)).toEqual([1]);
+    expect((await result).map((item) => item.id)).toEqual([1, 2]);
   });
 
   it('requests reviews sorted by newest', async () => {

@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Page } from '../core/api/api.models';
 import { apiUrl } from '../core/api/api-url';
+import { fetchAllPages, MAX_PAGE_SIZE } from '../core/api/fetch-all-pages';
 import {
   Product,
   ProductFilter,
@@ -10,9 +11,6 @@ import {
   ProductReviews,
   ProductSummary,
 } from './catalog.models';
-
-/** Quantos veículos de cada tipo o corredor da home mostra. */
-export const SHOWCASE_SIZE = 10;
 
 /** Imagem de capa: `coverImageUrl` ou a primeira da galeria. */
 export function coverOf(product: Product | ProductSummary): string | null {
@@ -49,13 +47,11 @@ export class ProductService {
     return this.http.get<Product>(apiUrl(`/products/${id}`));
   }
 
-  /** Os veículos mais caros de um tipo, no formato completo, para o corredor (vitrine, não o catálogo). */
-  showcase(typeId: number, size = SHOWCASE_SIZE): Observable<Product[]> {
-    return this.http
-      .get<Page<Product>>(
-        `${apiUrl('/products')}?categoryId=${typeId}&size=${size}&sort=price,desc`,
-      )
-      .pipe(map((response) => response.content));
+  /** Todos os produtos no formato completo, página por página, para o corredor da home. */
+  all(): Observable<Product[]> {
+    return fetchAllPages((page) =>
+      this.http.get<Page<Product>>(`${apiUrl('/products')}?page=${page}&size=${MAX_PAGE_SIZE}`),
+    );
   }
 
   reviews(id: number, page: number, size = 5): Observable<ProductReviews> {

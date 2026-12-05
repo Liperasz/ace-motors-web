@@ -71,22 +71,18 @@ const PRODUCTS: Product[] = [
 ];
 
 describe('HomePage', () => {
-  let showcase: ReturnType<typeof vi.fn>;
+  let all: ReturnType<typeof vi.fn>;
   let element: HTMLElement;
   let harness: RouterTestingHarness;
 
   beforeEach(() => {
-    showcase = vi
-      .fn()
-      .mockImplementation((typeId: number) =>
-        of(PRODUCTS.filter((item) => item.categories.some((category) => category.id === typeId))),
-      );
+    all = vi.fn().mockImplementation(() => of(PRODUCTS));
 
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         provideRouter([{ path: '', component: HomePage }]),
-        { provide: ProductService, useValue: { showcase } },
+        { provide: ProductService, useValue: { all } },
         {
           provide: CategoryService,
           useValue: {
@@ -202,7 +198,7 @@ describe('HomePage', () => {
   });
 
   it('shows the error state and loads again on retry', async () => {
-    showcase.mockReturnValueOnce(throwError(() => new Error('offline')));
+    all.mockReturnValueOnce(throwError(() => new Error('offline')));
 
     await open();
 
@@ -215,16 +211,8 @@ describe('HomePage', () => {
     retry.click();
     await settle();
 
-    // 3 tipos na primeira tentativa (1 falha) + 3 na segunda
-    expect(showcase).toHaveBeenCalledTimes(6);
+    // uma tentativa que falha e outra que funciona
+    expect(all).toHaveBeenCalledTimes(2);
     expect(element.querySelector('h1')).not.toBeNull();
-  });
-
-  it('requests one bounded page per vehicle type', async () => {
-    await open();
-
-    expect(showcase.mock.calls.map(([typeId]) => typeId).sort()).toEqual(
-      [CARS.id, BIKES.id, MICROMOBILITY.id].sort(),
-    );
   });
 });
