@@ -4,6 +4,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -19,6 +20,7 @@ import { availableItems, availableTotal, Cart, CartItem } from '../cart/cart.mod
 import { CartService } from '../cart/cart.service';
 import { AuthService } from '../core/auth/auth.service';
 import { MotionService } from '../core/motion/motion.service';
+import { Countdown, formatClock, retryAfterSeconds } from '../core/errors/countdown';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { ToastService } from '../core/toast/toast.service';
 import { CouponValidation, Order } from '../orders/orders.models';
@@ -66,6 +68,7 @@ export class CheckoutPage implements OnInit {
   private readonly router = inject(Router);
   private readonly motion = inject(MotionService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly flow = viewChild<ElementRef<HTMLElement>>('flow');
 
   protected readonly stepLabels = STEP_LABELS;
@@ -83,6 +86,12 @@ export class CheckoutPage implements OnInit {
   protected readonly loadingAddresses = signal(false);
   protected readonly coupon = signal<CouponValidation | null>(null);
   protected readonly couponError = signal<string | null>(null);
+
+  // a simulação de cupom é limitada por cliente (429): o botão espera o Retry-After
+  protected readonly couponWait = new Countdown(this.destroyRef);
+  protected readonly couponLabel = computed(() =>
+    this.couponWait.active() ? `Aplicar em ${formatClock(this.couponWait.remaining())}` : 'Aplicar',
+  );
   protected readonly applying = signal(false);
   protected readonly submitting = signal(false);
   protected readonly messages = signal<string[]>([]);
@@ -166,7 +175,7 @@ export class CheckoutPage implements OnInit {
   protected applyCoupon(): void {
     const code = this.couponControl.value.trim();
 
-    if (!code || this.applying()) {
+    if (!code || this.applying() || this.couponWait.active()) {
       return;
     }
 
@@ -182,6 +191,12 @@ export class CheckoutPage implements OnInit {
         this.applying.set(false);
         this.coupon.set(null);
         this.couponError.set(this.errorHandler.messages(error)[0]);
+
+        const waitSeconds = retryAfterSeconds(error);
+
+        if (waitSeconds !== null) {
+          this.couponWait.start(waitSeconds);
+        }
       },
     });
   }

@@ -75,6 +75,45 @@ describe('VerifyEmailPage', () => {
     expect(verify.request.body).toEqual({ email: 'ana@email.com', code: '123456' });
   });
 
+  it('holds the confirm button for the Retry-After time after too many wrong codes', async () => {
+    typeCode('123456');
+
+    http
+      .expectOne((request) => request.url.endsWith('/auth/email-confirmation'))
+      .flush(
+        [{ code: 'email-confirmation.too-many-attempts', userMessage: 'Muitas tentativas.' }],
+        { status: 429, statusText: 'Too Many Requests', headers: { 'Retry-After': '90' } },
+      );
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const confirm = element.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    expect(element.textContent).toContain('Muitas tentativas.');
+    expect(confirm.disabled).toBe(true);
+    expect(confirm.textContent).toContain('Tente de novo em 1:30');
+  });
+
+  it('holds the resend button for the Retry-After time after too many resends', async () => {
+    element.querySelector<HTMLButtonElement>('.resend')!.click();
+
+    http
+      .expectOne((request) => request.url.endsWith('/auth/email-confirmation/resend'))
+      .flush([{ code: 'email-confirmation.too-many-resends', userMessage: 'Muitos reenvios.' }], {
+        status: 429,
+        statusText: 'Too Many Requests',
+        headers: { 'Retry-After': '300' },
+      });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const resend = element.querySelector<HTMLButtonElement>('.resend')!;
+
+    expect(element.textContent).toContain('Muitos reenvios.');
+    expect(resend.disabled).toBe(true);
+    expect(resend.textContent).toContain('Reenviar código em 5:00');
+  });
+
   it('does not submit a code that is not 6 digits', () => {
     typeCode('12a');
     harness.detectChanges();

@@ -39,12 +39,21 @@
         <p class="form-error" role="alert">{{ message }}</p>
       }
 
-      <button class="button button--block" type="submit" [disabled]="submitting()">
-        Confirmar e-mail
+      <button
+        class="button button--block"
+        type="submit"
+        [disabled]="submitting() || confirmWait.active()"
+      >
+        {{ confirmLabel() }}
       </button>
     </form>
 
-    <button class="resend" type="button" [disabled]="cooling() || resending()" (click)="resend()">
+    <button
+      class="resend"
+      type="button"
+      [disabled]="resendWait.active() || resending()"
+      (click)="resend()"
+    >
       {{ resendLabel() }}
     </button>
 

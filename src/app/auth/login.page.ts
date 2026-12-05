@@ -4,14 +4,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiError } from '../core/api/api.models';
 import { AuthService } from '../core/auth/auth.service';
+import { Countdown, formatClock, retryAfterSeconds } from '../core/errors/countdown';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { AuthLayoutComponent } from './auth-layout.component';
 import { FieldErrorComponent } from '../shared/field-error/field-error.component';
 
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha incorretos.';
-
-const DEFAULT_LOCKOUT_SECONDS = 60;
 
 const EMAIL_NOT_CONFIRMED_CODE = 'auth.email-not-confirmed';
 
@@ -39,20 +38,11 @@ export class LoginPage {
   });
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly remainingSeconds = signal(0);
-  protected readonly locked = computed(() => this.remainingSeconds() > 0);
-  protected readonly lockMessage = computed(() => {
-    const seconds = this.remainingSeconds();
-    const rest = String(seconds % 60).padStart(2, '0');
-
-    return `Muitas tentativas. Tente de novo em ${Math.floor(seconds / 60)}:${rest}.`;
-  });
-
-  private timer: ReturnType<typeof setInterval> | undefined;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => clearInterval(this.timer));
-  }
+  protected readonly lockout = new Countdown(this.destroyRef);
+  protected readonly locked = this.lockout.active;
+  protected readonly lockMessage = computed(
+    () => `Muitas tentativas. Tente de novo em ${formatClock(this.lockout.remaining())}.`,
+  );
 
   protected async submit(): Promise<void> {
     if (this.locked()) {
@@ -108,8 +98,11 @@ export class LoginPage {
   }
 
   private messageFor(error: unknown): string {
-    if (error instanceof HttpErrorResponse && error.status === 429) {
-      this.startLockout(error);
+    const waitSeconds = retryAfterSeconds(error);
+
+    // login travado: a contagem do Retry-After substitui a mensagem
+    if (waitSeconds !== null) {
+      this.lockout.start(waitSeconds);
 
       return '';
     }
@@ -123,23 +116,5 @@ export class LoginPage {
     }
 
     return this.errorHandler.messages(error)[0];
-  }
-
-  // bloqueia o envio e conta os segundos do Retry-After, uma vez por segundo
-  private startLockout(error: HttpErrorResponse): void {
-    const header = Number(error.headers.get('Retry-After'));
-    const seconds =
-      Number.isFinite(header) && header > 0 ? Math.ceil(header) : DEFAULT_LOCKOUT_SECONDS;
-
-    clearInterval(this.timer);
-    this.remainingSeconds.set(seconds);
-
-    this.timer = setInterval(() => {
-      this.remainingSeconds.update((current) => current - 1);
-
-      if (this.remainingSeconds() <= 0) {
-        clearInterval(this.timer);
-      }
-    }, 1000);
   }
 }
