@@ -1,7 +1,7 @@
 import { APIRequestContext, expect, Page, test } from '@playwright/test';
 import { apiAs, apiAsAdmin } from './support/api';
 import { uniqueTag } from './support/env';
-import { clientAccount, signInAsClient } from './support/session';
+import { clientAccount, expectSignedInAs, signInAsClient } from './support/session';
 
 // a jornada do cliente criado no auth.setup.ts, na ordem em que uma pessoa compraria
 test.describe.configure({ mode: 'serial' });
@@ -21,8 +21,8 @@ function today(offsetDays = 0): string {
 
 async function addToCart(page: Page): Promise<void> {
   await page.goto(`/colecao/${PRODUCT.id}`);
-  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
-  await expect(page.getByRole('link', { name: /Carrinho \(\d+\)/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Adicionar/ }).click();
+  await expect(page.getByText('Adicionado ao carrinho.')).toBeVisible();
 }
 
 // do carrinho até o pedido criado, parando na etapa de pagamento
@@ -167,7 +167,7 @@ test('changes the quantity in the cart and empties it', async ({ page }) => {
     .getByRole('dialog')
     .getByRole('button', { name: /esvaziar/i })
     .click();
-  await expect(page.getByRole('link', { name: 'Carrinho', exact: true })).toBeVisible();
+  await expect(page.getByText('Seu carrinho está vazio.')).toBeVisible();
 });
 
 test('refuses an unknown coupon at checkout', async ({ page }) => {
@@ -223,5 +223,5 @@ test('keeps the session after a reload', async ({ page }) => {
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'Minha conta' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Cliente', exact: true })).toBeVisible();
+  await expectSignedInAs(page, 'Cliente');
 });

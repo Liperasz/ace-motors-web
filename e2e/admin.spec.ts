@@ -1,4 +1,6 @@
 import { APIRequestContext, expect, Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { moveOrder, placeOrder } from './support/accounts';
 import { apiAs, apiAsAdmin } from './support/api';
 import { E2E_PASSWORD, uniqueTag } from './support/env';
 import { clientAccount, signInAsAdmin } from './support/session';
@@ -18,7 +20,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   const leftovers: { path: string; match: (item: Record<string, unknown>) => boolean }[] = [
     { path: `/products?name=${tag}&size=100`, match: (item) => String(item['name']).includes(tag) },
-    { path: '/categories', match: (item) => String(item['name']).includes(tag) },
+    { path: '/categories?size=100', match: (item) => String(item['name']).includes(tag) },
     { path: `/coupons?code=${tag}&size=100`, match: (item) => item['code'] === tag },
   ];
 
@@ -253,15 +255,11 @@ test('blocks and unblocks a client', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Dados' })).toContainText('Ativo');
 });
 
-// bloquear abre um dialog com observação; o status já vem escolhido
+// bloquear e desbloquear abrem o dialog de status já com o status novo escolhido; falta a observação
 async function changeStatusOrConfirm(page: Page, notes: string): Promise<void> {
   const dialog = page.getByRole('dialog');
-  const notesField = dialog.getByLabel('Observação');
 
-  if (await notesField.count()) {
-    await notesField.fill(notes);
-  }
-
+  await dialog.getByLabel('Observação').fill(notes);
   await dialog.getByRole('button', { name: 'Confirmar' }).click();
   await expect(dialog).toBeHidden();
 }
@@ -297,4 +295,114 @@ test('lists the reviews of a product', async ({ page }) => {
   await expect(page).toHaveURL(/productId=3/);
 
   await expect(page.getByRole('main').last()).toContainText('Ana S');
+});
+
+test('confirms the receipt of a PIX payment', async ({ page }) => {
+  // bastidor: o cliente da rodada compra com PIX, que fica aguardando o administrador
+  const account = clientAccount();
+  const client = await apiAs(account.email, account.password);
+  const orderId = await placeOrder(client, PRODUCT_ID, 'PIX');
+
+  await client.dispose();
+
+  await page.goto(`/admin/pedidos/${orderId}`);
+  await expect(page.getByRole('region', { name: 'Dados' })).toContainText('Aguardando pagamento');
+
+  await page.getByRole('button', { name: 'Confirmar recebimento' }).click();
+  await confirmDialog(page, /confirmar recebimento/i);
+  await expect(page.getByRole('region', { name: 'Dados' })).toContainText('Pago');
+
+  // devolve o estoque: pago só sai pelo caminho a caminho → cancelado
+  await moveOrder(admin, orderId, ['SHIPPED', 'CANCELLED']);
+});
+
+test('takes a product off the collection and brings it back', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  // produto dos dados de exemplo: o produto que já mudou de status não pode mais ser excluído
+  // (o histórico aponta para ele), então o teste não cria um; no fim ele volta a ficar ativo
+  const product = { id: 10, name: 'Altitude 300' };
+
+  try {
+    await page.goto(`/admin/produtos?name=${encodeURIComponent(product.name)}`);
+
+    const row = page.getByRole('row', { name: new RegExp(product.name) });
+
+    await row.getByRole('button', { name: 'Status' }).click();
+    await changeStatus(page, 'Inativo', 'Desativado pelo teste e2e');
+    await expect(row).toContainText('Inativo');
+
+    // inativo some da coleção para quem não é administrador
+    const visitor = await browser.newContext({ baseURL });
+    const visitorPage = await visitor.newPage();
+
+    await visitorPage.goto(`/colecao/${product.id}`);
+    // a página de não encontrado aparece sem trocar o endereço da barra
+    await expect(
+      visitorPage.getByRole('heading', { name: /saiu da nossa coleção/, level: 1 }),
+    ).toBeVisible();
+    await visitor.close();
+
+    await row.getByRole('button', { name: 'Status' }).click();
+    await changeStatus(page, 'Ativo', 'Reativado pelo teste e2e');
+    await expect(row).toContainText('Ativo');
+  } finally {
+    const current = await (await admin.get(`/products/${product.id}`)).json();
+
+    if (current.status !== 'ACTIVE') {
+      await admin.put(`/products/${product.id}/status`, {
+        data: { status: 'ACTIVE', notes: 'e2e: limpeza' },
+      });
+    }
+  }
+});
+
+test('reorders and deletes the images of a product', async ({ page }) => {
+  // bastidor: produto com duas imagens, criado pela api e excluído no fim
+  const categories = (await (await admin.get('/categories?size=100')).json()) as {
+    content: { id: number; name: string }[];
+  };
+  const type = categories.content.find((category) => category.name === 'Micromobilidade')!;
+  const product = await (
+    await admin.post('/products', {
+      data: {
+        name: `Ace Galeria ${tag}`,
+        description: 'Produto de teste e2e',
+        price: 1000,
+        stockQuantity: 1,
+        categoryIds: [type.id],
+        specs: [],
+      },
+    })
+  ).json();
+  const image = readFileSync('e2e/fixtures/vehicle.webp');
+
+  for (const altText of ['primeira', 'segunda']) {
+    await admin.post(`/products/${product.id}/images`, {
+      multipart: { file: { name: 'vehicle.webp', mimeType: 'image/webp', buffer: image }, altText },
+    });
+  }
+
+  await page.goto(`/admin/produtos/${product.id}`);
+
+  const images = page.locator('[data-image]');
+
+  await expect(images).toHaveCount(2);
+  const [first, second] = await images.evaluateAll((items) =>
+    items.map((item) => item.getAttribute('data-image')),
+  );
+
+  // a segunda imagem vira capa e depois a antiga capa é excluída
+  await images.first().getByRole('button', { name: 'Mover para a direita' }).click();
+  await expect(images.first()).toHaveAttribute('data-image', second!);
+  await expect(images.first()).toContainText('Capa');
+
+  await page.getByRole('button', { name: 'Excluir imagem 2' }).click();
+  await confirmDialog(page, /excluir/i);
+  await expect(images).toHaveCount(1);
+  await expect(page.locator(`[data-image="${first}"]`)).toHaveCount(0);
+
+  expect((await admin.delete(`/products/${product.id}`)).ok()).toBe(true);
 });
