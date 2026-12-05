@@ -120,7 +120,7 @@
               class="link-button"
               type="button"
               data-remove
-              [disabled]="removing()"
+              [disabled]="removing() || loading()"
               (click)="remove(method)"
             >
               Excluir
