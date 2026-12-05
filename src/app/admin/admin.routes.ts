@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
-import { permissionGuard } from '../core/auth/auth.guards';
+import { allPermissionsGuard, permissionGuard } from '../core/auth/auth.guards';
 import { visibleAdminSections } from './admin.models';
 import { unsavedChangesGuard } from './shared/unsaved-changes.guard';
 
@@ -130,6 +130,39 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Avaliações',
         // qualquer administrador vê a moderação, então não há permissionGuard aqui
         loadComponent: () => import('./reviews/reviews.page').then((module) => module.ReviewsPage),
+      },
+      {
+        path: 'administradores',
+        title: 'Administradores',
+        canActivate: [permissionGuard],
+        data: { roles: ['ROLE_SEARCH_ADMINISTRATOR'] },
+        loadComponent: () =>
+          import('./administrators/administrators.page').then(
+            (module) => module.AdministratorsPage,
+          ),
+      },
+      {
+        path: 'administradores/novo',
+        title: 'Novo administrador',
+        // o token precisa ter os dois papéis, não apenas um deles
+        canActivate: [allPermissionsGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_SUPER_ADMINISTRATOR', 'ROLE_REGISTER_ADMINISTRATOR'] },
+        loadComponent: () =>
+          import('./administrators/administrator-form.page').then(
+            (module) => module.AdministratorFormPage,
+          ),
+      },
+      {
+        path: 'administradores/:id',
+        title: 'Editar administrador',
+        canActivate: [allPermissionsGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_SUPER_ADMINISTRATOR', 'ROLE_REGISTER_ADMINISTRATOR'] },
+        loadComponent: () =>
+          import('./administrators/administrator-form.page').then(
+            (module) => module.AdministratorFormPage,
+          ),
       },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],

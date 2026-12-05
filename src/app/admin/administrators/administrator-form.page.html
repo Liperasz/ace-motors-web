@@ -1,0 +1,90 @@
+<section class="administrator-form">
+  <header class="administrator-form__header">
+    <h1 class="page-title administrator-form__title">
+      {{ administratorId === null ? 'Novo administrador' : 'Editar administrador' }}
+    </h1>
+  </header>
+
+  <form class="administrator-form__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="panel administrator-form__panel">
+      <div class="field">
+        <label for="administrator-name">Nome</label>
+        <input
+          id="administrator-name"
+          class="input"
+          name="name"
+          type="text"
+          maxlength="150"
+          formControlName="name"
+        />
+        <am-field-error [control]="form.controls.name" error="required" text="Informe o nome." />
+        <am-field-error
+          [control]="form.controls.name"
+          error="minlength"
+          text="O nome precisa ter pelo menos 2 caracteres."
+        />
+      </div>
+
+      <div class="field">
+        <label for="administrator-email">E-mail</label>
+        <input
+          id="administrator-email"
+          class="input"
+          name="email"
+          type="email"
+          maxlength="255"
+          autocomplete="off"
+          formControlName="email"
+        />
+        <am-field-error [control]="form.controls.email" error="required" text="Informe o e-mail." />
+        <am-field-error
+          [control]="form.controls.email"
+          error="email"
+          text="Informe um e-mail válido."
+        />
+      </div>
+
+      @if (administratorId === null) {
+        <div class="field">
+          <label for="administrator-password">Senha</label>
+          <input
+            id="administrator-password"
+            class="input"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            formControlName="password"
+          />
+          @for (entry of passwordMessages; track entry.error) {
+            <am-field-error
+              [control]="form.controls.password"
+              [error]="entry.error"
+              [text]="entry.text"
+            />
+          }
+        </div>
+      }
+
+      <label class="administrator-form__check">
+        <input type="checkbox" name="superAdmin" formControlName="superAdmin" />
+        Super administrador
+      </label>
+    </div>
+
+    @for (message of errors(); track message) {
+      <p class="form-error" role="alert" data-error>{{ message }}</p>
+    }
+
+    <div class="form-actions">
+      <button
+        class="button"
+        type="submit"
+        data-save
+        [disabled]="busy() || loading() || loadFailed()"
+      >
+        Salvar administrador
+      </button>
+      <a class="button button--ghost" routerLink="/admin/administradores">Voltar</a>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,64 @@
+<section class="administrators">
+  <header class="administrators__header">
+    <h1 class="page-title administrators__title">Administradores</h1>
+
+    @if (canRegister()) {
+      <a class="button" data-new routerLink="/admin/administradores/novo">Novo administrador</a>
+    }
+  </header>
+
+  @for (message of errors(); track message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  <am-data-table
+    [columns]="columns"
+    [rows]="administrators()"
+    [loading]="loading()"
+    [clickable]="canRegister()"
+    emptyText="Nenhum administrador encontrado."
+    (rowClick)="open($event)"
+  >
+    <ng-template amCell="actions" let-administrator>
+      <div class="administrators__actions">
+        @if (canRegister()) {
+          <a
+            class="button button--ghost"
+            data-edit
+            [routerLink]="['/admin/administradores', administrator.id]"
+          >
+            Editar
+          </a>
+
+          @if (administrator.status === 'INACTIVE') {
+            <button
+              class="button button--ghost"
+              type="button"
+              data-reactivate
+              [disabled]="isBusy(administrator)"
+              (click)="reactivate(administrator)"
+            >
+              Reativar
+            </button>
+          }
+        }
+
+        @if (canDeactivate(administrator)) {
+          <button
+            class="button button--ghost administrators__danger"
+            type="button"
+            data-deactivate
+            [disabled]="isBusy(administrator)"
+            (click)="deactivate(administrator)"
+          >
+            Desativar
+          </button>
+        }
+      </div>
+    </ng-template>
+  </am-data-table>
+
+  @if (page(); as pageInfo) {
+    <am-paginator [page]="pageInfo" (pageChange)="goToPage($event)" />
+  }
+</section>

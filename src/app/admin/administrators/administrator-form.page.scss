@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.administrator-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 40rem;
+}
+
+.administrator-form__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.administrator-form__title {
+  margin: 0;
+}
+
+.administrator-form__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.administrator-form__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.administrator-form__check {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  align-items: center;
+  cursor: pointer;
+}
