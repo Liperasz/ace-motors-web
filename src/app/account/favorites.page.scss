@@ -29,10 +29,12 @@
   text-decoration: none;
 }
 
+// a vitrine segue a largura do card (3:2) e respira dentro dele, sem o filete colar na borda do card
 .favorites__tile .favorites__stage {
-  height: 11rem;
+  height: auto;
   min-height: 0;
-  margin-bottom: var(--space-xs);
+  aspect-ratio: 3 / 2;
+  margin: var(--space-xs) var(--space-xs) var(--space-2xs);
 }
 
 .favorites__name,
