@@ -39,7 +39,7 @@ export class StageComponent {
   // com foto, o próprio render traz o estúdio (spot, chão, reflexo): o palco não põe luz por cima
   protected readonly hasPhoto = computed(() => this.vehicleUrl() !== null);
 
-  protected readonly loading =computed(() => (this.size() === 'hero' ? 'eager' : 'lazy'));
+  protected readonly loading = computed(() => (this.size() === 'hero' ? 'eager' : 'lazy'));
 
   // a luz acende por CSS desde o primeiro render; com movimento reduzido o palco já nasce aceso
   protected readonly lightingUp = computed(() => this.lightUp() && !this.motion.reduced());
