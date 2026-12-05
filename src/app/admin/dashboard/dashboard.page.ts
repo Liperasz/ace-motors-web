@@ -8,6 +8,7 @@ import { catchError, EMPTY, forkJoin, merge, switchMap, tap } from 'rxjs';
 import { ErrorHandlerService } from '../../core/errors/error-handler.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { SalesByCategory, SalesByDay, SalesByProduct } from '../admin.models';
+import { CellDirective } from '../shared/cell.directive';
 import { Column, DataTableComponent } from '../shared/data-table.component';
 import { writeListQuery } from '../shared/admin-filters';
 import { ReportService } from './report.service';
@@ -76,7 +77,13 @@ function dayLabel(day: string): string {
 /** Painel de vendas: totais, gráficos, relatório por produto e PDF. */
 @Component({
   selector: 'am-dashboard-page',
-  imports: [ReactiveFormsModule, CurrencyPipe, DataTableComponent, SalesChartComponent],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    CellDirective,
+    DataTableComponent,
+    SalesChartComponent,
+  ],
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
 })

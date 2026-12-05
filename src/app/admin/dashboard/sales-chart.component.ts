@@ -42,16 +42,17 @@ const GRID = 'rgba(250, 250, 250, 0.08)';
 const LABEL = 'rgba(250, 250, 250, 0.66)';
 const FONT = { family: 'Jost, Futura, sans-serif', size: 12 };
 
-// fatias do donut: dourados, azuis e brancos em tons derivados da paleta
+// fatias do donut: dourados, azuis e brancos da paleta; os tons mais escuros ficam por último,
+// porque quase somem no fundo escuro do painel
 const SLICE_COLORS = [
   '#CFAE5E',
-  '#1B2A4E',
+  '#6F86BF',
   '#F3E1A6',
   '#3B5288',
   '#B8913F',
   '#FAFAFA',
   '#8C6A2B',
-  '#6F86BF',
+  '#1B2A4E',
 ];
 
 const money = new Intl.NumberFormat('pt-BR', {
@@ -80,6 +81,11 @@ export class SalesChartComponent implements OnDestroy {
 
   constructor() {
     effect(() => this.render(this.type(), this.labels(), this.values()));
+  }
+
+  // a mesma cor da fatia no gráfico, para a legenda casar com a rosca
+  protected colorOf(index: number): string {
+    return SLICE_COLORS[index % SLICE_COLORS.length];
   }
 
   ngOnDestroy(): void {
@@ -128,7 +134,9 @@ export class SalesChartComponent implements OnDestroy {
             borderWidth: 2,
             pointBackgroundColor: GOLD,
             pointRadius: 3,
+            // curva suave que não passa dos pontos: venda nunca aparece abaixo de zero
             tension: 0.25,
+            cubicInterpolationMode: 'monotone',
             fill: true,
             // degradê do dourado suave até transparente, medido pela área do gráfico
             backgroundColor: (context) => {
@@ -155,7 +163,7 @@ export class SalesChartComponent implements OnDestroy {
         scales: {
           x: { grid: { color: GRID }, ticks: { color: LABEL, font: FONT } },
           y: {
-            beginAtZero: true,
+            min: 0,
             grid: { color: GRID },
             ticks: { color: LABEL, font: FONT, callback: (value) => money.format(Number(value)) },
           },

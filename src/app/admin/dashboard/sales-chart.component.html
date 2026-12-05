@@ -2,6 +2,21 @@
   <canvas #canvas role="img" [attr.aria-label]="ariaLabel()"></canvas>
 </div>
 
+<!-- a rosca não diz qual cor é qual: a legenda mostra; leitores de tela usam a tabela escondida -->
+@if (type() === 'doughnut') {
+  <ul class="legend" aria-hidden="true">
+    @for (label of labels(); track $index) {
+      <li class="legend__item">
+        <span class="legend__swatch" [style.background]="colorOf($index)"></span>
+        <span class="legend__label">{{ label }}</span>
+        <span class="legend__value">{{
+          values()[$index] | currency: 'BRL' : 'symbol' : '1.0-0'
+        }}</span>
+      </li>
+    }
+  </ul>
+}
+
 <table class="visually-hidden">
   <caption>
     {{

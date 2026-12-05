@@ -111,6 +111,16 @@ describe('DashboardPage', () => {
     expect(names).toEqual(['Zênite', 'Aurora']);
   });
 
+  it('fills the total column of the product table', async () => {
+    await load();
+
+    const totals = Array.from(
+      element().querySelectorAll('am-data-table tbody tr td:last-child'),
+    ).map((cell) => cell.textContent?.trim());
+
+    expect(totals.every((total) => total?.startsWith('R$'))).toBe(true);
+  });
+
   it('refuses a 400-day range without any request', async () => {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/painel?from=2026-01-01&to=2027-02-04');

@@ -87,6 +87,25 @@ describe('SalesChartComponent', () => {
     expect(canvas.getAttribute('aria-label')).toBe('Vendas por dia');
   });
 
+  it('shows a legend with the slice colors only for the doughnut', () => {
+    const fixture = create();
+
+    expect(fixture.nativeElement.querySelector('.legend')).toBeNull();
+
+    fixture.componentInstance.type.set('doughnut');
+    fixture.detectChanges();
+
+    const items = Array.from(
+      fixture.nativeElement.querySelectorAll('.legend__item'),
+    ) as HTMLElement[];
+
+    expect(items.map((item) => item.querySelector('.legend__label')?.textContent)).toEqual([
+      '01/12',
+      '02/12',
+    ]);
+    expect(items[0].querySelector<HTMLElement>('.legend__swatch')!.style.background).not.toBe('');
+  });
+
   it('renders a visually hidden table with the same data', () => {
     const fixture = create();
     const table = fixture.nativeElement.querySelector('table.visually-hidden') as HTMLElement;
