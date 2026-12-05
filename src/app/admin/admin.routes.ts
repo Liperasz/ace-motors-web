@@ -45,6 +45,31 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () =>
           import('./products/product-form.page').then((module) => module.ProductFormPage),
       },
+      {
+        path: 'categorias',
+        title: 'Categorias',
+        // qualquer administrador vê a lista, então não há permissionGuard aqui
+        loadComponent: () =>
+          import('./categories/categories.page').then((module) => module.CategoriesPage),
+      },
+      {
+        path: 'categorias/nova',
+        title: 'Nova categoria',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_CATEGORY'] },
+        loadComponent: () =>
+          import('./categories/category-form.page').then((module) => module.CategoryFormPage),
+      },
+      {
+        path: 'categorias/:id',
+        title: 'Editar categoria',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { roles: ['ROLE_REGISTER_CATEGORY'] },
+        loadComponent: () =>
+          import('./categories/category-form.page').then((module) => module.CategoryFormPage),
+      },
       // as rotas de cada seção entram aqui, uma tarefa por vez
     ],
   },

@@ -1,0 +1,76 @@
+<div class="template-editor">
+  <ul class="template-editor__list" cdkDropList (cdkDropListDropped)="drop($event)">
+    @for (row of rows(); track row; let index = $index; let last = $last) {
+      <li class="template-editor__row" data-row cdkDrag>
+        <span
+          class="template-editor__handle"
+          cdkDragHandle
+          aria-hidden="true"
+          title="Arrastar para reordenar"
+        >
+          ⋮⋮
+        </span>
+
+        <div class="field template-editor__cell">
+          <label [attr.for]="'template-label-' + index">Rótulo</label>
+          <input
+            class="input"
+            data-label
+            type="text"
+            [id]="'template-label-' + index"
+            [maxlength]="labelMax"
+            [formControl]="row"
+          />
+        </div>
+
+        <div class="template-editor__actions">
+          <button
+            class="button button--ghost"
+            type="button"
+            data-up
+            aria-label="Subir linha"
+            [disabled]="index === 0"
+            (click)="move(index, -1)"
+          >
+            ↑
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-down
+            aria-label="Descer linha"
+            [disabled]="last"
+            (click)="move(index, 1)"
+          >
+            ↓
+          </button>
+          <button
+            class="button button--ghost"
+            type="button"
+            data-remove
+            aria-label="Remover linha"
+            (click)="remove(index)"
+          >
+            Remover
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <div class="template-editor__footer">
+    <button
+      class="button button--ghost"
+      type="button"
+      data-add
+      [disabled]="rows().length >= maxRows"
+      (click)="add()"
+    >
+      Adicionar rótulo
+    </button>
+
+    @if (rows().length >= maxRows) {
+      <p class="form-notice" role="status">Limite de {{ maxRows }} rótulos.</p>
+    }
+  </div>
+</div>

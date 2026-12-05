@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.categories__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.categories__title {
+  margin: 0;
+}
+
+.categories__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.categories__subtitle {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.categories__actions {
+  display: flex;
+  gap: var(--space-2xs);
+  justify-content: flex-end;
+}
+
+.categories__delete {
+  border-color: var(--danger);
+  color: var(--danger-text);
+}

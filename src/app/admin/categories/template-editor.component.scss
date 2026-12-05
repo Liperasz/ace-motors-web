@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.template-editor__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template-editor__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-s);
+  align-items: end;
+  padding: var(--space-s);
+  border: 1px solid var(--hairline);
+  background: var(--ink);
+}
+
+.template-editor__handle {
+  align-self: center;
+  color: var(--paper-faint);
+  cursor: grab;
+  user-select: none;
+}
+
+.template-editor__actions {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.template-editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  margin-top: var(--space-s);
+}
+
+// o item arrastado e o espaço que ele deixa
+.cdk-drag-preview {
+  box-sizing: border-box;
+  background: var(--ink-raised);
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.5);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+@media (max-width: 767px) {
+  .template-editor__row {
+    grid-template-columns: 1fr;
+  }
+
+  .template-editor__handle {
+    display: none;
+  }
+}

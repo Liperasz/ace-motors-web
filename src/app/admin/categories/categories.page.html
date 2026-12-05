@@ -1,0 +1,71 @@
+<section class="categories">
+  <header class="categories__header">
+    <h1 class="page-title categories__title">Categorias</h1>
+
+    @if (canRegister()) {
+      <a class="button" routerLink="/admin/categorias/nova">Nova categoria</a>
+    }
+  </header>
+
+  <section class="categories__group" aria-labelledby="categories-types">
+    <h2 id="categories-types" class="categories__subtitle">Tipos de veículo</h2>
+
+    <am-data-table
+      data-table="types"
+      [columns]="columns"
+      [rows]="types()"
+      [loading]="loading()"
+      [clickable]="canRegister()"
+      emptyText="Nenhum tipo de veículo cadastrado."
+      (rowClick)="edit($event)"
+    >
+      <ng-template amCell="actions" let-category>
+        <ng-container *ngTemplateOutlet="actions; context: { $implicit: category }" />
+      </ng-template>
+    </am-data-table>
+  </section>
+
+  <section class="categories__group" aria-labelledby="categories-technologies">
+    <h2 id="categories-technologies" class="categories__subtitle">Tecnologias</h2>
+
+    <am-data-table
+      data-table="technologies"
+      [columns]="columns"
+      [rows]="technologies()"
+      [loading]="loading()"
+      [clickable]="canRegister()"
+      emptyText="Nenhuma tecnologia cadastrada."
+      (rowClick)="edit($event)"
+    >
+      <ng-template amCell="actions" let-category>
+        <ng-container *ngTemplateOutlet="actions; context: { $implicit: category }" />
+      </ng-template>
+    </am-data-table>
+  </section>
+</section>
+
+<ng-template #actions let-category>
+  <div class="categories__actions">
+    @if (canRegister()) {
+      <a
+        class="button button--ghost"
+        data-action="edit"
+        [routerLink]="['/admin/categorias', category.id]"
+      >
+        Editar
+      </a>
+    }
+
+    @if (canRemove()) {
+      <button
+        class="button button--ghost categories__delete"
+        type="button"
+        data-action="delete"
+        [disabled]="busyId() === category.id"
+        (click)="remove(category)"
+      >
+        Excluir
+      </button>
+    }
+  </div>
+</ng-template>
