@@ -38,18 +38,17 @@
   background: var(--ink-raised);
 }
 
+.reviews__options[hidden] {
+  display: none;
+}
+
+// a opção ativa (setas do teclado) e a do mouse ganham o mesmo realce
 .reviews__option {
-  display: block;
-  width: 100%;
   padding: var(--space-xs) var(--space-s);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: start;
   cursor: pointer;
 
   &:hover,
-  &:focus-visible {
+  &--active {
     background: var(--hairline);
   }
 }

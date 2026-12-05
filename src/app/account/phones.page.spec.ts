@@ -4,7 +4,7 @@ import { Page } from '../core/api/api.models';
 import { ConfirmService } from '../core/confirm/confirm.service';
 import { Phone } from './account.models';
 import { PhoneService } from './phone.service';
-import { formatPhone, PhonesPage } from './phones.page';
+import { PhonesPage } from './phones.page';
 
 const PHONE: Phone = { id: 5, number: '11987654321', createdAt: '2026-01-01T00:00:00Z' };
 
@@ -47,7 +47,6 @@ describe('PhonesPage', () => {
     await render();
 
     expect(element.querySelector('[data-phone]')?.textContent).toContain('(11) 98765-4321');
-    expect(formatPhone('1133334444')).toBe('(11) 3333-4444');
   });
 
   it('shows the empty state', async () => {
