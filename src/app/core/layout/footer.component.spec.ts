@@ -1,6 +1,6 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { MotionService } from '../motion/motion.service';
 import { FooterComponent } from './footer.component';
@@ -53,5 +53,35 @@ describe('FooterComponent', () => {
     element.querySelector<HTMLButtonElement>('.footer__top-link')!.click();
 
     expect(scrollTo).toHaveBeenCalledWith(0);
+  });
+
+  it('keeps the large brand on the showcase and shrinks on the quiet pages', async () => {
+    @Component({ template: '' })
+    class BlankPage {}
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', component: BlankPage, data: { footer: 'full' } },
+          { path: 'carrinho', component: BlankPage },
+        ]),
+        { provide: MotionService, useValue: { reduced: () => true, scrollTo } },
+        { provide: AuthService, useValue: { profile, isLoggedIn: () => profile() !== null } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(FooterComponent);
+    const router = TestBed.inject(Router);
+    const host: HTMLElement = fixture.nativeElement;
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+
+    expect(host.classList.contains('footer-host--compact')).toBe(false);
+
+    await router.navigateByUrl('/carrinho');
+    await fixture.whenStable();
+
+    expect(host.classList.contains('footer-host--compact')).toBe(true);
   });
 });

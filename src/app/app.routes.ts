@@ -5,16 +5,19 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    data: { footer: 'full' },
     loadChildren: () =>
       import('./showcase/showcase.routes').then((module) => module.SHOWCASE_ROUTES),
   },
   {
     path: 'colecao',
     title: 'Coleção',
+    data: { footer: 'full' },
     loadChildren: () => import('./catalog/catalog.routes').then((module) => module.CATALOG_ROUTES),
   },
   {
     path: 'colecao/:id',
+    data: { footer: 'full' },
     loadChildren: () => import('./product/product.routes').then((module) => module.PRODUCT_ROUTES),
   },
   {
