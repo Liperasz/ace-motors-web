@@ -177,34 +177,37 @@ describe('ProductsPage', () => {
     });
   });
 
-  it('opens the history dialog newest first', async () => {
+  it('opens the history dialog in the order the API sent and loads more pages', async () => {
     await load();
 
     element().querySelector<HTMLButtonElement>('[data-action="history"]')!.click();
 
-    const request = httpMock.expectOne(`${apiUrl('/products/1/status-history')}?page=0&size=2000`);
-    request.flush(
-      pageOf([
-        {
-          id: 1,
-          previousStatus: null,
-          newStatus: 'ACTIVE',
-          changedById: 1,
-          changedByName: 'Bia',
-          notes: null,
-          updateTime: '2026-01-01T10:00:00Z',
-        },
-        {
-          id: 2,
-          previousStatus: 'ACTIVE',
-          newStatus: 'INACTIVE',
-          changedById: 2,
-          changedByName: 'Caio',
-          notes: 'x',
-          updateTime: '2026-02-01T10:00:00Z',
-        },
-      ]),
-    );
+    const request = httpMock.expectOne(`${apiUrl('/products/1/status-history')}?page=0&size=20`);
+    request.flush({
+      ...pageOf(
+        [
+          {
+            id: 1,
+            previousStatus: null,
+            newStatus: 'ACTIVE',
+            changedById: 1,
+            changedByName: 'Bia',
+            notes: null,
+            updateTime: '2026-01-01T10:00:00Z',
+          },
+          {
+            id: 2,
+            previousStatus: 'ACTIVE',
+            newStatus: 'INACTIVE',
+            changedById: 2,
+            changedByName: 'Caio',
+            notes: 'x',
+            updateTime: '2026-02-01T10:00:00Z',
+          },
+        ].reverse(),
+      ),
+      page: { size: 20, number: 0, totalElements: 3, totalPages: 2 },
+    });
     await vi.waitFor(() => {
       TestBed.tick();
       expect(document.querySelectorAll('am-status-history-dialog li').length).toBe(2);
@@ -214,6 +217,30 @@ describe('ProductsPage', () => {
 
     expect(items[0].textContent).toContain('por Caio');
     expect(items[1].textContent).toContain('por Bia');
+
+    document
+      .querySelector<HTMLButtonElement>('am-status-history-dialog [data-action="load-more"]')!
+      .click();
+    httpMock.expectOne(`${apiUrl('/products/1/status-history')}?page=1&size=20`).flush({
+      ...pageOf([
+        {
+          id: 0,
+          previousStatus: null,
+          newStatus: 'ACTIVE',
+          changedById: 1,
+          changedByName: 'Dani',
+          notes: null,
+          updateTime: '2025-12-01T10:00:00Z',
+        },
+      ]),
+      page: { size: 20, number: 1, totalElements: 3, totalPages: 2 },
+    });
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(document.querySelectorAll('am-status-history-dialog li').length).toBe(3);
+    });
+
+    expect(document.querySelector('am-status-history-dialog [data-action="load-more"]')).toBeNull();
   });
 
   it('navigates to the form on row click and from "Novo produto"', async () => {
