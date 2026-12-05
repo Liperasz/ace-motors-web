@@ -17,6 +17,12 @@ const categories = [
   { id: 4, name: 'Turbo', description: null, group: 'TECHNOLOGY', displayOrder: 2 },
 ];
 
+// a API devolve as categorias numa página só
+const categoryPage = {
+  content: categories,
+  page: { size: 2000, number: 0, totalElements: categories.length, totalPages: 1 },
+};
+
 const existing = {
   id: 7,
   name: 'Aurora',
@@ -79,10 +85,10 @@ describe('ProductFormPage', () => {
     const navigation = harness.navigateByUrl(url);
 
     await vi.waitFor(() => {
-      const request = httpMock.match(`${apiUrl('/categories')}?size=2000`);
+      const request = httpMock.match((req) => req.url === apiUrl('/categories'));
 
       expect(request.length).toBeGreaterThan(0);
-      request.forEach((item) => item.flush(categories));
+      request.forEach((item) => item.flush(categoryPage));
     });
 
     if (product) {
@@ -140,10 +146,10 @@ describe('ProductFormPage', () => {
     const navigation = harness.navigateByUrl('/admin/produtos/7');
 
     await vi.waitFor(() => {
-      const request = httpMock.match(`${apiUrl('/categories')}?size=2000`);
+      const request = httpMock.match((req) => req.url === apiUrl('/categories'));
 
       expect(request.length).toBeGreaterThan(0);
-      request.forEach((item) => item.flush(categories));
+      request.forEach((item) => item.flush(categoryPage));
     });
     await vi.waitFor(() => expect(httpMock.match(apiUrl('/products/7')).length).toBe(1));
     harness.detectChanges();
@@ -157,10 +163,10 @@ describe('ProductFormPage', () => {
     const navigation = harness.navigateByUrl('/admin/produtos/7');
 
     await vi.waitFor(() => {
-      const request = httpMock.match(`${apiUrl('/categories')}?size=2000`);
+      const request = httpMock.match((req) => req.url === apiUrl('/categories'));
 
       expect(request.length).toBeGreaterThan(0);
-      request.forEach((item) => item.flush(categories));
+      request.forEach((item) => item.flush(categoryPage));
     });
     await vi.waitFor(() =>
       httpMock

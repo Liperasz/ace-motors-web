@@ -93,7 +93,15 @@ export class AddressesPage implements OnInit {
 
     try {
       await firstValueFrom(this.addressService.remove(address.id));
-      this.addresses.update((addresses) => addresses.filter((entry) => entry.id !== address.id));
+
+      if (this.hasMore()) {
+        // os itens seguintes deslocam uma posição: recarrega para a próxima página não pular um
+        this.addresses.set([]);
+        this.nextPage = 0;
+        this.loadMore();
+      } else {
+        this.addresses.update((addresses) => addresses.filter((entry) => entry.id !== address.id));
+      }
     } catch (error) {
       this.errorHandler.handle(error);
     } finally {

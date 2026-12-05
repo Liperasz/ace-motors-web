@@ -33,7 +33,7 @@ import {
 
 const NAME_DEBOUNCE_MS = 300;
 
-// tamanho máximo de página da API: traz o histórico inteiro de uma vez
+// o histórico vem aos poucos no diálogo ("Carregar mais")
 const HISTORY_SIZE = 20;
 
 const STATUSES = Object.keys(PRODUCT_STATUS_LABELS) as ProductStatus[];

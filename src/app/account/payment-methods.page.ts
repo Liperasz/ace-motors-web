@@ -90,7 +90,11 @@ export class PaymentMethodsPage implements OnInit {
 
     this.paymentMethodService.listPage(this.nextPage, PAGE_SIZE).subscribe({
       next: (page) => {
-        this.methods.update((current) => [...current, ...page.content]);
+        // uma forma salva agora pode já estar na lista: não duplica
+        this.methods.update((current) => [
+          ...current,
+          ...page.content.filter((method) => !current.some((entry) => entry.id === method.id)),
+        ]);
         this.hasMore.set(page.page.number + 1 < page.page.totalPages);
         this.nextPage++;
         this.loaded.set(true);
@@ -214,7 +218,15 @@ export class PaymentMethodsPage implements OnInit {
 
     try {
       await firstValueFrom(this.paymentMethodService.remove(method.id));
-      this.methods.update((methods) => methods.filter((entry) => entry.id !== method.id));
+
+      if (this.hasMore()) {
+        // os itens seguintes deslocam uma posição: recarrega para a próxima página não pular um
+        this.methods.set([]);
+        this.nextPage = 0;
+        this.loadMore();
+      } else {
+        this.methods.update((methods) => methods.filter((entry) => entry.id !== method.id));
+      }
     } catch (error) {
       this.errorHandler.handle(error);
     } finally {

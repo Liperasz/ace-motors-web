@@ -103,4 +103,21 @@ describe('AddressesPage', () => {
     expect(addressService.remove).toHaveBeenCalledWith(8);
     expect(element.querySelector('[data-address]')).toBeNull();
   });
+
+  it('reloads from the first page after deleting while more pages remain', async () => {
+    const second = { ...ADDRESS, id: 9, street: 'Rua Nova' };
+
+    confirmService.ask.mockResolvedValue(true);
+    addressService.list.mockReturnValueOnce(of(pageOf([ADDRESS], 0, 2)));
+    addressService.list.mockReturnValueOnce(of(pageOf([second], 0, 1)));
+    await render();
+
+    (element.querySelector('[data-remove]') as HTMLButtonElement).click();
+    await settle();
+
+    // sem recarregar, a página 1 começaria depois do item que subiu e o pularia
+    expect(addressService.list).toHaveBeenLastCalledWith(0, 10);
+    expect(element.querySelector('[data-address]')?.textContent).toContain('Rua Nova');
+    expect(element.querySelector('[data-more]')).toBeNull();
+  });
 });

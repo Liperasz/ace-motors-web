@@ -137,4 +137,23 @@ describe('PaymentMethodsPage', () => {
     expect(element.querySelectorAll('[data-method]').length).toBe(2);
     expect(element.querySelector('[data-more]')).toBeNull();
   });
+
+  it('reloads from the first page after deleting while more pages remain', async () => {
+    const second = { ...METHOD, id: 4, nickname: 'Segundo' };
+
+    confirmService.ask.mockResolvedValue(true);
+    service.listPage
+      .mockReturnValueOnce(of(pageOf([METHOD], 0, 2)))
+      .mockReturnValueOnce(of(pageOf([second], 0, 1)));
+    await render();
+
+    (element.querySelector('[data-remove]') as HTMLButtonElement).click();
+    await settle();
+
+    // sem recarregar, a página 1 começaria depois do item que subiu e o pularia
+    expect(service.remove).toHaveBeenCalledWith(3);
+    expect(service.listPage).toHaveBeenLastCalledWith(0, 10);
+    expect(element.querySelectorAll('[data-method]').length).toBe(1);
+    expect(element.querySelector('[data-more]')).toBeNull();
+  });
 });
