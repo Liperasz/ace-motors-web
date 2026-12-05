@@ -1,26 +1,22 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Category } from '../../catalog/catalog.models';
+import { Page } from '../../core/api/api.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { ErrorHandlerService } from '../../core/errors/error-handler.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { CellDirective } from '../shared/cell.directive';
+import { readListQuery, writeListQuery } from '../shared/admin-filters';
 import { Column, DataTableComponent } from '../shared/data-table.component';
+import { PaginatorComponent } from '../shared/paginator.component';
 import { CategoryAdminService } from './category-admin.service';
-
-// categorias sem ordem definida vão para o fim do grupo
-function byDisplayOrder(a: Category, b: Category): number {
-  return (
-    (a.displayOrder ?? Infinity) - (b.displayOrder ?? Infinity) || a.name.localeCompare(b.name)
-  );
-}
 
 /** Listagem de categorias do painel, separada em tipos de veículo e tecnologias. */
 @Component({
   selector: 'am-categories-page',
-  imports: [RouterLink, NgTemplateOutlet, DataTableComponent, CellDirective],
+  imports: [RouterLink, NgTemplateOutlet, DataTableComponent, CellDirective, PaginatorComponent],
   templateUrl: './categories.page.html',
   styleUrl: './categories.page.scss',
 })
@@ -31,6 +27,7 @@ export class CategoriesPage implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(ErrorHandlerService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly canRegister = computed(() =>
     this.authService.hasPermission('ROLE_REGISTER_CATEGORY'),
@@ -40,18 +37,15 @@ export class CategoriesPage implements OnInit {
   );
 
   protected readonly categories = signal<Category[]>([]);
+  protected readonly page = signal<Page<Category>['page'] | null>(null);
   protected readonly loading = signal(false);
   protected readonly busyId = signal<number | null>(null);
 
   protected readonly types = computed(() =>
-    this.categories()
-      .filter((category) => category.group === 'VEHICLE_TYPE')
-      .sort(byDisplayOrder),
+    this.categories().filter((category) => category.group === 'VEHICLE_TYPE'),
   );
   protected readonly technologies = computed(() =>
-    this.categories()
-      .filter((category) => category.group === 'TECHNOLOGY')
-      .sort(byDisplayOrder),
+    this.categories().filter((category) => category.group === 'TECHNOLOGY'),
   );
 
   protected readonly columns: Column<Category>[] = [
@@ -68,6 +62,10 @@ export class CategoriesPage implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  protected goToPage(page: number): void {
+    void writeListQuery(this.router, { page }).then(() => this.load());
   }
 
   protected edit(category: Category): void {
@@ -112,9 +110,10 @@ export class CategoriesPage implements OnInit {
   private load(): void {
     this.loading.set(true);
 
-    this.categoryService.list().subscribe({
-      next: (categories) => {
-        this.categories.set(categories);
+    this.categoryService.list(readListQuery(this.route).page).subscribe({
+      next: (response) => {
+        this.categories.set(response.content);
+        this.page.set(response.page);
         this.loading.set(false);
       },
       error: (error) => {
