@@ -32,15 +32,16 @@ describe('AddressService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists every address unwrapped from the page', async () => {
-    const result = firstValueFrom(service.list());
-
-    httpMock.expectOne(`${apiUrl('/me/addresses')}?size=2000`).flush({
+  it('requests one page sorted by id', async () => {
+    const result = firstValueFrom(service.list(2, 10));
+    const page = {
       content: [address],
-      page: { size: 2000, number: 0, totalElements: 1, totalPages: 1 },
-    });
+      page: { size: 10, number: 2, totalElements: 21, totalPages: 3 },
+    };
 
-    expect(await result).toEqual([address]);
+    httpMock.expectOne(`${apiUrl('/me/addresses')}?page=2&size=10&sort=id,asc`).flush(page);
+
+    expect(await result).toEqual(page);
   });
 
   it('creates an address with POST /me/addresses', async () => {
