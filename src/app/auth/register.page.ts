@@ -5,7 +5,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../core/api/api-url';
-import { AuthService } from '../core/auth/auth.service';
 import { ErrorHandlerService } from '../core/errors/error-handler.service';
 import { PageHeadingComponent } from '../shared/page-heading/page-heading.component';
 import { AuthLayoutComponent } from './auth-layout.component';
@@ -25,7 +24,6 @@ import { matchField, PASSWORD_MESSAGES, PASSWORD_VALIDATORS } from '../shared/va
 })
 export class RegisterPage {
   private readonly http = inject(HttpClient);
-  private readonly authService = inject(AuthService);
   private readonly errorHandler = inject(ErrorHandlerService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -78,14 +76,10 @@ export class RegisterPage {
       return;
     }
 
-    try {
-      await this.authService.login(email, password);
-      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('redirect') ?? '/');
-    } catch {
-      // a conta já existe; só o login automático falhou
-      await this.router.navigate(['/entrar'], { queryParamsHandling: 'preserve' });
-    } finally {
-      this.submitting.set(false);
-    }
+    // a conta só entra depois de confirmar o código enviado por e-mail, então não há login automático
+    await this.router.navigate(['/verificar-email'], {
+      queryParams: { email, redirect: this.route.snapshot.queryParamMap.get('redirect') },
+    });
+    this.submitting.set(false);
   }
 }

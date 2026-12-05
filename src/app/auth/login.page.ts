@@ -71,10 +71,24 @@ export class LoginPage {
       await this.authService.login(email, password);
       await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('redirect') ?? '/');
     } catch (error) {
+      if (this.isUnverified(error)) {
+        // a senha estava certa, então a conta existe; só falta confirmar o e-mail
+        await this.router.navigate(['/verificar-email'], {
+          queryParams: { email, redirect: this.route.snapshot.queryParamMap.get('redirect') },
+        });
+
+        return;
+      }
+
       this.errorMessage.set(this.messageFor(error));
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  // o 403 do token só vem quando a senha confere e o e-mail ainda não foi confirmado
+  private isUnverified(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && error.status === 403;
   }
 
   private messageFor(error: unknown): string {

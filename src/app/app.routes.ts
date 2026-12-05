@@ -30,6 +30,13 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/register.page').then((module) => module.RegisterPage),
   },
   {
+    // o cadastro leva até aqui com o e-mail na url, para a tela sobreviver a um F5
+    path: 'verificar-email',
+    title: 'Confirme seu e-mail',
+    loadComponent: () =>
+      import('./auth/verify-email.page').then((module) => module.VerifyEmailPage),
+  },
+  {
     path: 'esqueci-a-senha',
     title: 'Recuperar senha',
     loadComponent: () =>

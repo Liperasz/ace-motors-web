@@ -1,0 +1,56 @@
+<am-auth-layout line="Quase lá. Só falta confirmar que o e-mail é seu.">
+  <am-page-heading text="Confirme seu e-mail" />
+
+  @if (!email) {
+    <p class="form-notice" role="alert">Este link não é válido.</p>
+    <nav class="auth-links" aria-label="Outras opções">
+      <a class="link-underline" routerLink="/cadastro">Criar conta</a>
+    </nav>
+  } @else {
+    <p class="form-notice">
+      Enviamos um código de 6 números para <strong>{{ email }}</strong>. Digite-o abaixo para ativar
+      a sua conta.
+    </p>
+
+    <form class="quiet-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="verify-code">Código de verificação</label>
+        <input
+          id="verify-code"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          formControlName="code"
+          autocomplete="one-time-code"
+        />
+        <am-field-error
+          [control]="form.controls.code"
+          error="required"
+          text="Informe o código recebido."
+        />
+        <am-field-error
+          [control]="form.controls.code"
+          error="pattern"
+          text="O código tem 6 números."
+        />
+      </div>
+
+      @if (errorMessage(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button class="button button--block" type="submit" [disabled]="submitting()">
+        Confirmar e-mail
+      </button>
+    </form>
+
+    <button class="resend" type="button" [disabled]="cooling() || resending()" (click)="resend()">
+      {{ resendLabel() }}
+    </button>
+
+    <nav class="auth-links" aria-label="Outras opções">
+      <a class="link-underline" routerLink="/cadastro">Usar outro e-mail</a>
+    </nav>
+  }
+</am-auth-layout>
