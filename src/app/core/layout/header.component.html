@@ -37,17 +37,20 @@
         <a class="nav-link" routerLink="/entrar" routerLinkActive="nav-link--active">Entrar</a>
       }
 
-      <a
-        class="nav-link"
-        routerLink="/carrinho"
-        routerLinkActive="nav-link--active"
-        [attr.aria-label]="cartLabel()"
-      >
-        Carrinho
-        @if (cartCount() > 0) {
-          <span class="header__count price gold-text">{{ cartCount() }}</span>
-        }
-      </a>
+      <!-- administrador não compra: o carrinho só aparece para visitante e cliente -->
+      @if (!isAdmin()) {
+        <a
+          class="nav-link"
+          routerLink="/carrinho"
+          routerLinkActive="nav-link--active"
+          [attr.aria-label]="cartLabel()"
+        >
+          Carrinho
+          @if (cartCount() > 0) {
+            <span class="header__count price gold-text">{{ cartCount() }}</span>
+          }
+        </a>
+      }
     </nav>
   }
 </header>
@@ -89,21 +92,23 @@
       <a class="menu__link" [href]="conciergeHref" (click)="closeMenu()">
         <span class="mask-line"><span>Concierge</span></span>
       </a>
-      <a
-        class="menu__link"
-        routerLink="/carrinho"
-        [attr.aria-label]="cartLabel()"
-        (click)="closeMenu()"
-      >
-        <span class="mask-line">
-          <span>
-            Carrinho
-            @if (cartCount() > 0) {
-              <span class="menu__count price gold-text">{{ cartCount() }}</span>
-            }
+      @if (!isAdmin()) {
+        <a
+          class="menu__link"
+          routerLink="/carrinho"
+          [attr.aria-label]="cartLabel()"
+          (click)="closeMenu()"
+        >
+          <span class="mask-line">
+            <span>
+              Carrinho
+              @if (cartCount() > 0) {
+                <span class="menu__count price gold-text">{{ cartCount() }}</span>
+              }
+            </span>
           </span>
-        </span>
-      </a>
+        </a>
+      }
     </nav>
 
     <div class="menu__account">

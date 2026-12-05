@@ -26,9 +26,10 @@
   gap: var(--space-s);
 }
 
+// miniatura na proporção das fotos (3:2), para o veículo aparecer inteiro
 .products__thumb {
   display: block;
-  width: 3rem;
+  width: 4.5rem;
   height: 3rem;
   object-fit: cover;
 

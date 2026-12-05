@@ -1,9 +1,42 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
 }
 
 .chart {
   position: relative;
-  block-size: 100%;
+  flex: 1;
   min-block-size: 14rem;
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+
+.legend__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.legend__swatch {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--hairline-paper);
+}
+
+.legend__label {
+  color: var(--paper-muted);
+}
+
+.legend__value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }

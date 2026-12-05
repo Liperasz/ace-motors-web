@@ -54,13 +54,13 @@
   >
     <ng-template amCell="thumbnail" let-product>
       @if (coverOf(product); as cover) {
-        <img class="products__thumb" [src]="cover" alt="" width="48" height="48" />
+        <img class="products__thumb" [src]="cover" alt="" width="72" height="48" />
       } @else {
         <img
           class="products__thumb products__thumb--symbol"
           src="/brand/11-symbol-only-dark.svg"
           alt=""
-          width="48"
+          width="72"
           height="48"
         />
       }
