@@ -178,6 +178,51 @@ describe('SalesChartComponent', () => {
     expect(chartMock.instances[0].destroy).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the empty message instead of the chart when every value is zero', () => {
+    const fixture = create();
+
+    fixture.componentInstance.values.set([0, 0]);
+    fixture.detectChanges();
+
+    const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
+    const message = fixture.nativeElement.querySelector('.chart__empty') as HTMLElement;
+
+    expect(message.textContent?.trim()).toBe('Nenhuma venda no período.');
+    expect(canvas.classList).toContain('chart__canvas--hidden');
+  });
+
+  it('shows the empty message and no legend for a doughnut without data', () => {
+    const fixture = create();
+
+    fixture.componentInstance.type.set('doughnut');
+    fixture.componentInstance.labels.set([]);
+    fixture.componentInstance.values.set([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.chart__empty')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.legend')).toBeNull();
+  });
+
+  it('shows the chart again once there are sales', () => {
+    const fixture = create();
+
+    fixture.componentInstance.values.set([0, 0]);
+    fixture.detectChanges();
+    fixture.componentInstance.values.set([0, 90]);
+    fixture.detectChanges();
+
+    const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
+
+    expect(fixture.nativeElement.querySelector('.chart__empty')).toBeNull();
+    expect(canvas.classList).not.toContain('chart__canvas--hidden');
+  });
+
+  it('only draws whole numbers on the value axis', () => {
+    create();
+
+    expect(chartMock.instances[0].config.options.scales.y.ticks.precision).toBe(0);
+  });
+
   it('formats the tooltip and axis values in BRL', () => {
     create();
 

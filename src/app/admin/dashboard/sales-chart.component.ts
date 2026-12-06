@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  computed,
   effect,
   input,
   viewChild,
@@ -74,6 +75,10 @@ export class SalesChartComponent implements OnDestroy {
   readonly labels = input.required<string[]>();
   readonly values = input.required<number[]>();
   readonly ariaLabel = input.required<string>();
+  readonly emptyText = input('Nenhuma venda no período.');
+
+  // sem venda nenhuma o gráfico vira só um eixo vazio: a mensagem fica no lugar dele
+  protected readonly empty = computed(() => this.values().every((value) => value === 0));
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private chart: Chart<'line' | 'doughnut'> | null = null;
@@ -165,7 +170,13 @@ export class SalesChartComponent implements OnDestroy {
           y: {
             min: 0,
             grid: { color: GRID },
-            ticks: { color: LABEL, font: FONT, callback: (value) => money.format(Number(value)) },
+            // só valores inteiros: com frações (0,2, 0,4...) a moeda sem centavos repetiria "R$ 1"
+            ticks: {
+              color: LABEL,
+              font: FONT,
+              precision: 0,
+              callback: (value) => money.format(Number(value)),
+            },
           },
         },
       },

@@ -1,9 +1,18 @@
+<!-- sem vendas o canvas só fica invisível: mantém o tamanho para o gráfico nascer certo quando os dados chegarem -->
 <div class="chart">
-  <canvas #canvas role="img" [attr.aria-label]="ariaLabel()"></canvas>
+  <canvas
+    #canvas
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+    [class.chart__canvas--hidden]="empty()"
+  ></canvas>
+  @if (empty()) {
+    <p class="chart__empty">{{ emptyText() }}</p>
+  }
 </div>
 
 <!-- a rosca não diz qual cor é qual: a legenda mostra; leitores de tela usam a tabela escondida -->
-@if (type() === 'doughnut') {
+@if (type() === 'doughnut' && !empty()) {
   <ul class="legend" aria-hidden="true">
     @for (label of labels(); track $index) {
       <li class="legend__item">
