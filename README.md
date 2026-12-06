@@ -86,9 +86,15 @@ O `Dockerfile` faz o build da aplicação em uma imagem `node:24-alpine` e depoi
 
 Para gerar a imagem:
 
+O endereço da API e o segredo da aplicação `angular` (o `OAUTH_ANGULAR_SECRET` da API) são gravados no build, e o build falha sem eles:
+
 ```bash
-docker build -t ace-motors-web .
+docker build -t ace-motors-web \
+  --build-arg API_URL=http://localhost:8080 \
+  --build-arg OAUTH_CLIENT_SECRET=<OAUTH_ANGULAR_SECRET da API> .
 ```
+
+No servidor, o `docker-compose.server.yml` da API faz esse build sozinho, com o `PUBLIC_API_URL` e o `OAUTH_ANGULAR_SECRET` do `.env` dela.
 
 Para rodar o container, expondo a aplicação na porta 8081 do host:
 
